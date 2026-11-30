@@ -48,7 +48,7 @@
 **Typography:**
 - Playfair Display (serif, italic 400) for h1 headline
 - Playfair Display (serif, bold 700) for logo and feature-card headings (Title Case)
-- Lato (sans-serif, 300/400) for body text and UI
+- Lato (sans-serif, 300/400) for body text and UI; 700 for the CTAs, plan names and the trailer switch (`font-synthesis: none`, so the 700 face must be loaded)
 
 **Theme System:** Light and dark themes via CSS custom properties on `:root`. Three-state logic:
 - No `data-theme` attribute: follows OS preference via `prefers-color-scheme`
