@@ -119,6 +119,17 @@ for m in re.finditer(r'<(\w+)[^>]*\sdata-i18n="(\w+)"[^>]*>(.*?)</\1>', index, r
 title = norm(re.search(r"<title>(.*?)</title>", index, re.S).group(1))
 if locale_strings["en"].get("pageTitle") != title:
     fail("index.html: T.en.pageTitle differs from <title>")
+# SITE-11: the language switch must carry the title, tooltips and footer landmark with it.
+_al = index.index("function applyLang(")
+apply_lang = index[_al:index.index("/* ===== LANGUAGE PICKER", _al)]
+if "document.title = strings.pageTitle" not in apply_lang:
+    fail("index.html: applyLang does not set document.title")
+if not re.search(r"hasAttribute\('title'\)\) arias\[a\]\.setAttribute\('title', strings\[aKey\]\)", apply_lang):
+    fail("index.html: applyLang does not translate the title tooltips")
+for m in re.finditer(r"<(?:button|nav|div)\b[^>]*>", index):
+    tag = m.group(0)
+    if ("title=" in tag or "<nav" in tag) and "aria-label=" in tag and "data-i18n-aria=" not in tag:
+        fail(f"index.html: {tag[:60]}... has an English name or tooltip but no data-i18n-aria")
 for loc in LOCALES:
     for key in ("feature1Desc", "feature2Note", "armarium3"):
         if "Android" not in locale_strings[loc].get(key, ""):
