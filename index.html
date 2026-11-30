@@ -132,8 +132,6 @@
             --button-gradient-2: #7db88a;
             --button-text: #1a2b3c;
 
-            --input-bg: #ffffff;
-            --input-border: rgba(0, 0, 0, 0.1);
             --input-focus-ring: rgba(106, 159, 192, 0.2);
 
             --particle-color-1: rgba(106, 159, 192, 0.35);
@@ -146,6 +144,7 @@
 
             --link-color: #2f6a8a;
             --divider: rgba(0, 0, 0, 0.06);
+            --video-bg: #000;
         }
 
         /* ===== DARK THEME ===== */
@@ -171,8 +170,6 @@
             --button-gradient-2: #6aaa78;
             --button-text: #0f1923;
 
-            --input-bg: rgba(255, 255, 255, 0.05);
-            --input-border: rgba(255, 255, 255, 0.12);
             --input-focus-ring: rgba(124, 181, 214, 0.25);
 
             --particle-color-1: rgba(124, 181, 214, 0.2);
@@ -185,6 +182,7 @@
 
             --link-color: #7cb5d6;
             --divider: rgba(255, 255, 255, 0.08);
+            --video-bg: #000;
         }
 
         /* ===== OS-level dark mode auto-detect ===== */
@@ -211,8 +209,6 @@
                 --button-gradient-2: #6aaa78;
                 --button-text: #0f1923;
 
-                --input-bg: rgba(255, 255, 255, 0.05);
-                --input-border: rgba(255, 255, 255, 0.12);
                 --input-focus-ring: rgba(124, 181, 214, 0.25);
 
                 --particle-color-1: rgba(124, 181, 214, 0.2);
@@ -225,6 +221,7 @@
 
                 --link-color: #7cb5d6;
                 --divider: rgba(255, 255, 255, 0.08);
+                --video-bg: #000;
             }
         }
 
@@ -540,7 +537,7 @@
                 0 1px 2px var(--surface-shadow-1),
                 0 4px 8px var(--surface-shadow-1),
                 0 16px 32px var(--surface-shadow-2);
-            background: #000;
+            background: var(--video-bg);
         }
 
         /* A <video controls> is a tab stop: show where keyboard focus is (WCAG
@@ -603,28 +600,6 @@
             margin-bottom: 5rem;
         }
 
-        input[type="email"] {
-            padding: 1rem 1.5rem;
-            border-radius: 10px;
-            border: 1px solid var(--input-border);
-            background: var(--input-bg);
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 1rem;
-            width: 300px;
-            outline: none;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        input[type="email"]::placeholder {
-            color: var(--text-tertiary);
-        }
-
-        input[type="email"]:focus {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px var(--input-focus-ring);
-        }
-
         button {
             padding: 1rem 2.5rem;
             border-radius: 10px;
@@ -644,29 +619,6 @@
         button:hover {
             transform: translateY(-1px);
             box-shadow: 0 4px 16px var(--surface-shadow-2);
-        }
-
-        /* ===== FORM FEEDBACK ===== */
-        .form-msg {
-            margin-top: -3.5rem;
-            margin-bottom: 3rem;
-            font-size: 0.95rem;
-            min-height: 1.5em;
-            color: var(--text-secondary);
-            transition: opacity 0.3s ease;
-        }
-
-        .form-msg.success {
-            color: var(--accent-secondary);
-        }
-
-        .form-msg.error {
-            color: #c0555a;
-        }
-
-        .cta-group button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
         }
 
         /* ===== FEATURES ===== */
@@ -764,9 +716,6 @@
             .cta-group {
                 flex-direction: column;
                 align-items: center;
-            }
-            input[type="email"] {
-                width: 100%;
             }
             button {
                 width: 100%;
@@ -866,17 +815,6 @@
             left: 0;
             color: var(--accent-primary);
             font-weight: bold;
-        }
-
-        .plan-features li.disabled {
-            color: var(--text-tertiary);
-            text-decoration: line-through;
-            opacity: 0.6;
-        }
-
-        .plan-features li.disabled::before {
-            content: "✗";
-            color: var(--text-tertiary);
         }
 
         .plan-features li a {
@@ -1456,7 +1394,7 @@
         </footer>
     </div>
 
-    <!-- Theme toggle + Language switcher + Form handler -->
+    <!-- Theme toggle + Language switcher + hero trailers -->
     <script>
     (function() {
         /* ===== TRANSLATIONS ===== */
