@@ -5,7 +5,7 @@
 **skriv.ist** is the marketing landing page for the Skrivist readers and their companion server: Skrivist Books ([books.skriv.ist](https://books.skriv.ist)) and Skrivist Comics ([comics.skriv.ist](https://comics.skriv.ist)), apps for iPhone, iPad, Mac, Android and Windows at $3 one-time each, coming soon (their free browser versions closed on 2026-11-23; books.skriv.ist and comics.skriv.ist are now each app's sales page), and [Armarium](https://armarium.skriv.ist/) (free, open-source, self-hosted library server that syncs reading progress with Skrivist Comics and with Skrivist Books for iPhone, iPad and Android). No account, subscription or tracking. The page has a hero trailer (Books or Comics, picked with a switch), three feature highlights, Books and Comics cards, and an Armarium section, and drives the primary CTA to the Books sales page, [books.skriv.ist](https://books.skriv.ist). Skrivist Cloud, the hosted app at app.skriv.ist with sync and hosted text-to-speech, was shut down (teardown plan: gandtr/skrivist.app `docs/teardown-2026-10.md`). app.skriv.ist redirects to skriv.ist, and the page does not link to it. Made by [Gand Technology Services](https://gand.tr).
 
 - **Live URL:** https://skriv.ist
-- **Hosting:** Cloudflare Pages (project `skriv-ist`, static files). Deploys are **manual**: dispatch the "Deploy" GitHub Actions workflow (`gh workflow run deploy.yml` or Actions UI). Pushes do not deploy.
+- **Hosting:** Cloudflare Pages (project `skriv-ist`, static files). Deploys are **manual** and **only from a tag on `main`**: dispatch the "Deploy" GitHub Actions workflow on the tag (`gh workflow run deploy.yml --ref <tag>` or the Actions UI). The workflow fails on a branch, or on a tag whose commit is not on `main`. Pushes do not deploy.
 - **Repo:** `gandtr/skriv.ist`
 
 ## Tech Stack
@@ -96,7 +96,7 @@
 ## Working With This Project
 
 - No install or build step. Edit `index.html` directly.
-- Deploying: commit to `main`, then dispatch the "Deploy" workflow (`gh workflow run deploy.yml`). Nothing deploys automatically.
+- Deploying: land the work on `main`, tag a green `main` commit, then dispatch the "Deploy" workflow on that tag (`gh workflow run deploy.yml --ref <tag>`). Nothing deploys automatically.
 - Test locally by serving the folder (e.g. `python3 -m http.server`) — the hero video and posters use absolute `/media/...` paths, so opening via `file://` won't load them.
 - When adding colors, always add to both light and dark theme variable blocks (`:root`, `[data-theme="dark"]`, and `@media (prefers-color-scheme: dark)` block).
 - When adding translatable text, add `data-i18n="keyName"` attribute to the element and add the key to all 7 language objects in the `T` translations object in the JS block. For placeholders, use `data-i18n-placeholder="keyName"`. For accessible names, use `data-i18n-aria="keyName"` (`applyLang` sets `aria-label`).

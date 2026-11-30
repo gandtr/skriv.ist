@@ -3,11 +3,12 @@ name: Deploy
 run-name: Deploy to Cloudflare Pages
 
 # Explicit, manual deploy — does NOT fire on push (family convention:
-# deploys are always dispatched by hand, never automatic).
+# deploys are always dispatched by hand, never automatic), and only from a
+# tag whose commit is on main (any other ref fails before anything is built):
 #
-#   gh workflow run deploy.yml
+#   gh workflow run deploy.yml --ref <tag>
 #
-# Or from the Actions UI: "Deploy" → "Run workflow".
+# Or from the Actions UI: "Deploy" → "Run workflow" → pick the tag.
 #
 # Publishes the static site to the Cloudflare Pages project `skriv-ist`.
 # The project is created on first run if it doesn't exist yet.
@@ -33,9 +34,25 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse anything but a tag
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/*) echo "Deploying tag ${GITHUB_REF#refs/tags/}" ;;
+            *) echo "Deploy only from a tag on main: gh workflow run deploy.yml --ref <tag> (got $GITHUB_REF)" >&2; exit 1 ;;
+          esac
+
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
           persist-credentials: false
+          # Full history and branches, so the next step can see main.
+          fetch-depth: 0
+
+      - name: Refuse a tag that is not on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "${GITHUB_REF#refs/tags/} ($GITHUB_SHA) is not on main; tag a commit on main and deploy that" >&2
+            exit 1
+          fi
 
       - name: Assemble site bundle
         run: |
