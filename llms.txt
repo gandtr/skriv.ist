@@ -4,9 +4,9 @@
 
 ## Products
 
-- [Skrivist Books](https://books.skriv.ist/): EPUB and PDF reader app for iPhone, iPad, Mac, Android and Windows, a one-time $3 purchase, coming soon. OPDS catalogues and Armarium libraries, text size, page colours and typefaces (OpenDyslexic among them), and on phones and tablets your own Dropbox. No account; books stay on the device.
+- [Skrivist Books](https://books.skriv.ist/): EPUB and PDF reader app for iPhone, iPad, Mac, Android and Windows, a one-time $3 purchase, coming soon. OPDS catalogues and Armarium libraries, text size and page colours. On iPhone, iPad and Android it adds typefaces (OpenDyslexic among them), your own Dropbox, and reading-position sync with Armarium; on Mac and Windows it browses and downloads from Armarium but does not sync reading position. No account; books stay on the device.
 - [Skrivist Comics](https://comics.skriv.ist/): Comic reader app for iPhone, iPad, Mac, Android and Windows, a one-time $3 purchase, coming soon. Reads CBZ, CBR and PDF, finds the panels and steps through them panel by panel, right to left for manga. Browses OPDS catalogues and Armarium libraries. No account; files never leave the device.
-- [Armarium](https://armarium.skriv.ist/): Free, open-source (MIT) library server you run yourself, for books and comics in plain folders or Calibre libraries. No ads, no tracking. Serves OPDS, pairs Skrivist Books and Comics with a QR code, and syncs reading progress with both apps.
+- [Armarium](https://armarium.skriv.ist/): Free, open-source (MIT) library server you run yourself, for books and comics in plain folders or Calibre libraries. No ads, no tracking. Serves OPDS, pairs Skrivist Books and Comics with a QR code, and syncs reading progress with Skrivist Comics and with Skrivist Books for iPhone, iPad and Android.
 
 ## Pages
 
