@@ -37,6 +37,7 @@
 ├── favicon.ico, apple-touch-icon.png  # Rendered from media/favicon.svg (ImageMagick)
 ├── site.webmanifest           # Minimal web app manifest (name + icons)
 ├── _headers                   # Cloudflare Pages headers: CSP, X-Frame-Options, Permissions-Policy
+├── tools/check-site.py        # Light checks (Python 3, no dependencies); not deployed
 └── CLAUDE.md                  # This file
 ```
 
@@ -96,6 +97,7 @@
 ## Working With This Project
 
 - No install or build step. Edit `index.html` directly.
+- Before committing, run `python3 tools/check-site.py`: tag balance, internal links, i18n keys and fallbacks, hard-coded colours, token contrast, mailto wrapping, the deploy bundle, the CSP hosts and the deploy guard.
 - Deploying: land the work on `main`, tag a green `main` commit, then dispatch the "Deploy" workflow on that tag (`gh workflow run deploy.yml --ref <tag>`). Nothing deploys automatically.
 - Test locally by serving the folder (e.g. `python3 -m http.server`) — the hero video and posters use absolute `/media/...` paths, so opening via `file://` won't load them.
 - When adding colors, always add to both light and dark theme variable blocks (`:root`, `[data-theme="dark"]`, and `@media (prefers-color-scheme: dark)` block).
