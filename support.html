@@ -17,8 +17,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Sans:wght@300;400&display=swap" rel="stylesheet">
 
+    <script>
+    /* Anti-flash: apply the theme stored by index.html before first paint, so a
+       visitor who chose Light or Dark on the home page keeps it here. Same
+       three-state contract and localStorage key as the main page. */
+    (function() {
+        var t = null;
+        try { t = localStorage.getItem('skrivist-theme'); } catch(e) {}
+        if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+    </script>
+
     <style>
-        :root {
+        :root,
+        [data-theme="light"] {
             --bg-gradient-1: #dae8f3;
             --bg-gradient-2: #f5f7f5;
             --bg-gradient-3: #d5ecd0;
@@ -28,15 +40,32 @@
             --surface-shadow-2: rgba(0, 0, 0, 0.06);
             --text-primary: #1a2b3c;
             --text-secondary: #5a6e7a;
-            --text-tertiary: #8a9aa6;
+            --text-tertiary: #5f7280;
             --accent-primary: #6a9fc0;
             --accent-secondary: #7db88a;
-            --link-color: #6a9fc0;
+            --link-color: #2f6a8a;
             --divider: rgba(0, 0, 0, 0.06);
         }
 
+        [data-theme="dark"] {
+            --bg-gradient-1: #0f1923;
+            --bg-gradient-2: #141e28;
+            --bg-gradient-3: #111d1a;
+            --surface-primary: rgba(20, 30, 40, 0.85);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-shadow-1: rgba(0, 0, 0, 0.2);
+            --surface-shadow-2: rgba(0, 0, 0, 0.3);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #8a99ad;
+            --accent-primary: #7cb5d6;
+            --accent-secondary: #8ec99a;
+            --link-color: #7cb5d6;
+            --divider: rgba(255, 255, 255, 0.08);
+        }
+
         @media (prefers-color-scheme: dark) {
-            :root {
+            :root:not([data-theme="light"]) {
                 --bg-gradient-1: #0f1923;
                 --bg-gradient-2: #141e28;
                 --bg-gradient-3: #111d1a;
@@ -46,7 +75,7 @@
                 --surface-shadow-2: rgba(0, 0, 0, 0.3);
                 --text-primary: #e2e8f0;
                 --text-secondary: #94a3b8;
-                --text-tertiary: #64748b;
+                --text-tertiary: #8a99ad;
                 --accent-primary: #7cb5d6;
                 --accent-secondary: #8ec99a;
                 --link-color: #7cb5d6;
@@ -70,6 +99,14 @@
         a {
             color: var(--link-color);
             text-decoration: none;
+        }
+
+        /* Links inside the text are underlined, so they differ from it by more
+           than colour (WCAG 1.4.1). */
+        main a,
+        footer p a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         a:hover { text-decoration: underline; }
