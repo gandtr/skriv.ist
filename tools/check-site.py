@@ -43,12 +43,22 @@ class Checker(HTMLParser):
     def __init__(self, name):
         super().__init__(convert_charrefs=True)
         self.name, self.stack, self.links = name, [], []
+        self.external_scripts, self.external_styles = [], []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         for k in ("href", "src", "poster"):
             if a.get(k):
                 self.links.append(a[k])
+        if tag == "script":
+            src = a.get("src", "")
+            if src.startswith("https://"):
+                self.external_scripts.append("/".join(src.split("/")[:3]))
+        if tag == "link":
+            rel = (a.get("rel") or "").lower().split()
+            href = a.get("href", "")
+            if "stylesheet" in rel and href.startswith("https://"):
+                self.external_styles.append("/".join(href.split("/")[:3]))
         if tag not in VOID:
             self.stack.append((tag, self.getpos()[0]))
 
@@ -77,15 +87,26 @@ def internal_target(link):
     return path == ""  # "/" is index.html
 
 
+page_checks = {}
 for page in PAGES:
     c = Checker(page)
     c.feed(read(page))
     c.close()
+    page_checks[page] = c
     for tag, line in c.stack:
         fail(f"{page}:{line}: <{tag}> is never closed")
     for link in c.links:
         if internal_target(link) is False:
             fail(f"{page}: internal link {link} points at no file")
+
+# Verify all 84 dynamically constructed hero trailer media files exist.
+for video in ("books", "comics"):
+    for loc in LOCALES:
+        for suffix in ("", "-vertical"):
+            for ext in ("mp4", "jpg", "vtt"):
+                rel = f"media/skrivist-{video}-{loc}{suffix}.{ext}"
+                if not os.path.isfile(os.path.join(ROOT, rel)):
+                    fail(f"media: missing {rel}")
 
 # ---------- i18n ----------
 index = read("index.html")
@@ -173,12 +194,19 @@ def ratio(a, b):
 
 
 def token_blocks(src):
-    """Light block (:root / [data-theme=light]) and dark block ([data-theme=dark]) tokens."""
+    """Light, explicit dark ([data-theme=dark]), and OS dark (@media prefers-color-scheme: dark) tokens."""
     blocks = {}
-    for name, sel in (("light", r":root,\s*\[data-theme=\"light\"\]\s*\{"), ("dark", r"\[data-theme=\"dark\"\]\s*\{")):
-        m = re.search(sel + r"(.*?)\}", src, re.S)
-        if m:
-            blocks[name] = dict(re.findall(r"(--[\w-]+):\s*([^;]+);", m.group(1)))
+    patterns = (
+        ("light", r":root,\s*\[data-theme=\"light\"\]\s*\{(.*?)\}"),
+        ("dark", r"\[data-theme=\"dark\"\]\s*\{(.*?)\}"),
+        ("os-dark", r"@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)\s*\{\s*:root:not\(\[data-theme=\"light\"\]\)\s*\{(.*?)\}"),
+    )
+    for name, pat in patterns:
+        tokens = {}
+        for m in re.finditer(pat, src, re.S):
+            tokens.update(re.findall(r"(--[\w-]+):\s*([^;]+);", m.group(1)))
+        if tokens:
+            blocks[name] = tokens
     return blocks
 
 
@@ -190,12 +218,18 @@ for page in PAGES:
                 fail(f"{page}: hard-coded colour in a rule: {line.strip()}")
     if "localStorage.getItem('skrivist-theme')" not in src:
         fail(f"{page}: no anti-flash script applying the stored theme")
+    blocks = token_blocks(src)
+    if "dark" in blocks and "os-dark" in blocks:
+        if blocks["dark"] != blocks["os-dark"]:
+            diff = sorted(set(blocks["dark"]) ^ set(blocks["os-dark"]) | {k for k in blocks["dark"] if blocks["dark"].get(k) != blocks["os-dark"].get(k)})
+            fail(f"{page}: @media (prefers-color-scheme: dark) tokens differ from [data-theme=\"dark\"]: {', '.join(diff)}")
+    elif "os-dark" not in blocks:
+        fail(f"{page}: no @media (prefers-color-scheme: dark) token block")
     if page == "404.html":
         continue
-    blocks = token_blocks(src)
-    for theme in ("light", "dark"):
+    for theme in ("light", "dark", "os-dark"):
         if theme not in blocks:
-            fail(f"{page}: no {theme} [data-theme] token block")
+            fail(f"{page}: no {theme} token block")
     for theme, tok in blocks.items():
         surf = parse_colour(tok["--surface-primary"])
         stops = [hexrgb(tok[f"--bg-gradient-{i}"]) for i in (1, 2, 3)]
@@ -239,12 +273,32 @@ if "_headers" not in cp:
 if "refs/tags/*)" not in wf or "merge-base --is-ancestor HEAD refs/remotes/origin/main" not in wf:
     fail("deploy.yml must refuse anything but a tag on main")
 headers = read("_headers") if os.path.isfile(os.path.join(ROOT, "_headers")) else ""
-csp = re.search(r"Content-Security-Policy: (.+)", headers)
-if not csp:
+header_sections = {}
+cur_path = None
+for raw_line in headers.splitlines():
+    stripped = raw_line.strip()
+    if not stripped or stripped.startswith("#"):
+        continue
+    if not raw_line[0].isspace():
+        cur_path = stripped
+        header_sections.setdefault(cur_path, {})
+    elif cur_path is not None and ":" in stripped:
+        k, v = stripped.split(":", 1)
+        header_sections[cur_path][k.strip()] = v.strip()
+
+global_headers = header_sections.get("/*", {})
+csp_val = global_headers.get("Content-Security-Policy", "")
+if not csp_val:
     fail("_headers: no Content-Security-Policy")
-directives = {d.split()[0]: d.split()[1:] for d in (x.strip() for x in (csp.group(1) if csp else "").split(";")) if d}
-if directives.get("frame-ancestors") != ["'none'"] or "X-Frame-Options: DENY" not in headers:
+directives = {d.split()[0]: d.split()[1:] for d in (x.strip() for x in csp_val.split(";")) if d}
+if directives.get("frame-ancestors") != ["'none'"] or global_headers.get("X-Frame-Options") != "DENY":
     fail("_headers: framing must be refused")
+if global_headers.get("X-Content-Type-Options") != "nosniff":
+    fail("_headers: /* must set X-Content-Type-Options: nosniff")
+if not global_headers.get("Referrer-Policy"):
+    fail("_headers: /* must set Referrer-Policy")
+if header_sections.get("/media/*", {}).get("Access-Control-Allow-Origin") != "*":
+    fail("_headers: /media/* must set Access-Control-Allow-Origin: *")
 
 
 def need(directive, origin, page):
@@ -255,10 +309,10 @@ def need(directive, origin, page):
 
 for page in PAGES:
     src = read(page)
-    for m in re.finditer(r'<script[^>]+src="(https://[^/"]+)', src):
-        need("script-src", m.group(1), page)
-    for m in re.finditer(r'<link[^>]+href="(https://[^/"]+)[^"]*"[^>]*rel="stylesheet"', src):
-        need("style-src", m.group(1), page)
+    for origin in page_checks[page].external_scripts:
+        need("script-src", origin, page)
+    for origin in page_checks[page].external_styles:
+        need("style-src", origin, page)
     if "fonts.googleapis.com/css" in src:
         need("font-src", "https://fonts.gstatic.com", page)
 need("script-src", "https://static.cloudflareinsights.com", "the edge-injected beacon")

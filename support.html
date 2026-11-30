@@ -113,16 +113,17 @@
 
         .skip-link {
             position: absolute;
-            top: -40px;
+            top: 0;
             left: 0;
             background: var(--text-primary);
             color: var(--surface-primary);
             padding: 8px 16px;
             z-index: 100;
-            transition: top 0.2s;
+            transform: translateY(-100%);
+            transition: transform 0.2s;
         }
 
-        .skip-link:focus { top: 0; }
+        .skip-link:focus { transform: translateY(0); }
 
         .container {
             position: relative;
@@ -204,6 +205,15 @@
             margin-top: 1.5rem;
         }
 
+        .contact-box h2 {
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
         .contact-box p:last-child { margin-bottom: 0; }
 
         .email-link {
@@ -254,14 +264,14 @@
             <p class="subtitle">We're here to help. Find answers below or reach out directly.</p>
 
             <div class="contact-box">
-                <h3>Ran into a problem?</h3>
+                <h2>Ran into a problem?</h2>
                 <p>Open an issue on GitHub:</p>
                 <p><a href="https://github.com/c0ze/armarium/issues" class="email-link">github.com/c0ze/armarium/issues</a></p>
                 <p>Skrivist Books and Skrivist Comics are closed source, but Armarium is open source, so its issue tracker is where we follow up on bugs and feature requests for all three. Say which app, which device and which version you have. Issues are public, so leave out anything personal.</p>
             </div>
 
             <div class="contact-box">
-                <h3>Contact us</h3>
+                <h2>Contact us</h2>
                 <p>For anything you'd rather not post in public:</p>
                 <p><!--email_off--><a href="mailto:contact@skriv.ist" class="email-link">contact@skriv.ist</a><!--/email_off--></p>
                 <p>We typically respond within 2 business days.</p>

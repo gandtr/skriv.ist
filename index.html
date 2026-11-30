@@ -252,6 +252,23 @@
             position: relative;
         }
 
+        .skip-link {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: var(--text-primary);
+            color: var(--surface-primary);
+            padding: 8px 16px;
+            z-index: 100;
+            text-decoration: none;
+            transform: translateY(-100%);
+            transition: transform 0.2s;
+        }
+
+        .skip-link:focus {
+            transform: translateY(0);
+        }
+
         /* ===== FLOATING PARTICLES ===== */
         .particles {
             position: fixed;
@@ -631,7 +648,7 @@
             text-align: center;
         }
 
-        .feature h3 {
+        .feature h2 {
             font-family: 'Lato', 'Noto Sans', sans-serif;
             font-size: 1.25rem;
             font-weight: 400;
@@ -698,7 +715,7 @@
         @media (max-width: 600px) {
             .container {
                 margin: 2rem 1rem;
-                padding: 2rem 1.5rem;
+                padding: 4.25rem 1.5rem 2rem;
             }
             .top-bar {
                 top: 1rem;
@@ -1022,7 +1039,7 @@
             border-color: var(--accent-primary);
         }
 
-        .feature h3 {
+        .feature h2 {
             font-family: 'Playfair Display', serif;
             font-weight: 700;
             font-size: 1.35rem;
@@ -1170,7 +1187,7 @@
             .feature {
                 padding: 2rem 1.5rem;
             }
-            .feature h3 {
+            .feature h2 {
                 font-size: 1.25rem;
             }
             .cta-note:last-child {
@@ -1201,6 +1218,7 @@
 
 </head>
 <body>
+    <a href="#main" class="skip-link" data-i18n="skipToContent">Skip to content</a>
 
     <div class="particles">
         <div class="particle" style="left: 5%; width: 22px; height: 22px; animation-duration: 16s; animation-delay: 0s;"></div>
@@ -1222,24 +1240,24 @@
     <div class="container">
         <div class="top-bar">
             <div class="lang-picker" id="langPicker">
-                <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="listbox" aria-expanded="false" aria-controls="langDropdown">
+                <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="menu" aria-expanded="false" aria-controls="langDropdown">
                     <span id="langLabel">EN</span>
                     <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 1.5 6 6.5 11 1.5"></polyline></svg>
                 </button>
-                <!-- Listbox popup: the toggle above owns the picker's only tab
+                <!-- Menu popup: the toggle above owns the picker's only tab
                      stop, so the options stay out of the tab order and are
                      reached with the arrow keys (see focusOption below). -->
-                <div class="lang-dropdown" id="langDropdown" role="listbox" data-i18n-aria="langLabel" aria-label="Language">
-                    <button class="lang-option active" role="option" aria-selected="true" tabindex="-1" data-lang="en">English</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="ja">日本語</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="tr">Türkçe</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="es">Español</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="pt">Português</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="de">Deutsch</button>
-                    <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="fr">Français</button>
+                <div class="lang-dropdown" id="langDropdown" role="menu" data-i18n-aria="langLabel" aria-label="Language">
+                    <button class="lang-option active" type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-lang="en" lang="en">English</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="ja" lang="ja">日本語</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="tr" lang="tr">Türkçe</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="es" lang="es">Español</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="pt" lang="pt">Português</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="de" lang="de">Deutsch</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="fr" lang="fr">Français</button>
                 </div>
             </div>
-            <button class="theme-toggle" type="button" data-i18n-aria="ariaTheme" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <button class="theme-toggle" type="button" data-i18n-aria="ariaTheme" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
                 <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="5"></circle>
                     <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -1261,7 +1279,7 @@
             <div class="logo">skriv<span>.ist</span></div>
         </header>
 
-        <main style="text-align: center;">
+        <main id="main" style="text-align: center;">
             <section class="hero-section">
                 <div class="eyebrow hero-entrance">
                     <span class="eyebrow-spark" aria-hidden="true">&#10022;</span>
@@ -1308,7 +1326,7 @@
                             <path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"></path>
                         </svg>
                     </div>
-                    <h3 data-i18n="feature1Title">A Gentle Space</h3>
+                    <h2 data-i18n="feature1Title">A Gentle Space</h2>
                     <p data-i18n="feature1Desc">No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.</p>
                 </div>
                 <div class="feature reveal">
@@ -1320,7 +1338,7 @@
                             <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
                         </svg>
                     </div>
-                    <h3 data-i18n="feature2Title">Yours to Keep</h3>
+                    <h2 data-i18n="feature2Title">Yours to Keep</h2>
                     <p data-i18n="feature2Desc">Your books stay on your device and open without a connection. Books and Comics have no account to sign in to, and we keep no copy of your library.</p>
                     <p class="feature-note" data-i18n="feature2Note">Want your place on every device? <a href="#armarium">Armarium</a> syncs it with Comics, and with Books on iPhone, iPad and Android.</p>
                 </div>
@@ -1331,7 +1349,7 @@
                             <path d="M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"></path>
                         </svg>
                     </div>
-                    <h3 data-i18n="feature3Title">Open Catalogues</h3>
+                    <h2 data-i18n="feature3Title">Open Catalogues</h2>
                     <p data-i18n="feature3Desc">Bring DRM-free files from your own folders, or browse OPDS catalogues and download straight to your shelf.</p>
                 </div>
             </section>
@@ -1450,6 +1468,7 @@
                 langLabel: 'Language',
                 pageTitle: "Skrivist — Calm EPUB, PDF & Comic Readers, No Account",
                 footerNavLabel: "Legal",
+                skipToContent: 'Skip to content',
                 label: 'EN'
             },
             ja: {
@@ -1503,6 +1522,7 @@
                 langLabel: '言語',
                 pageTitle: "Skrivist — 静かな EPUB・PDF・コミックリーダー、アカウント不要",
                 footerNavLabel: "法的情報",
+                skipToContent: '本文へスキップ',
                 label: 'JA'
             },
             tr: {
@@ -1556,6 +1576,7 @@
                 langLabel: 'Dil',
                 pageTitle: "Skrivist — EPUB, PDF ve Çizgi Roman için Sakin Okuyucular, Hesap Yok",
                 footerNavLabel: "Yasal",
+                skipToContent: 'İçeriğe atla',
                 label: 'TR'
             },
             es: {
@@ -1609,6 +1630,7 @@
                 langLabel: 'Idioma',
                 pageTitle: "Skrivist — Lectores tranquilos de EPUB, PDF y cómics, sin cuenta",
                 footerNavLabel: "Legal",
+                skipToContent: 'Ir al contenido',
                 label: 'ES'
             },
             pt: {
@@ -1662,6 +1684,7 @@
                 langLabel: 'Idioma',
                 pageTitle: "Skrivist — Leitores tranquilos de EPUB, PDF e quadrinhos, sem conta",
                 footerNavLabel: "Legal",
+                skipToContent: 'Ir para o conteúdo',
                 label: 'PT'
             },
             de: {
@@ -1715,6 +1738,7 @@
                 langLabel: 'Sprache',
                 pageTitle: "Skrivist — Ruhige Reader für EPUB, PDF und Comics, ohne Konto",
                 footerNavLabel: "Rechtliches",
+                skipToContent: 'Zum Inhalt springen',
                 label: 'DE'
             },
             fr: {
@@ -1768,6 +1792,7 @@
                 langLabel: 'Langue',
                 pageTitle: "Skrivist — Des lecteurs paisibles pour EPUB, PDF et BD, sans compte",
                 footerNavLabel: "Informations légales",
+                skipToContent: 'Aller au contenu',
                 label: 'FR'
             }
         };
@@ -1807,8 +1832,11 @@
                 if (trackEl) {
                     /* Carry the current mode across the swap, so changing
                        language doesn't force captions back on for someone who
-                       turned them off in the native controls. */
-                    var prevMode = (trackEl.track && trackEl.track.mode) || 'showing';
+                       turned them off in the native controls. A newly parsed
+                       <track default> has readyState === 0 and synchronous
+                       mode === 'disabled' before text-track selection runs,
+                       so only read track.mode once readyState > 0. */
+                    var prevMode = (trackEl.readyState > 0 && trackEl.track) ? trackEl.track.mode : (trackEl.default ? 'showing' : 'disabled');
                     var newTrack = document.createElement('track');
                     newTrack.setAttribute('id', 'heroVideoTrack');
                     newTrack.setAttribute('kind', 'captions');
@@ -1816,7 +1844,7 @@
                     newTrack.setAttribute('srclang', currentLang);
                     var opt = picker.querySelector('.lang-option[data-lang="' + currentLang + '"]');
                     if (opt) newTrack.setAttribute('label', opt.textContent);
-                    newTrack.setAttribute('default', '');
+                    newTrack.default = prevMode === 'showing';
                     trackEl.parentNode.replaceChild(newTrack, trackEl);
                     /* Set the mode straight away instead of from a 'load'
                        handler. A dynamically inserted track starts disabled,
@@ -1876,10 +1904,10 @@
             for (var k = 0; k < options.length; k++) {
                 if (options[k].getAttribute('data-lang') === lang) {
                     options[k].classList.add('active');
-                    options[k].setAttribute('aria-selected', 'true');
+                    options[k].setAttribute('aria-checked', 'true');
                 } else {
                     options[k].classList.remove('active');
-                    options[k].setAttribute('aria-selected', 'false');
+                    options[k].setAttribute('aria-checked', 'false');
                 }
             }
 
@@ -1912,7 +1940,7 @@
            (tabindex="-1" in the markup), so Tab enters the picker at the
            toggle and leaves it in one press instead of walking all seven
            languages. Real DOM focus roves between the options here, which is
-           what exposes the active one — and its position within the listbox —
+           what exposes the active one — and its position within the menu —
            to assistive tech. Wraps; when focus isn't on an option yet (e.g.
            opening via ArrowDown), it lands on the selected one. */
         function focusOption(delta) {
@@ -1946,7 +1974,7 @@
         /* Keyboard support: ArrowUp/Down navigate (and open), Home/End jump to
            the ends, Escape closes and returns focus to the toggle. Enter/Space
            on an option activate it natively; on the toggle they open the
-           listbox, which must then put focus on the selected option — with no
+           menu, which must then put focus on the selected option — with no
            aria-activedescendant, real DOM focus is the only thing that tells a
            screen reader where it is. */
         picker.addEventListener('keydown', function(e) {
@@ -2020,14 +2048,22 @@
         /* ===== THEME TOGGLE ===== */
         var toggle = document.querySelector('.theme-toggle');
         var root = document.documentElement;
+        var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
 
         function getSystemTheme() {
-            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            return darkMq.matches ? 'dark' : 'light';
         }
 
         function getStoredTheme() {
             try { return localStorage.getItem('skrivist-theme'); } catch(e) { return null; }
         }
+
+        function syncThemePressed() {
+            var active = root.getAttribute('data-theme') || getSystemTheme();
+            toggle.setAttribute('aria-pressed', active === 'dark' ? 'true' : 'false');
+        }
+
+        syncThemePressed();
 
         toggle.addEventListener('click', function() {
             root.classList.add('theme-transitioning');
@@ -2036,6 +2072,7 @@
             var next = current === 'dark' ? 'light' : 'dark';
 
             root.setAttribute('data-theme', next);
+            syncThemePressed();
             try { localStorage.setItem('skrivist-theme', next); } catch(e) {}
 
             setTimeout(function() {
@@ -2043,10 +2080,11 @@
             }, 350);
         });
 
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+        darkMq.addEventListener('change', function() {
             if (!getStoredTheme()) {
                 root.removeAttribute('data-theme');
             }
+            syncThemePressed();
         });
     })();
     </script>

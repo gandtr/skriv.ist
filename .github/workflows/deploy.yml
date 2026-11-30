@@ -54,6 +54,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check site
+        run: python3 tools/check-site.py
+
       - name: Assemble site bundle
         run: |
           mkdir -p dist
