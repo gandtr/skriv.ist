@@ -60,7 +60,8 @@
 **Light Palette (CSS custom properties):**
 - `--bg-gradient-1: #dae8f3` / `--bg-gradient-2: #f5f7f5` / `--bg-gradient-3: #d5ecd0`
 - `--text-primary: #1a2b3c` / `--text-secondary: #5a6e7a` / `--text-tertiary: #5f7280`
-- `--accent-primary: #6a9fc0` / `--accent-secondary: #7db88a`
+- `--accent-primary: #6a9fc0` / `--accent-secondary: #7db88a` (fills and decoration only: 2.3-2.9:1 as text)
+- `--accent-text: #2f6a8a` / `--link-color: #2f6a8a` (accent-coloured text, links, outlined buttons and focus rings; 4.8:1 or more)
 - `--surface-primary: rgba(255,255,255,0.9)`
 - `--button-text: #1a2b3c` (dark ink on the accent-gradient CTAs; white failed WCAG AA)
 
@@ -68,6 +69,7 @@
 - `--bg-gradient-1: #0f1923` / `--bg-gradient-2: #141e28` / `--bg-gradient-3: #111d1a`
 - `--text-primary: #e2e8f0` / `--text-secondary: #94a3b8` / `--text-tertiary: #8a99ad`
 - `--accent-primary: #7cb5d6` / `--accent-secondary: #8ec99a`
+- `--accent-text: #7cb5d6` / `--link-color: #7cb5d6`
 - `--surface-primary: rgba(20,30,40,0.85)`
 - `--button-text: #0f1923`
 
@@ -76,6 +78,7 @@
 - **No build tools** - intentionally lightweight. Do not introduce bundlers, frameworks, or package managers.
 - **Single-file architecture** - all HTML, CSS, and JS stay inline in `index.html`.
 - **All colors via CSS custom properties** - never hardcode colors in rules. Use `var(--...)` so themes work.
+- **Contrast** - text needs 4.5:1 against its surface in both themes: accent-coloured text uses `--accent-text`, never `--accent-primary`. Links inside a sentence are underlined, not marked by colour alone.
 - **Preserve the aesthetic** - refined Nordic minimalism. Layered shadows, 16px container radius, 10px input/button radius.
 - **Top bar** - `.top-bar` in top-right of container holds the language picker and theme toggle side by side.
 - **Theme toggle** - sun/moon SVG icons. `.theme-toggle` styles must override inherited `button` styles.

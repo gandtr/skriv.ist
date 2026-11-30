@@ -124,6 +124,9 @@
 
             --accent-primary: #6a9fc0;
             --accent-secondary: #7db88a;
+            /* Accent-coloured text, links, outlines and focus rings: 4.8:1 or more on
+               every surface (the fill colour above is 2.3-2.9:1 as text). */
+            --accent-text: #2f6a8a;
 
             --button-gradient-1: #6a9fc0;
             --button-gradient-2: #7db88a;
@@ -141,7 +144,7 @@
             --icon-gradient-1: #e0eef8;
             --icon-gradient-2: #dceee0;
 
-            --link-color: #6a9fc0;
+            --link-color: #2f6a8a;
             --divider: rgba(0, 0, 0, 0.06);
         }
 
@@ -162,6 +165,7 @@
 
             --accent-primary: #7cb5d6;
             --accent-secondary: #8ec99a;
+            --accent-text: #7cb5d6;
 
             --button-gradient-1: #5a94b5;
             --button-gradient-2: #6aaa78;
@@ -201,6 +205,7 @@
 
                 --accent-primary: #7cb5d6;
                 --accent-secondary: #8ec99a;
+                --accent-text: #7cb5d6;
 
                 --button-gradient-1: #5a94b5;
                 --button-gradient-2: #6aaa78;
@@ -426,7 +431,7 @@
         }
 
         .lang-option.active {
-            color: var(--accent-primary);
+            color: var(--accent-text);
             font-weight: 400;
         }
 
@@ -716,6 +721,13 @@
             text-decoration: underline;
         }
 
+        /* The gand.tr link sits inside a sentence: underline it so it differs from
+           the text by more than colour (WCAG 1.4.1). */
+        footer p a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
         .footer-legal {
             display: flex;
             justify-content: center;
@@ -897,12 +909,13 @@
 
         .plan-cta.secondary {
             background: transparent;
-            color: var(--accent-primary);
-            border: 2px solid var(--accent-primary);
+            color: var(--accent-text);
+            border: 2px solid var(--accent-text);
         }
 
         .plan-cta.secondary:hover {
             background: var(--accent-primary);
+            border-color: var(--accent-primary);
             color: var(--button-text);
         }
 
@@ -988,7 +1001,7 @@
             background: var(--input-focus-ring);
             border: 1px solid var(--surface-border);
             border-radius: 50px;
-            color: var(--accent-primary);
+            color: var(--accent-text);
             font-family: 'Lato', 'Noto Sans', sans-serif;
             font-size: 0.82rem;
             font-weight: 400;
@@ -1024,11 +1037,8 @@
 
         .cta-note a {
             color: var(--link-color);
-            text-decoration: none;
-        }
-
-        .cta-note a:hover {
             text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         /* --- main CTA arrow that slides on hover --- */
@@ -1091,6 +1101,8 @@
 
         .feature-note a {
             color: var(--link-color);
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .badge-soon {
@@ -1098,7 +1110,7 @@
             padding: 2px 10px;
             border-radius: 20px;
             background: var(--input-focus-ring);
-            color: var(--accent-primary);
+            color: var(--accent-text);
             font-size: 0.72rem;
             font-weight: 400;
             letter-spacing: 0.3px;
@@ -1172,7 +1184,7 @@
         .lang-picker-btn:focus-visible,
         .lang-option:focus-visible,
         .theme-toggle:focus-visible {
-            outline: 2px solid var(--accent-primary);
+            outline: 2px solid var(--accent-text);
             outline-offset: 3px;
             border-radius: 8px;
         }
