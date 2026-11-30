@@ -1302,7 +1302,7 @@
                     <button class="lang-option" role="option" aria-selected="false" tabindex="-1" data-lang="fr">Français</button>
                 </div>
             </div>
-            <button class="theme-toggle" type="button" data-i18n-aria="ariaTheme" aria-label="Toggle dark mode" title="Toggle theme">
+            <button class="theme-toggle" type="button" data-i18n-aria="ariaTheme" aria-label="Toggle dark mode" title="Toggle dark mode">
                 <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="5"></circle>
                     <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -1447,7 +1447,7 @@
         </main>
 
         <footer>
-            <nav class="footer-legal" aria-label="Legal">
+            <nav class="footer-legal" data-i18n-aria="footerNavLabel" aria-label="Legal">
                 <a href="/privacy" data-i18n="footerPrivacy">Privacy</a>
                 <a href="/terms" data-i18n="footerTerms">Terms</a>
                 <a href="/support" data-i18n="footerSupport">Support</a>
@@ -1511,6 +1511,8 @@
                 ariaVideoComics: 'Skrivist Comics trailer',
                 ariaTrailerSwitch: 'Choose a trailer',
                 langLabel: 'Language',
+                pageTitle: "Skrivist — Calm EPUB, PDF & Comic Readers, No Account",
+                footerNavLabel: "Legal",
                 label: 'EN'
             },
             ja: {
@@ -1562,6 +1564,8 @@
                 ariaVideoComics: 'Skrivist Comics の紹介動画',
                 ariaTrailerSwitch: '紹介動画を選ぶ',
                 langLabel: '言語',
+                pageTitle: "Skrivist — 静かな EPUB・PDF・コミックリーダー、アカウント不要",
+                footerNavLabel: "法的情報",
                 label: 'JA'
             },
             tr: {
@@ -1613,6 +1617,8 @@
                 ariaVideoComics: 'Skrivist Comics tanıtım videosu',
                 ariaTrailerSwitch: 'Tanıtım videosu seçin',
                 langLabel: 'Dil',
+                pageTitle: "Skrivist — EPUB, PDF ve Çizgi Roman için Sakin Okuyucular, Hesap Yok",
+                footerNavLabel: "Yasal",
                 label: 'TR'
             },
             es: {
@@ -1664,6 +1670,8 @@
                 ariaVideoComics: 'Tráiler de Skrivist Comics',
                 ariaTrailerSwitch: 'Elige un tráiler',
                 langLabel: 'Idioma',
+                pageTitle: "Skrivist — Lectores tranquilos de EPUB, PDF y cómics, sin cuenta",
+                footerNavLabel: "Legal",
                 label: 'ES'
             },
             pt: {
@@ -1715,6 +1723,8 @@
                 ariaVideoComics: 'Trailer do Skrivist Comics',
                 ariaTrailerSwitch: 'Escolha um trailer',
                 langLabel: 'Idioma',
+                pageTitle: "Skrivist — Leitores tranquilos de EPUB, PDF e quadrinhos, sem conta",
+                footerNavLabel: "Legal",
                 label: 'PT'
             },
             de: {
@@ -1766,6 +1776,8 @@
                 ariaVideoComics: 'Trailer zu Skrivist Comics',
                 ariaTrailerSwitch: 'Trailer auswählen',
                 langLabel: 'Sprache',
+                pageTitle: "Skrivist — Ruhige Reader für EPUB, PDF und Comics, ohne Konto",
+                footerNavLabel: "Rechtliches",
                 label: 'DE'
             },
             fr: {
@@ -1817,6 +1829,8 @@
                 ariaVideoComics: 'Bande-annonce de Skrivist Comics',
                 ariaTrailerSwitch: 'Choisir une bande-annonce',
                 langLabel: 'Langue',
+                pageTitle: "Skrivist — Des lecteurs paisibles pour EPUB, PDF et BD, sans compte",
+                footerNavLabel: "Informations légales",
                 label: 'FR'
             }
         };
@@ -1907,11 +1921,14 @@
                 var aKey = arias[a].getAttribute('data-i18n-aria');
                 if (strings[aKey] !== undefined) {
                     arias[a].setAttribute('aria-label', strings[aKey]);
+                    /* A tooltip says the same as the accessible name. */
+                    if (arias[a].hasAttribute('title')) arias[a].setAttribute('title', strings[aKey]);
                 }
             }
 
-            /* Update label and html lang */
+            /* Update label, page title and html lang */
             document.getElementById('langLabel').textContent = strings.label;
+            if (strings.pageTitle) document.title = strings.pageTitle;
             document.documentElement.setAttribute('lang', lang);
 
             /* Swap the promo video — locale + orientation aware */
