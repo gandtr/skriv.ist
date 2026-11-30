@@ -36,6 +36,7 @@
 ├── llms.txt                   # Plain-text product summary for LLM crawlers
 ├── favicon.ico, apple-touch-icon.png  # Rendered from media/favicon.svg (ImageMagick)
 ├── site.webmanifest           # Minimal web app manifest (name + icons)
+├── _headers                   # Cloudflare Pages headers: CSP, X-Frame-Options, Permissions-Policy
 └── CLAUDE.md                  # This file
 ```
 
@@ -87,6 +88,7 @@
 - **Legal pages describe what is live today** - `privacy.html`, `terms.html` and `support.html` cover the website, Skrivist Books and Comics (web, desktop and native apps) and Armarium pairing, and must match what those products do now, not plans. Skrivist Cloud (app.skriv.ist) closed on 2026-10-24 and its accounts and data were deleted the same day: privacy keeps a short "Skrivist Cloud (closed)" section saying what it held and that it was deleted, and support says there is nothing left to request. Google Cloud/Firebase and Polar are no longer processors. The store listings of the native apps link /privacy, /terms and /support, so those URLs must stay. Support contact is `contact@skriv.ist`.
 - **Mobile responsive** - media queries at the 600px breakpoint for mobile layout.
 - **Hero trailers** - the hero plays the Skrivist Books trailer by default; the `.trailer-switch` above it (two `aria-pressed` buttons) swaps to Skrivist Comics, and keeps playing if the video was playing. `updateHeroVideo()` is locale-aware (swaps per language) and orientation-aware: it serves the vertical 9:16 cut on mobile (≤600px) and the landscape 16:9 cut on desktop, keyed to the same 600px breakpoint as the CSS. The video, poster and captions share one name: `media/skrivist-{books|comics}-{lang}[-vertical].{mp4,jpg,vtt}`. The video's accessible name comes from `ariaVideoBooks` / `ariaVideoComics`.
+- **Security headers** - `_headers` sets the CSP, `X-Frame-Options: DENY` and `Permissions-Policy` for every path. A new external host (script, style, font, media, fetch) must be added to the CSP there, or the browser blocks it.
 - **Analytics** - Cloudflare Web Analytics is injected by Cloudflare at the edge into every HTML page (automatic setup for the zone, token `214aa5…`), so the pages carry no beacon snippet of their own; a manual snippet would count `/` twice. If automatic injection is ever turned off in the dashboard, add one manual snippet to every page instead.
 - **Contact addresses** - wrap every `mailto:` link in `<!--email_off-->` … `<!--/email_off-->`, or Cloudflare's Email Address Obfuscation turns it into `[email protected]` for anyone without JavaScript.
 - **SEO is configured** - canonical tag, OG/Twitter cards, JSON-LD schema, keywords meta, robots.txt + sitemap.xml, and 404.html are all in place. New static files must also be added to the "Assemble site bundle" step in `deploy.yml`. The www→apex 301 lives in a Cloudflare zone **Redirect Rule** (dashboard: Rules → Redirect Rules), NOT in a Pages `_redirects` file — Pages `_redirects` cannot match on hostname.
