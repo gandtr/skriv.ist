@@ -1192,6 +1192,14 @@
             text-wrap: pretty;
         }
 
+        /* Browsers without auto-phrase (Safari, Firefox) break Japanese
+           anywhere, so the phrases that would otherwise leave one kana on a
+           line are kept whole in the ja strings. Each is short enough to fit
+           its box at 320px. */
+        .nb {
+            white-space: nowrap;
+        }
+
         /* --- mobile polish --- */
         @media (max-width: 600px) {
             .eyebrow {
@@ -1504,38 +1512,38 @@
                 headline: '物語が息づく<br>場所。',
                 heroWhat: "あなたの本とコミックのための、静かなリーダー。アカウントも、サブスクリプションも、トラッキングもありません。",
                 subheadline: "Skrivist Books は EPUB と PDF を、Skrivist Comics はコミックをコマごとに読めます。自宅で動かす無料のライブラリサーバー Armarium が、そのどちらにもあなたの蔵書を届けます。",
-                ctaButton: 'Skrivist Books を見る',
+                ctaButton: 'Skrivist Books <span class="nb">を見る</span>',
                 eyebrow: '静かに読書できる場所',
-                ctaNote: "iPhone・iPad・Mac・Android・Windows 版アプリ・買い切り $3・近日公開",
+                ctaNote: "iPhone・iPad・Mac・Android・Windows 版アプリ・買い切り $3・<span class=\"nb\">近日公開</span>",
                 ctaComics: '漫画を読むなら？ <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
                 feature1Title: '穏やかな空間',
                 feature1Desc: "フィードも広告も連続記録もありません。文字の大きさを変え、白から夜まで紙の色を選べます。iPhone・iPad・Android 版の Books では OpenDyslexic を含む書体も選べます。",
                 feature2Title: "手元に残る本棚",
                 feature2Desc: "本は端末に保存され、オフラインでも開けます。Books と Comics にはサインインするアカウントがなく、私たちがライブラリの複製を持つこともありません。",
                 feature2Note: "どの端末でも続きから読みたいなら、<a href=\"#armarium\">Armarium</a> が Comics と、iPhone・iPad・Android 版の Books で読んでいる位置を同期します。",
-                feature3Title: "開かれたカタログ",
+                feature3Title: "開かれた<span class=\"nb\">カタログ</span>",
                 feature3Desc: "手元のフォルダから DRM フリーのファイルを読み込むことも、OPDS カタログを見て本棚へ直接ダウンロードすることもできます。",
                 readersTitle: "リーダーを選ぶ",
                 planBooksPrice: '$3',
                 planBooksPeriod: "買い切り、サブスクリプションなし",
                 featBooks1: "EPUB と PDF",
-                featBooks2: "OPDS カタログと Armarium のライブラリ",
-                featBooks3: "スマートフォンとタブレットでは自分の Dropbox から",
+                featBooks2: "OPDS カタログと Armarium の<span class=\"nb\">ライブラリ</span>",
+                featBooks3: "スマートフォンとタブレットでは自分の Dropbox <span class=\"nb\">から</span>",
                 featBooks4: "iPhone・iPad・Mac・Android・Windows <span class=\"badge-soon\">近日公開</span>",
-                ctaBooksCard: 'Skrivist Books について',
+                ctaBooksCard: 'Skrivist Books <span class="nb">について</span>',
                 planComicsPrice: '$3',
                 planComicsPeriod: "買い切り、サブスクリプションなし",
-                featComics1: "ガイドビュー：コマを見つけて一つずつ順に表示",
-                featComics2: 'CBZ・CBR・PDF に対応',
-                featComics3: "OPDS カタログと Armarium のライブラリ",
+                featComics1: "ガイドビュー：コマを見つけて一つずつ順に<span class=\"nb\">表示</span>",
+                featComics2: 'CBZ・CBR・PDF <span class="nb">に対応</span>',
+                featComics3: "OPDS カタログと Armarium の<span class=\"nb\">ライブラリ</span>",
                 featComics4: "iPhone・iPad・Mac・Android・Windows <span class=\"badge-soon\">近日公開</span>",
-                ctaComicsCard: 'Skrivist Comics について',
-                armariumTitle: "あなた専用のライブラリサーバー",
+                ctaComicsCard: 'Skrivist Comics <span class="nb">について</span>',
+                armariumTitle: "あなた専用の<span class=\"nb\">ライブラリ</span><span class=\"nb\">サーバー</span>",
                 armariumLead: "Armarium は、手元のフォルダや Calibre ライブラリにある本とコミックを配信する小さなサーバーです。自宅で動かし、QR コードで Skrivist とペアリングできます。",
                 armarium1: "無料・オープンソース",
                 armarium2: "広告なし、トラッキングなし",
-                armarium3: "本と読書の進み具合を iPhone・iPad・Android 版 Skrivist Books と同期",
-                armarium4: "コミック、読書の進み具合、コマの修正を Skrivist Comics と同期",
+                armarium3: "本と読書の進み具合を iPhone・iPad・Android 版 Skrivist Books <span class=\"nb\">と同期</span>",
+                armarium4: "コミック、読書の進み具合、コマの修正を Skrivist Comics <span class=\"nb\">と同期</span>",
                 armariumCta: "Armarium について",
                 footerCopy: '© 2026 skriv.ist | 丁寧に作られました',
                 footerBy: '制作:',
