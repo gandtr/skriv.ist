@@ -151,6 +151,25 @@ for m in re.finditer(r"<(?:button|nav|div)\b[^>]*>", index):
     tag = m.group(0)
     if ("title=" in tag or "<nav" in tag) and "aria-label=" in tag and "data-i18n-aria=" not in tag:
         fail(f"index.html: {tag[:60]}... has an English name or tooltip but no data-i18n-aria")
+# SITE3-2: under lang="tr", text-transform: uppercase turns i into İ ("COMİCS"), so a
+# brand name inside an uppercased label must sit in lang="en" (or the element must):
+# in the Turkish string, or in the markup when the label is not translated.
+BRAND = re.compile(r"Skrivist|Comics|Armarium")
+upper_classes = set(re.findall(r"\n\s*\.([\w-]+) \{[^}]*text-transform: uppercase", index))
+for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
+    attrs, body = m.group(2), m.group(3)
+    classes = set((re.search(r'class="([^"]*)"', attrs) or [None, ""])[1].split())
+    key = (re.search(r'data-i18n="(\w+)"', attrs) or [None, None])[1]
+    if not (classes & upper_classes or (m.group(1) == "h2" and key and re.match(r"feature\dTitle$", key))):
+        continue
+    if 'lang="en"' in attrs:
+        continue
+    # Turkish is the locale with its own i/I casing; English is the fallback text.
+    texts = [locale_strings["tr"].get(key, "")] if key else [body]
+    for text in texts:
+        if BRAND.search(re.sub(r'<span lang="en">.*?</span>', "", text)):
+            fail(f"index.html: uppercased {key or body.strip()!r} has a brand name outside lang=\"en\": {text}")
+            break
 for loc in LOCALES:
     for key in ("feature1Desc", "feature2Note", "armarium3"):
         if "Android" not in locale_strings[loc].get(key, ""):
