@@ -1180,6 +1180,18 @@
             }
         }
 
+        /* --- Japanese line breaks: short labels break between phrases
+           (auto-phrase), and paragraphs avoid a lone kana on the last line
+           (pretty). Browsers without either ignore them and break as
+           before. --- */
+        :lang(ja) main :is(h1, h2, h3, li, a, button) {
+            word-break: auto-phrase;
+        }
+
+        :lang(ja) main p {
+            text-wrap: pretty;
+        }
+
         /* --- mobile polish --- */
         @media (max-width: 600px) {
             .eyebrow {
