@@ -508,6 +508,14 @@
             font-style: italic;
         }
 
+        /* A word longer than its box breaks rather than running out of the
+           card. Only a word that cannot fit on a line of its own is split;
+           German "Bibliotheks&shy;server" carries a soft hyphen so it splits
+           there, with a hyphen, at 320px. */
+        h1, h2, h3 {
+            overflow-wrap: break-word;
+        }
+
         /* ===== HERO ===== */
         h1 {
             font-family: 'Playfair Display', serif;
@@ -1754,7 +1762,7 @@
                 featComics3: "OPDS-Kataloge und Armarium-Bibliotheken",
                 featComics4: "iPhone, iPad, Mac, Android und Windows <span class=\"badge-soon\">Demnächst</span>",
                 ctaComicsCard: 'Mehr über Skrivist Comics',
-                armariumTitle: "Dein eigener Bibliotheksserver",
+                armariumTitle: "Dein eigener Bibliotheks&shy;server",
                 armariumLead: "Armarium ist ein kleiner Server für die Bücher und Comics, die du schon hast, in normalen Ordnern oder Calibre-Bibliotheken. Betreibe ihn zu Hause und koppele Skrivist per QR-Code.",
                 armarium1: "Kostenlos und Open Source",
                 armarium2: "Keine Werbung, kein Tracking",
