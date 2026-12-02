@@ -1007,15 +1007,20 @@
             position: relative;
         }
 
+        /* Inline, not inline-block, and joined to the label by a word joiner
+           (U+2060): an atomic inline is a break opportunity, so the arrow
+           could wrap alone onto a line of its own. Inline boxes take no
+           transform, so the hover slide moves it with left instead. */
         .app-btn::after {
-            content: "\2192";
-            display: inline-block;
+            content: "\2060\2192";
+            position: relative;
+            left: 0;
             margin-left: 0.55em;
-            transition: transform 0.25s ease;
+            transition: left 0.25s ease;
         }
 
         .app-btn:hover::after {
-            transform: translateX(4px);
+            left: 4px;
         }
 
         /* --- features become soft frosted cards --- */
@@ -1192,6 +1197,10 @@
             }
             .cta-note:last-child {
                 margin-bottom: 3.5rem;
+            }
+            /* room for the longer translations on one line at 375px */
+            .app-btn {
+                padding: 1.2rem 1.5rem;
             }
             /* portrait promo video fills the mobile hero without dominating it */
             .hero-video {
