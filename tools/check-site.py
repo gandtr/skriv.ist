@@ -255,6 +255,12 @@ for page in PAGES:
         before = src[:m.start()]
         if before.rfind("<!--email_off-->") <= before.rfind("<!--/email_off-->"):
             fail(f"{page}: mailto link outside <!--email_off--> ... <!--/email_off-->")
+    # SITE3-1: an absolutely positioned skip link hangs from <body>, whose top the
+    # container's collapsed margin pushes down, so translateY(-100%) leaves it on screen.
+    if 'class="skip-link"' in src:
+        rule = re.search(r"\.skip-link \{(.*?)\}", src, re.S)
+        if not rule or "position: fixed" not in rule.group(1):
+            fail(f"{page}: .skip-link must be position: fixed, or it shows when not focused")
 hero = re.search(r"\.hero-video \{(.*?)\}", index, re.S).group(1)
 if "outline: none" in hero or ".hero-video:focus-visible" not in index:
     fail("index.html: the hero video must keep a visible focus outline")
