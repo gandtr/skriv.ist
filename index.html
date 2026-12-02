@@ -1207,6 +1207,14 @@
             .feature h2 {
                 font-size: 1.25rem;
             }
+            /* The headline's <br> splits it in two on wide screens. On a
+               phone the first half no longer fits, so the forced break left a
+               lone word ("find") on a line of its own: drop the break there
+               (each string has a space before it) and let the line wrap.
+               Japanese has no spaces, so it keeps its break. */
+            h1:not(:lang(ja)) br {
+                display: none;
+            }
             .cta-note:last-child {
                 margin-bottom: 3.5rem;
             }
@@ -1547,7 +1555,7 @@
                 label: 'JA'
             },
             tr: {
-                headline: 'Hikayelerin nefes<br>bulduğu yer.',
+                headline: 'Hikayelerin nefes <br>bulduğu yer.',
                 heroWhat: "Kendi kitapların ve çizgi romanların için sakin okuyucular. Hesap yok, abonelik yok, takip yok.",
                 subheadline: "Skrivist Books EPUB ve PDF okur, Skrivist Comics çizgi romanları kare kare gezdirir. Evde çalıştırdığın ücretsiz kütüphane sunucusu Armarium da koleksiyonunu ikisine birden sunar.",
                 ctaButton: 'Skrivist Books\'u tanı',
@@ -1601,7 +1609,7 @@
                 label: 'TR'
             },
             es: {
-                headline: 'Donde las historias<br>encuentran su aliento.',
+                headline: 'Donde las historias <br>encuentran su aliento.',
                 heroWhat: "Lectores tranquilos para tus propios libros y cómics. Sin cuenta, sin suscripción, sin rastreo.",
                 subheadline: "Skrivist Books lee EPUB y PDF, Skrivist Comics recorre los cómics viñeta a viñeta, y Armarium, un servidor de biblioteca gratuito que ejecutas en casa, sirve tu colección a ambos.",
                 ctaButton: 'Conoce Skrivist Books',
@@ -1655,7 +1663,7 @@
                 label: 'ES'
             },
             pt: {
-                headline: 'Onde as histórias<br>encontram seu respiro.',
+                headline: 'Onde as histórias <br>encontram seu respiro.',
                 heroWhat: "Leitores tranquilos para os seus próprios livros e quadrinhos. Sem conta, sem assinatura, sem rastreamento.",
                 subheadline: "O Skrivist Books lê EPUB e PDF, o Skrivist Comics percorre os quadrinhos quadro a quadro, e o Armarium, um servidor de biblioteca gratuito que você roda em casa, entrega sua coleção aos dois.",
                 ctaButton: 'Conheça o Skrivist Books',
@@ -1709,7 +1717,7 @@
                 label: 'PT'
             },
             de: {
-                headline: 'Wo Geschichten<br>ihren Atem finden.',
+                headline: 'Wo Geschichten <br>ihren Atem finden.',
                 heroWhat: "Ruhige Reader für deine eigenen Bücher und Comics. Kein Konto, kein Abo, kein Tracking.",
                 subheadline: "Skrivist Books liest EPUB und PDF, Skrivist Comics führt Panel für Panel durch Comics, und Armarium, ein kostenloser Bibliotheksserver für zu Hause, versorgt beide mit deiner Sammlung.",
                 ctaButton: 'Skrivist Books ansehen',
@@ -1763,7 +1771,7 @@
                 label: 'DE'
             },
             fr: {
-                headline: 'Là où les histoires<br>trouvent leur souffle.',
+                headline: 'Là où les histoires <br>trouvent leur souffle.',
                 heroWhat: "Des lecteurs paisibles pour vos propres livres et BD. Sans compte, sans abonnement, sans pistage.",
                 subheadline: "Skrivist Books lit l'EPUB et le PDF, Skrivist Comics parcourt les BD case par case, et Armarium, un serveur de bibliothèque gratuit que vous faites tourner chez vous, met votre collection à la disposition des deux.",
                 ctaButton: 'Découvrir Skrivist Books',
