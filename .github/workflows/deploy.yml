@@ -64,6 +64,9 @@ jobs:
           cp -r media dist/media
           cp -r sitemap dist/sitemap
 
+      - name: Check the bundle
+        run: python3 tools/check-site.py --dist dist
+
       - name: Ensure Pages project exists
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
