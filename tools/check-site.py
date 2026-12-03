@@ -212,12 +212,59 @@ for m in re.finditer(r"<(?:button|nav|div)\b[^>]*>", index):
 # brand name inside an uppercased label must sit in lang="en" (or the element must):
 # in the Turkish string, or in the markup when the label is not translated.
 BRAND = re.compile(r"Skrivist|Comics|Armarium")
-upper_classes = set(re.findall(r"\n\s*\.([\w-]+) \{[^}]*text-transform: uppercase", index))
+# SITE4-9: which elements render uppercase comes from the cascade, not from a list:
+# .feature h2 says uppercase at first and none further down, so feature titles are not.
+# Rules: `tag`, `.class` and `.ancestor tag`; the more specific wins, then the later; an
+# element no rule matches inherits its parent's value. A rule inside @media that sets
+# uppercase counts as uppercase (it does at some width).
+css = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style>(.*?)</style>", index, re.S)), flags=re.S)
+rules = []  # (specificity, order, (ancestor class, tag, class), value)
+for order, (indent, sel, val) in enumerate(re.findall(r"\n( {8,})([^\s{}@][^{}]*?) \{[^}]*?text-transform: (\w+)", css)):
+    for one in (x.strip() for x in sel.split(",")):
+        mm = re.fullmatch(r"(?:\.([\w-]+) )?([a-z][\w]*)?(?:\.([\w-]+))?", one)
+        if not mm or not (mm.group(2) or mm.group(3)) or mm.group(1) and not mm.group(2):
+            if val == "uppercase":
+                fail(f"index.html: {one} renders uppercase; the Turkish brand check does not follow this selector, extend it")
+            continue
+        anc, tag, cls = mm.groups()
+        spec = (anc is not None) + (cls is not None), (tag is not None)
+        if len(indent) > 8:
+            if val != "uppercase":
+                continue
+            order += 10 ** 6
+        rules.append((spec, order, (anc, tag, cls), val))
+
+
+class Casing(HTMLParser):
+    """Start offset, attributes and rendered text-transform of every element in the body."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.found = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        classes = set((a.get("class") or "").split())
+        ancestors = set().union(*(c for _, c, _ in self.stack)) if self.stack else set()
+        hits = [r for r in rules if (r[2][1] in (None, tag)) and (r[2][2] in (None, *classes))
+                and (r[2][0] is None or r[2][0] in ancestors)]
+        value = max(hits)[3] if hits else (self.stack[-1][2] if self.stack else "none")
+        self.found.append((self.getpos(), tag, a, value))
+        if tag not in VOID:
+            self.stack.append((tag, classes, value))
+
+    def handle_endtag(self, tag):
+        while self.stack and self.stack.pop()[0] != tag:
+            pass
+
+
+casing = Casing()
+casing.feed(index)
+line_starts = [0] + [i + 1 for i, ch in enumerate(index) if ch == "\n"]
+upper_at = {line_starts[line - 1] + col for (line, col), _, _, value in casing.found if value == "uppercase"}
 for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
     attrs, body = m.group(2), m.group(3)
-    classes = set((re.search(r'class="([^"]*)"', attrs) or [None, ""])[1].split())
     key = (re.search(r'data-i18n="(\w+)"', attrs) or [None, None])[1]
-    if not (classes & upper_classes or (m.group(1) == "h2" and key and re.match(r"feature\dTitle$", key))):
+    if m.start() not in upper_at:
         continue
     if 'lang="en"' in attrs:
         continue
