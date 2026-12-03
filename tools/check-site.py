@@ -18,6 +18,11 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
   every page, root file, linked file and hero trailer file; deploy.yml checks its real dist
   with `--dist dist` before the upload.
 
+- layout: the CSS the measured line-break fixes rest on (CTA arrow, headline <br> on phones,
+  Japanese phrases, heading word breaks) is the effective declaration, resolved over
+  index.html's rules (importance, specificity, order, @media width); built-in self-tests
+  append overriding CSS and require the guards to catch it.
+
 `python3 tools/check-site.py --dist DIR` checks only an assembled bundle in DIR.
 """
 import html
@@ -208,6 +213,225 @@ for m in re.finditer(r"<(?:button|nav|div)\b[^>]*>", index):
     tag = m.group(0)
     if ("title=" in tag or "<nav" in tag) and "aria-label=" in tag and "data-i18n-aria=" not in tag:
         fail(f"index.html: {tag[:60]}... has an English name or tooltip but no data-i18n-aria")
+# ---------- CSS cascade (index.html) ----------
+# A small model of index.html's stylesheet, used by the Turkish casing check (SITE4-9) and
+# the layout guards (SITE4-5): every rule with its @media condition, selectors, declarations
+# and source order; selector specificity; and a conservative "may this selector match that
+# element" test (it says yes whenever it cannot tell).
+
+
+def parse_css(text):
+    """[(order, media, selector, {prop: (value, important)})] in source order. media is the
+    list of enclosing @media conditions; @keyframes and @font-face bodies are skipped."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    out, pos = [], 0
+
+    def block(pos, media):
+        while pos < len(text):
+            brace = text.find("{", pos)
+            close = text.find("}", pos)
+            if close != -1 and (brace == -1 or close < brace):
+                return close + 1
+            if brace == -1:
+                return len(text)
+            head = text[pos:brace].strip()
+            if head.startswith("@media"):
+                pos = block(brace + 1, media + [head[len("@media"):].strip()])
+            elif head.startswith("@supports"):
+                pos = block(brace + 1, media)
+            elif head.startswith("@"):
+                depth, i = 1, brace + 1
+                while depth and i < len(text):
+                    depth += {"{": 1, "}": -1}.get(text[i], 0)
+                    i += 1
+                pos = i
+            else:
+                end = text.index("}", brace)
+                decls = {}
+                for d in text[brace + 1:end].split(";"):
+                    if ":" in d:
+                        k, v = d.split(":", 1)
+                        imp = "!important" in v
+                        decls[k.strip().lower()] = (v.replace("!important", "").strip(), imp)
+                for sel in split_top(head, ","):
+                    out.append((len(out), media, sel.strip(), decls))
+                pos = end + 1
+        return pos
+
+    block(0, [])
+    return out
+
+
+def split_top(s, sep):
+    """Split s on sep outside parentheses and brackets."""
+    parts, depth, cur = [], 0, ""
+    for ch in s:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return parts + [cur]
+
+
+def compounds(sel):
+    """A selector's compound selectors, left to right (combinators dropped)."""
+    sel = re.sub(r"\s*([>+~])\s*", " ", sel.strip())
+    return [c for c in split_top(sel, " ") if c]
+
+
+def simple_parts(comp):
+    """(kind, name, argument) for each simple selector in a compound."""
+    parts, i = [], 0
+    while i < len(comp):
+        m = re.match(r"::?([\w-]+)(\()?|\.([\w-]+)|#([\w-]+)|\*|([a-zA-Z][\w-]*)|\[", comp[i:])
+        if not m:
+            raise ValueError(comp)
+        if m.group(0) == "[":
+            j = comp.index("]", i)
+            parts.append(("attr", comp[i:j + 1], None))
+            i = j + 1
+            continue
+        if m.group(1):
+            name, arg = m.group(1).lower(), None
+            i += len(m.group(0))
+            if m.group(2):
+                depth, j = 1, i
+                while depth:
+                    depth += {"(": 1, ")": -1}.get(comp[j], 0)
+                    j += 1
+                arg, i = comp[i:j - 1], j
+            pseudo_element = m.group(0).startswith("::") or name in ("before", "after", "first-line", "first-letter")
+            parts.append(("pseudo-element" if pseudo_element else "pseudo", name, arg))
+            continue
+        i += len(m.group(0))
+        if m.group(3):
+            parts.append(("class", m.group(3), None))
+        elif m.group(4):
+            parts.append(("id", m.group(4), None))
+        elif m.group(5):
+            parts.append(("type", m.group(5).lower(), None))
+    return parts
+
+
+def specificity(sel):
+    a = b = c = 0
+    for comp in compounds(sel):
+        for kind, name, arg in simple_parts(comp):
+            if kind == "id":
+                a += 1
+            elif kind in ("class", "attr"):
+                b += 1
+            elif kind == "pseudo" and name in ("is", "not", "has"):
+                inner = max(specificity(s) for s in split_top(arg, ","))
+                a, b, c = a + inner[0], b + inner[1], c + inner[2]
+            elif kind == "pseudo" and name != "where":
+                b += 1
+            elif kind in ("type", "pseudo-element"):
+                c += 1
+    return (a, b, c)
+
+
+def compound_may_match(comp, el, subject):
+    """Whether one compound may match el = {tag, classes (None: unknown), pseudo, lang}.
+    Unknown constructs (attributes, :hover, ids...) may match."""
+    pseudo = None
+    for kind, name, arg in simple_parts(comp):
+        if kind == "pseudo-element":
+            pseudo = name
+        elif not subject:
+            if kind == "pseudo" and name == "lang" and arg.strip() != el["lang"]:
+                return False
+        elif kind == "type" and name != el["tag"]:
+            return False
+        elif kind == "class" and el["classes"] is not None and name not in el["classes"]:
+            return False
+        elif kind == "pseudo" and name == "lang" and arg.strip() != el["lang"]:
+            return False
+        elif kind == "pseudo" and name in ("is", "where"):
+            if not any(compound_may_match(s.strip(), el, subject) for s in split_top(arg, ",")):
+                return False
+        elif kind == "pseudo" and name == "not":
+            inner = [s.strip() for s in split_top(arg, ",")]
+            if any(compound_must_match(s, el) for s in inner):
+                return False
+    return not subject or pseudo == el.get("pseudo")
+
+
+def compound_must_match(comp, el):
+    """Whether a compound certainly matches el (only types, known classes and :lang)."""
+    try:
+        parts = simple_parts(comp)
+    except ValueError:
+        return False
+    for kind, name, arg in parts:
+        if kind == "type" and name == el["tag"]:
+            continue
+        if kind == "class" and el["classes"] is not None and name in el["classes"]:
+            continue
+        if kind == "pseudo" and name == "lang" and arg.strip() == el["lang"]:
+            continue
+        return False
+    return True
+
+
+def may_match(sel, el):
+    comps = compounds(sel)
+    return compound_may_match(comps[-1], el, True) and all(compound_may_match(c, el, False) for c in comps[:-1])
+
+
+def width_range(media):
+    """The viewport widths [lo, hi] a list of @media conditions allows (others: any width)."""
+    lo, hi = 0, 10 ** 6
+    for cond in media:
+        for kind, n in re.findall(r"\((max|min)-width:\s*(\d+)px\)", cond):
+            lo, hi = (lo, min(hi, int(n))) if kind == "max" else (max(lo, int(n)), hi)
+    return lo, hi
+
+
+def guard(rules, el, widths, props, canonical, label):
+    """Problems if a rule that may apply to el at some width in `widths` sets one of `props`
+    ({prop: ok(value)}) to a value that is not ok and outranks the canonical rule
+    (selector, media) whose declaration the fix rests on (None: the browser default is ok)."""
+    lo, hi = widths
+    base, base_order = (False, (-1, -1, -1), -1), None
+    out = []
+    if canonical:
+        sel, media = canonical
+        hits = [r for r in rules if r[2] == sel and r[1] == media and any(p in r[3] and props[p](r[3][p][0]) for p in props)]
+        if not hits:
+            where = f" in @media {' and '.join(media)}" if media else ""
+            return [f"{label}: no rule {sel}{where} sets {'/'.join(props)} as the fix needs"]
+        r = hits[-1]
+        base, base_order = (any(r[3][p][1] for p in props if p in r[3]), specificity(sel), r[0]), r[0]
+    for order, media, sel, decls in rules:
+        if order == base_order:
+            continue
+        rlo, rhi = width_range(media)
+        if rhi < lo or rlo > hi:
+            continue
+        for p, ok in props.items():
+            if p not in decls or ok(decls[p][0]):
+                continue
+            try:
+                applies = may_match(sel, el)
+                rank = (decls[p][1], specificity(sel), order)
+            except ValueError:
+                out.append(f"{label}: cannot read the selector {sel!r}, which sets {p}")
+                continue
+            if applies and rank > base:
+                where = f" in @media {' and '.join(media)}" if media else ""
+                out.append(f"{label}: {sel} {{ {p}: {decls[p][0]} }}{where} overrides it")
+    return out
+
+
+css_rules = parse_css("".join(re.findall(r"<style>(.*?)</style>", index, re.S)))
+
+
 # SITE3-2: under lang="tr", text-transform: uppercase turns i into İ ("COMİCS"), so a
 # brand name inside an uppercased label must sit in lang="en" (or the element must):
 # in the Turkish string, or in the markup when the label is not translated.
@@ -217,23 +441,23 @@ BRAND = re.compile(r"Skrivist|Comics|Armarium")
 # Rules: `tag`, `.class` and `.ancestor tag`; the more specific wins, then the later; an
 # element no rule matches inherits its parent's value. A rule inside @media that sets
 # uppercase counts as uppercase (it does at some width).
-css = re.sub(r"/\*.*?\*/", "", "".join(re.findall(r"<style>(.*?)</style>", index, re.S)), flags=re.S)
 rules = []  # (specificity, order, (ancestor class, tag, class), value)
-for order, (indent, sel, val) in enumerate(re.findall(r"\n( {8,})([^\s{}@][^{}]*?) \{[^}]*?text-transform: (\w+)", css)):
-    for one in (x.strip() for x in sel.split(",")):
-        mm = re.fullmatch(r"(?:\.([\w-]+) )?([a-z][\w]*)?(?:\.([\w-]+))?", one)
-        if not mm or not (mm.group(2) or mm.group(3)) or mm.group(1) and not mm.group(2):
-            if val == "uppercase":
-                fail(f"index.html: {one} renders uppercase; the Turkish brand check does not follow this selector, extend it")
+for order, media, one, decls in css_rules:
+    if "text-transform" not in decls:
+        continue
+    val = decls["text-transform"][0]
+    mm = re.fullmatch(r"(?:\.([\w-]+) )?([a-z][\w]*)?(?:\.([\w-]+))?", one)
+    if not mm or not (mm.group(2) or mm.group(3)) or mm.group(1) and not mm.group(2):
+        if val == "uppercase":
+            fail(f"index.html: {one} renders uppercase; the Turkish brand check does not follow this selector, extend it")
+        continue
+    anc, tag, cls = mm.groups()
+    spec = (anc is not None) + (cls is not None), (tag is not None)
+    if media:
+        if val != "uppercase":
             continue
-        anc, tag, cls = mm.groups()
-        spec = (anc is not None) + (cls is not None), (tag is not None)
-        if len(indent) > 8:
-            if val != "uppercase":
-                continue
-            order += 10 ** 6
-        rules.append((spec, order, (anc, tag, cls), val))
-
+        order += 10 ** 6
+    rules.append((spec, order, (anc, tag, cls), val))
 
 class Casing(HTMLParser):
     """Start offset, attributes and rendered text-transform of every element in the body."""
@@ -279,36 +503,84 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
 # of line ends and heading bounds is left to a browser run (see the audit notes).
 
 
-def css_rule(selector, media=None):
-    """Body of the rule for exactly `selector`, at top level, or inside `@media (media)`."""
-    if media is None:
-        m = re.search(r"\n {8}" + re.escape(selector) + r" \{([^}]*)\}", css)
-        return m.group(1) if m else None
-    for block in re.finditer(r"\n {8}@media \(" + re.escape(media) + r"\) \{(.*?)\n {8}\}", css, re.S):
-        m = re.search(r"\n {12}" + re.escape(selector) + r" \{([^}]*)\}", block.group(1))
-        if m:
-            return m.group(1)
-    return None
+# Each guard names the element, the widths, the properties (with the values that keep the
+# fix) and the rule the fix rests on; any other rule that may reach the element at those
+# widths, sets one of the properties otherwise and outranks that rule (importance,
+# specificity, order) fails the check, as does a selector the checker cannot read.
+ALL, PHONE = (0, 10 ** 6), (0, 600)
+NOWRAP = {"white-space": lambda v: v in ("nowrap", "pre"), "text-wrap-mode": lambda v: v == "nowrap",
+          "text-wrap": lambda v: "nowrap" in v.split()}
+BREAK_WORD = {"overflow-wrap": lambda v: v in ("break-word", "anywhere"), "word-wrap": lambda v: v in ("break-word", "anywhere")}
+CTA_ARROW = {"tag": "a", "classes": {"app-btn"}, "pseudo": "after", "lang": "en"}
+LAYOUT_GUARDS = [
+    # SITE3-3: the CTA arrow must not wrap onto a line of its own: an inline (not atomic
+    # inline-block) ::after, joined to the label by U+2060 WORD JOINER.
+    ("SITE3-3 CTA arrow", CTA_ARROW, ALL, {"content": lambda v: v == '"\\2060\\2192"'}, (".app-btn::after", [])),
+    ("SITE3-3 CTA arrow", CTA_ARROW, ALL, {"display": lambda v: v == "inline"}, None),
+    # SITE3-4: Japanese .nb phrases stay whole, paragraphs avoid a lone kana, labels and
+    # headings break between phrases.
+    ("SITE3-4 ja .nb", {"tag": "span", "classes": {"nb"}, "lang": "ja"}, ALL, NOWRAP, (".nb", [])),
+    ("SITE3-4 ja paragraphs", {"tag": "p", "classes": None, "lang": "ja"}, ALL,
+     {"text-wrap": lambda v: "pretty" in v.split(), "text-wrap-style": lambda v: v == "pretty"}, (":lang(ja) main p", [])),
+]
+for t in ("h1", "h2", "h3", "li", "a", "button"):
+    LAYOUT_GUARDS.append(("SITE3-4 ja auto-phrase", {"tag": t, "classes": None, "lang": "ja"}, ALL,
+                          {"word-break": lambda v: v == "auto-phrase"}, (":lang(ja) main :is(h1, h2, h3, li, a, button)", [])))
+for loc in LOCALES:
+    # SITE3-6: headings split a word that cannot fit on a line of its own (rule "h1, h2, h3").
+    for h in ("h1", "h2", "h3"):
+        LAYOUT_GUARDS.append(("SITE3-6 heading words", {"tag": h, "classes": None, "lang": loc}, ALL, BREAK_WORD, (h, [])))
+    # SITE3-5: on phones the headline's <br> (no class) is hidden, so no word is left alone.
+    if loc != "ja":
+        LAYOUT_GUARDS.append(("SITE3-5 headline <br>", {"tag": "br", "classes": set(), "lang": loc}, PHONE,
+                              {"display": lambda v: v == "none"}, ("h1:not(:lang(ja)) br", ["(max-width: 600px)"])))
 
 
-# SITE3-3: the CTA arrow must not wrap onto a line of its own: an inline (not atomic
-# inline-block) ::after, joined to the label by U+2060 WORD JOINER.
-arrow = css_rule(".app-btn::after") or ""
-if 'content: "\\2060\\2192"' not in arrow or re.search(r"display:\s*inline-(block|flex|grid)", arrow):
-    fail("index.html: .app-btn::after must be content: \"\\2060\\2192\" and not inline-block, or the arrow can wrap alone")
-# SITE3-5: on phones the headline's <br> is hidden so no word is left alone on a line;
-# every locale but ja needs a space before <br> so the words do not run together.
-if "display: none" not in (css_rule("h1:not(:lang(ja)) br", "max-width: 600px") or ""):
-    fail("index.html: @media (max-width: 600px) must hide the headline's <br> (h1:not(:lang(ja)) br)")
+def layout_problems(rules):
+    out = []
+    for label, el, widths, props, canonical in LAYOUT_GUARDS:
+        for p in guard(rules, el, widths, props, canonical, label):
+            if p not in out:
+                out.append(p)
+    return out
+
+
+for p in layout_problems(css_rules):
+    fail(f"index.html: {p}")
+# Self-test: CSS that brings a regression back must add a guard failure, and CSS that cannot
+# (a weaker rule, a wider-screen rule) must not. Each case is appended to the real styles.
+GUARD_CASES = [
+    (".app-btn::after { display: inline-block; }", True),
+    (".app-btn::after { content: \"\\2192\"; }", True),
+    ("a.app-btn::after { display: inline-flex; }", True),
+    (".nb { white-space: normal; }", True),
+    (".nb { text-wrap: wrap; }", True),
+    ("span { white-space: normal !important; }", True),
+    ("h1:not(:lang(ja)) br { display: inline; }", True),
+    ("@media (max-width: 600px) { .hero h1:not(:lang(ja)) br { display: inline; } }", True),
+    ("@media (max-width: 400px) { h1:not(:lang(ja)) br { display: inline; } }", True),
+    (":lang(ja) main a { word-break: normal; }", True),
+    (":lang(ja) main p { text-wrap: wrap; }", True),
+    (".feature h2 { overflow-wrap: normal; }", True),
+    ("h1 br { display: inline; }", False),
+    ("@media (min-width: 601px) { h1:not(:lang(ja)) br { display: inline; } }", False),
+    ("span { white-space: normal; }", False),
+    (".app-btn { display: inline-block; }", False),
+]
+# They run only when the page itself passes, since a missing fix already fails above.
+for extra, should_fail in GUARD_CASES if not layout_problems(css_rules) else []:
+    found = layout_problems(parse_css("".join(re.findall(r"<style>(.*?)</style>", index, re.S)) + "\n" + extra))
+    if bool(found) != should_fail:
+        fail(f"check-site.py self-test: appending {extra!r} {'passes' if should_fail else 'fails'} the layout guards"
+             + (f" ({found[0]})" if found else ""))
+
+# SITE3-5: every locale but ja needs a space before <br> so the words do not run together
+# when the phone rule hides it.
 for loc in LOCALES:
     if loc != "ja" and re.search(r"\S<br>", locale_strings[loc].get("headline", "")):
         fail(f"index.html: {loc}.headline needs a space before <br>, or two words join when it is hidden on phones")
-# SITE3-4: Japanese. Chromium breaks between phrases (auto-phrase, pretty); browsers without
-# them break anywhere, so the phrases that ended up alone on a line are kept whole in .nb.
-if "word-break: auto-phrase" not in (css_rule(":lang(ja) main :is(h1, h2, h3, li, a, button)") or "") \
-        or "text-wrap: pretty" not in (css_rule(":lang(ja) main p") or "") \
-        or "white-space: nowrap" not in (css_rule(".nb") or ""):
-    fail("index.html: the Japanese line-break rules (auto-phrase, pretty, .nb nowrap) are missing")
+# SITE3-4: the phrases that ended up alone on a line where auto-phrase is missing are kept
+# whole in .nb.
 JA_NB = {"ctaButton": ["を見る"], "ctaNote": ["近日公開"], "feature3Title": ["カタログ"], "featBooks2": ["ライブラリ"],
          "featBooks3": ["から"], "ctaBooksCard": ["について"], "featComics1": ["表示"], "featComics2": ["に対応"],
          "featComics3": ["ライブラリ"], "ctaComicsCard": ["について"], "armariumTitle": ["ライブラリ", "サーバー"],
@@ -326,8 +598,6 @@ for loc in LOCALES:
                 fail(f"index.html: {loc}.{key}: no-wrap phrase {phrase!r} is long enough to overflow at 320px")
 # SITE3-6: a heading or button word that cannot fit at 320px ran out of its card. Headings
 # break long words (overflow-wrap), and a long word carries a soft hyphen where it may split.
-if "overflow-wrap: break-word" not in (css_rule("h1, h2, h3") or ""):
-    fail("index.html: h1, h2, h3 need overflow-wrap: break-word")
 big_keys = set(re.findall(r'<h[1-3]\b[^>]*data-i18n="(\w+)"', index)) | \
     set(re.findall(r'<a\b[^>]*class="[^"]*(?:app-btn|plan-cta)[^"]*"[^>]*data-i18n="(\w+)"', index))
 for loc in LOCALES:
