@@ -225,7 +225,17 @@ def css_tokens(text, problems):
     """Tokens of a style sheet: (kind, raw) with kind 'ws', 'str', 'url', 'other' or one of
     { } ( ) [ ] ; :. Comments become whitespace only outside strings; unquoted url(...) is one
     token. Anything it cannot tokenize goes to problems: an unterminated string, comment or
-    url, an escape outside a string, a bad url, an HTML comment marker."""
+    url, an escape outside a string, a bad url, an HTML comment marker, a NUL or another
+    control character. The input is first preprocessed as CSS does it (CR LF, CR and FF become
+    LF), so a newline inside a string ends it there, as it does in a browser: an error."""
+    if "\0" in text:
+        problems.append("a NUL character")
+        return []
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n")
+    bad = sorted({hex(ord(ch)) for ch in text if ord(ch) < 32 and ch not in "\t\n" or ord(ch) == 127})
+    if bad:
+        problems.append(f"control characters {', '.join(bad)}")
+        return []
     out, i, n = [], 0, len(text)
     while i < n:
         c = text[i]
@@ -602,13 +612,35 @@ for _left, _rest in (("5%", "width: 22px; height: 22px; animation-duration: 16s;
 
 class PageReader(HTMLParser):
     """What index.html (or a T-string fragment) holds that can style it. Script contents are
-    not read: scripts are outside the guard."""
+    not read: scripts are outside the guard.
+
+    Where this reader and a browser decode differently:
+    - an HTML <style> is raw text in both: character references are not decoded, so the
+      text read here is the text the browser's CSS parser gets;
+    - a <style> inside SVG or MathML (foreign content) is parsed as markup by a browser, with
+      character references decoded (white&#45space is white-space); this reader cannot follow
+      that, so any <style> there fails;
+    - attribute values (style, class, rel, href) are decoded by both alike;
+    - <noscript>, <template>, <textarea>, <title>, <xmp>, <iframe>, <noembed>, <noframes>:
+      a browser treats their contents as text or as inert, and applies no <style> in them;
+      Python's HTMLParser may parse them as markup, so a <style> there is read as if it
+      applied. That is stricter than the browser, never looser."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.styles, self.links, self.inline, self.elements, self.problems = [], [], [], [], []
         self.open = None
+        self.foreign = 0
+
+    def handle_endtag_foreign(self, tag):
+        if tag in ("svg", "math") and self.foreign:
+            self.foreign -= 1
 
     def handle_starttag(self, tag, attrs):
+        if tag == "style" and self.foreign:
+            self.problems.append("<style> inside <svg> or <math>, where a browser decodes character references "
+                                 "the reader does not")
+        if tag in ("svg", "math"):
+            self.foreign += 1
         names = [k for k, _ in attrs]
         for dup in sorted({k for k in names if names.count(k) > 1}):
             self.problems.append(f"<{tag}> has the attribute {dup} more than once")
@@ -628,6 +660,8 @@ class PageReader(HTMLParser):
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
+        if tag in ("svg", "math"):
+            self.foreign -= 1
         if tag == "style":
             self.handle_endtag(tag)
 
@@ -636,6 +670,7 @@ class PageReader(HTMLParser):
             self.open[1].append(data)
 
     def handle_endtag(self, tag):
+        self.handle_endtag_foreign(tag)
         if self.open and tag == "style":
             self.styles.append((self.open[0], "".join(self.open[1])))
             self.open = None
@@ -766,11 +801,28 @@ if re.search(r"(?im)^\s+link\s*:", read("_headers")):
     fail("_headers: a Link header can load a stylesheet into the pages" + AGAIN)
 # Self-tests: each case edits the real page; the 'fail' ones bring a regression back (or
 # might), the 'pass' ones must not. They run only while the page itself passes.
-CSS = lambda rule: ("</style>", rule + "\n</style>")                                   # noqa: E731
-HTML = lambda markup: ("</main>", markup + "\n</main>")                                 # noqa: E731
-JS = lambda line: ("function applyLang(lang) {", "function applyLang(lang) {\n" + line)  # noqa: E731
-H1_STYLE = 'style="animation-delay: 0.08s;"'
-NB_RULE = ".nb {\n            white-space: nowrap;"
+# Each edit is a regular expression found structurally in the page (the first <style>'s end,
+# </main>, the CTA's class attribute, a T string by key...) and its replacement. An anchor
+# that no longer matches is reported as a self-test to update, not as a guard failure.
+def at(pattern, repl, flags=re.S):
+    return (pattern, repl, flags)
+
+
+CSS = lambda rule: at(r"</style\s*>", lambda m: rule + "\n" + m.group(0))                 # noqa: E731
+HTML = lambda markup: at(r"</main\s*>", lambda m: markup + "\n" + m.group(0))              # noqa: E731
+HEAD = lambda markup: at(r"</head\s*>", lambda m: markup + "\n" + m.group(0))              # noqa: E731
+JS = lambda code: at(r"</script\s*>(?![\s\S]*</script\s*>)", lambda m: code + "\n" + m.group(0))  # noqa: E731
+STYLE_TOP = lambda text: at(r"<style\s*>", lambda m: m.group(0) + "\n" + text)            # noqa: E731
+# the headline's style attribute, the CTA's class attribute, the listed .nb rule
+H1_STYLE = lambda new: at(r"<h1\b[^>]*>", lambda m: "<h1 " + new + re.sub(r'\sstyle="[^"]*"', "", m.group(0))[3:])  # noqa: E731
+CTA_CLASS = lambda fmt: at(r'class="([^"]*\bapp-btn\b[^"]*)"', lambda m: fmt.format(m.group(1)))  # noqa: E731
+NB_DECL = lambda new: at(r"(\n\s*\.nb\s*\{\s*)white-space:\s*nowrap;", lambda m: m.group(1) + new)  # noqa: E731
+NB_MOVE = [at(r"\n[ \t]*\.nb\s*\{[^}]*\}\n", lambda m: "\n"), STYLE_TOP(".nb {\n    white-space: nowrap;\n}")]
+# a heading without a class, a T string and its HTML fallback picked by key
+H2_CLASS = lambda cls: at(r"<h2\b(?![^>]*\sclass=)", lambda m: f'<h2 class="{cls}"')   # noqa: E731
+T_STRING = lambda loc, key, wrap: at(r"(\n\s+%s: \{.*?\n\s{16}%s: (['\"]))(.*?)(\2,?\n)" % (loc, key),  # noqa: E731
+                                     lambda m: m.group(1) + wrap(m.group(3)) + m.group(4))
+FALLBACK = lambda key, wrap: at(r'(data-i18n="%s"[^>]*>)([^<]*)' % key, lambda m: m.group(1) + wrap(m.group(2)))  # noqa: E731
 GUARD_CASES = [
     # Codex r1
     ([CSS(".app-btn::after { display: inline-block; }")], True),
@@ -779,7 +831,7 @@ GUARD_CASES = [
     ([CSS("h1:not(:lang(ja)) br { display: inline; }")], True),
     # Codex r2
     ([CSS(".nb { white-space: nowrap; text-wrap: wrap; }")], True),
-    ([(NB_RULE, NB_RULE + "\n            text-wrap: wrap;")], True),
+    ([NB_DECL("white-space: nowrap;\n            text-wrap: wrap;")], True),
     ([CSS(':lang("ja") main p { text-wrap: wrap; }')], True),
     ([CSS(":lang(ja) .app-btn::after { display: inline-block; }")], True),
     ([CSS("@media (min-width: 601px), (max-width: 600px) { h1:not(:lang(ja)) br { display: inline; } }")], True),
@@ -793,39 +845,39 @@ GUARD_CASES = [
     ([CSS("@container (min-width: 1px) { a::after { display: inline-block; } }")], True),
     ([CSS(".hero { & br { display: inline; } }")], True),
     ([CSS("@media (max-width: 600px) { @layer x { h1 br { display: inline; } } }")], True),
-    ([(".nb {\n            white-space: nowrap;\n        }\n", ""), ("<style>", "<style>\n.nb {\n            white-space: nowrap;\n        }\n")], True),
+    (NB_MOVE, True),
     # Codex r3
     ([CSS(".armarium-section h2 { white-space: nowrap; }")], True),
-    ([('class="app-btn"', 'class="app-btn cta-extra"'), CSS(".cta-extra::after { display: inline-block; }")], True),
+    ([CTA_CLASS('class="{} cta-extra"'), CSS(".cta-extra::after { display: inline-block; }")], True),
     ([HTML('<style media="all">.nb { white-space: normal; }</style>')], True),
-    ([(H1_STYLE, "style='white-space: nowrap;'")], True),
+    ([H1_STYLE("style='white-space: nowrap;'")], True),
     ([HTML('<style media="(max-width: 600px)">.hero-what { text-wrap: wrap; }</style>')], True),
-    ([("</head>", '<link rel="stylesheet" href="/extra.css">\n</head>')], True),
-    ([("<style>", '<style>\n@import url("/extra.css");')], True),
+    ([HEAD('<link rel="stylesheet" href="/extra.css">')], True),
+    ([STYLE_TOP('@import url("/extra.css");')], True),
     ([HTML('<div style="margin: 0">x</div>')], True),
     ([HTML("<div style='margin: 0'>x</div>")], True),
-    ([('<h2 data-i18n="armariumTitle"', '<h2 class="x-title" data-i18n="armariumTitle"'), CSS(".x-title { white-space: nowrap; }")], True),
+    ([H2_CLASS("x-title"), CSS(".x-title { white-space: nowrap; }")], True),
     # Codex r4
     ([CSS(".armarium-section { white-space: nowrap; }")], True),
     ([CSS(".nb { white\\2d space: normal; }")], True),
-    ([("<style>", '<style>\n@IMPORT url("https://fonts.googleapis.com/css2?family=Lato");')], True),
-    ([(H1_STYLE, 'style="white-space: nowrap;" ' + H1_STYLE)], True),
-    ([('class="app-btn"', 'class="app-btn extra-cta" class="app-btn"'), CSS(".extra-cta::after { display: inline-block; }")], True),
+    ([STYLE_TOP('@IMPORT url("https://fonts.googleapis.com/css2?family=Lato");')], True),
+    ([H1_STYLE('style="white-space: nowrap;" style="animation-delay: 0s;"')], True),
+    ([CTA_CLASS('class="{0} extra-cta" class="{0}"'), CSS(".extra-cta::after { display: inline-block; }")], True),
     # round 5 own attempts (CSS and markup)
     ([HTML('<svg><style>.nb { white-space: normal; }</style></svg>')], True),
     ([HTML('<STYLE>.nb { white-space: normal; }</STYLE>')], True),
-    ([(H1_STYLE, 'STYLE="white&#x2d;space: nowrap;"')], True),
-    ([(NB_RULE, ".nb {\n            white-space: /* x */ normal;")], True),
-    ([(NB_RULE, ".nb {\n            white-space: nowrap !IMPORTANT;")], True),
-    ([(NB_RULE, ".nb {\n            white-space: var(--nb-wrap);")], True),
+    ([H1_STYLE('STYLE="white&#x2d;space: nowrap;"')], True),
+    ([NB_DECL("white-space: /* x */ normal;")], True),
+    ([NB_DECL("white-space: nowrap !IMPORTANT;")], True),
+    ([NB_DECL("white-space: var(--nb-wrap);")], True),
     ([CSS(":root { --x: inline-block; } .app-btn::after { display: var(--x); }")], True),
     ([CSS("@scope (main) { p { text-wrap: wrap; } }")], True),
     ([CSS("@media print { } } .nb { white-space: normal; }")], True),
     ([CSS(".app\\-btn::after { display: inline-block; }")], True),
     ([CSS("@layer a, b;")], True),
     ([HTML('<template><style>.nb { white-space: normal; }</style></template>')], True),
-    ([("</head>", '<meta http-equiv="Link" content="</x.css>; rel=stylesheet">\n</head>')], True),
-    ([("</head>", '<link rel="StyleSheet" href="/x.css">\n</head>')], True),
+    ([HEAD('<meta http-equiv="Link" content="</x.css>; rel=stylesheet">')], True),
+    ([HEAD('<link rel="StyleSheet" href="/x.css">')], True),
     ([CSS("@keyframes k { to { display: inline; } } h1 br { animation: k 1s forwards; }")], True),
     ([CSS("@font-face { font-family: X; src: local(Arial); white-space: normal; }")], True),
     # Codex r5 and the tokenizer
@@ -839,26 +891,41 @@ GUARD_CASES = [
     ([CSS(".x { color: rgb(0, 0, 0; } .nb { white-space: normal; }")], True),
     ([CSS("/* never closed")], True),
     ([CSS("<!-- .nb { white-space: normal; } -->")], True),
-    ([('feature1Title: \'穏やかな空間\'', 'feature1Title: \'<span style="white-space: nowrap">穏やかな空間</span>\'')], True),
-    # controls: unrelated CSS, scripts (outside the guard), copy
+    ([T_STRING("ja", "feature1Title", lambda t: f"<span style=white-space:nowrap>{t}</span>")], True),
+    # Codex r6
+    ([CSS('.x { --x: "\f; } .nb { white-space: normal; } .x { --x: " }')], True),
+    ([CSS('.x { --x: "\r; } .nb { white-space: normal; } .x { --x: " }')], True),
+    ([CSS(".x { color: red; }\0")], True),
+    ([CSS(".x { color: red\x0b; }")], True),
+    ([HTML('<svg><style>.nb { white&#45space: normal; }</style></svg>')], True),
+    ([HTML('<math><style>.x { color: red; }</style></math>')], True),
+    ([HTML('<noscript><style>.nb { white-space: normal; }</style></noscript>')], True),
+    # controls: unrelated CSS, scripts (outside the guard), copy, an ordinary SVG
     ([CSS(".lang-dropdown { display: grid; }")], False),
     ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
     ([CSS("@font-face { font-family: X; src: local(Arial); }")], False),
     ([CSS('.badge-soon::after { content: "/* not a comment */"; }')], False),
+    ([CSS('.x::after { content: "a\\\nb"; }')], False),
     ([JS("document.querySelector('h1 br').style.display = 'inline';")], False),
     ([JS("document.querySelector('.app-btn').classList.add('active', 'extra-cta');")], False),
-    ([("feature1Title: 'A Gentle Space'", "feature1Title: 'A Gentle, Quiet Space'")], False),
-    ([("A Gentle Space</h2>", "A Gentle, Quiet Space</h2>")], False),
+    ([T_STRING("en", "feature1Title", lambda t: "Quiet " + t)], False),
+    ([FALLBACK("feature1Title", lambda t: "Quiet " + t)], False),
+    ([HTML('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>')], False),
 ]
 for edits, should_fail in GUARD_CASES if not layout_problems(index) else []:
-    page = index
-    for old, new in edits:
-        if old not in page:
-            fail(f"check-site.py self-test: {old!r} is not in index.html any more; update GUARD_CASES")
-        page = page.replace(old, new, 1)
+    page, gone = index, None
+    for pattern, repl, flags in edits:
+        page, n = re.subn(pattern, repl, page, count=1, flags=flags)
+        if not n:
+            gone = pattern
+            break
+    if gone:
+        fail(f"check-site.py self-test anchor gone: {gone!r} no longer matches index.html; update that entry in "
+             "GUARD_CASES (this is not a guard failure)")
+        continue
     found = layout_problems(page)
     if bool(found) != should_fail:
-        fail(f"check-site.py self-test ({' + '.join(new.strip()[:60] for _, new in edits)!r}) "
+        fail(f"check-site.py self-test ({' + '.join(p[:50] for p, _, _ in edits)!r} …) "
              f"{'passes' if should_fail else 'fails'} the layout guards" + (f": {found[0]}" if found else ""))
 
 # SITE3-5: every locale but ja needs a space before <br> so the words do not run together
