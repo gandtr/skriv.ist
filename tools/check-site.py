@@ -337,6 +337,21 @@ for page in PAGES:
         rule = re.search(r"\.skip-link \{(.*?)\}", src, re.S)
         if not rule or "position: fixed" not in rule.group(1):
             fail(f"{page}: .skip-link must be position: fixed, or it shows when not focused")
+    # SITE4-8: every page but the 404 starts with a skip link, and it lands on the page's <main>.
+    ids = re.findall(r'\sid="([^"]+)"', src)
+    for dup in sorted({i for i in ids if ids.count(i) > 1}):
+        fail(f"{page}: id=\"{dup}\" is used more than once")
+    if page != "404.html":
+        skip = re.search(r'<a href="#([^"]+)" class="skip-link"', src)
+        main = re.search(r'<main\b[^>]*\sid="([^"]+)"', src)
+        if not skip:
+            fail(f"{page}: no skip link (<a href=\"#...\" class=\"skip-link\">)")
+        elif not main or main.group(1) != skip.group(1):
+            fail(f"{page}: the skip link points at #{skip.group(1)}, but <main> has "
+                 + (f"id=\"{main.group(1)}\"" if main else "no id"))
+    for frag in set(re.findall(r'href="#([^"]+)"', src)):
+        if frag not in ids:
+            fail(f"{page}: link to #{frag}, which no element on the page has as its id")
 hero = re.search(r"\.hero-video \{(.*?)\}", index, re.S).group(1)
 if "outline: none" in hero or ".hero-video:focus-visible" not in index:
     fail("index.html: the hero video must keep a visible focus outline")
