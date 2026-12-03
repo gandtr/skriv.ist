@@ -18,11 +18,10 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
   every page, root file, linked file and hero trailer file; deploy.yml checks its real dist
   with `--dist dist` before the upload.
 
-- layout: the declarations the measured line-break fixes rest on (CTA arrow, headline <br>
-  on phones, Japanese phrases, heading word breaks) are listed exactly (LISTED); any other
-  declaration in any rule, at-rule, inline style or script that could change one of those
-  properties on a guarded element fails, unless its selector is provably about something
-  else. Built-in self-tests edit the styles and require the guards to catch it.
+- layout: index.html is read with HTMLParser; any stylesheet rule (any <style> element or
+  at-rule), inline style attribute or script style write that is not listed as measured and
+  could set a line-breaking property on an element a fix protects fails (see SITE4-5 below
+  for the claim); built-in self-tests edit the page and require the guard to catch it.
 
 `python3 tools/check-site.py --dist DIR` checks only an assembled bundle in DIR.
 """
@@ -35,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+from collections import Counter
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -419,20 +419,40 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
             fail(f"index.html: uppercased {key or body.strip()!r} has a brand name outside lang=\"en\": {text}")
             break
 # SITE4-5: line-break and overflow fixes measured in Chromium (audit 2026-12-03, SITE3-3..6).
-# CI runs no browser, so the checker fails closed: the declarations each fix rests on are
-# listed exactly as they are today, and any other declaration anywhere in the styles (any
-# at-rule, nested rule, inline style or script) that could change a guarded property of a
-# guarded element is a failure, unless its selector is provably about something else.
-# Re-measure in Chromium (320-1440px, all 7 locales, ja also without auto-phrase) before
-# adding a rule to LISTED.
+#
+# The guard's claim: on index.html it fails on any stylesheet rule (in any <style> element or
+# at-rule, nested or not), any inline style attribute and any script style write that is not
+# listed below as measured and could set a line-breaking property (the groups in GROUPS) on a
+# guarded element; stylesheets from <link> and @import fail unless listed. Outside it: fonts
+# and their metrics, browser defaults, box geometry (width, padding, font-size), and the
+# rendered result itself, which only a browser run at 320-1440px shows (see the audit notes).
+#
+# To change a guarded rule, inline style or script style write: re-measure in Chromium
+# (320-1440px, all 7 locales, ja also without auto-phrase), then update the lists here.
 GROUPS = {
     "display": {"display", "all"},
     "content": {"content", "all"},
     "wrap": {"white-space", "white-space-collapse", "text-wrap", "text-wrap-mode", "text-wrap-style", "all"},
-    "break": {"overflow-wrap", "word-wrap", "word-break", "line-break", "all"},
+    "break": {"overflow-wrap", "word-wrap", "word-break", "line-break", "hyphens", "all"},
 }
-# The rules the fixes rest on, in source order: (selector, at-rule context, group) -> the
-# rule's declarations of that group, exactly.
+GUARDED_PROPS = set().union(*GROUPS.values())
+# Guarded elements: (name, tag, class an element of that tag must carry or None, pseudo-element,
+# groups). Their classes are read from the markup and the T strings, plus every class a
+# script adds. Pairs left out, and why:
+# - display on headings, paragraphs, list items, links and buttons, and content on anything
+#   but the arrow: box layout, like width and padding, which the claim leaves to rendering;
+#   the fixes rest only on the arrow's and the <br>'s display.
+# - break on .nb: white-space: nowrap (guarded) leaves no break opportunity for word-break
+#   or overflow-wrap to act on.
+# - wrap, break and content on the <br>: a hidden or shown <br> has no text to wrap.
+GUARDED = [
+    ("the CTA arrow (.app-btn::after)", "a", "app-btn", "after", ("display", "content", "wrap", "break")),
+    ("a CTA button (.app-btn)", "a", "app-btn", None, ("wrap", "break")),
+    ("a Japanese .nb phrase", "span", "nb", None, ("wrap", "display")),
+    ("the headline <br>", "br", None, None, ("display",)),
+] + [(f"a <{t}>", t, None, None, ("wrap", "break")) for t in ("h1", "h2", "h3", "p", "li", "a", "button")]
+# The stylesheet rules the measured layout rests on, in source order: (selector, at-rule
+# context, group) -> that rule's declarations of the group, exactly.
 LISTED = [
     (("h1", (), "break"), [("overflow-wrap", "break-word", False)]),               # SITE3-6
     (("h2", (), "break"), [("overflow-wrap", "break-word", False)]),
@@ -444,28 +464,89 @@ LISTED = [
     ((".nb", (), "wrap"), [("white-space", "nowrap", False)]),
     (("h1:not(:lang(ja)) br", ("@media (max-width: 600px)",), "display"), [("display", "none", False)]),  # SITE3-5
 ]
+# External stylesheets (fonts only) and inline style attributes as they are today:
+# (tag, style with whitespace collapsed) and how many elements carry it.
+LISTED_STYLESHEETS = ["https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Sans:wght@300;400&display=swap"]
+LISTED_INLINE = {("main", "text-align: center;"): 1, ("h1", "animation-delay: 0.08s;"): 1,
+                 ("p", "animation-delay: 0.12s;"): 1, ("p", "animation-delay: 0.16s;"): 1,
+                 ("div", "animation-delay: 0.2s;"): 1, ("video", "animation-delay: 0.24s;"): 1,
+                 ("div", "animation-delay: 0.32s;"): 1, ("p", "animation-delay: 0.4s;"): 1,
+                 ("p", "animation-delay: 0.44s;"): 1, ("div", "animation-delay: -2s;"): 1,
+                 ("div", "animation-delay: -4s;"): 1}
+for _left, _rest in (("5%", "width: 22px; height: 22px; animation-duration: 16s; animation-delay: 0s;"),
+                     ("15%", "width: 14px; height: 14px; animation: floatUpDrift 14s infinite linear; animation-delay: 3s;"),
+                     ("25%", "width: 18px; height: 18px; animation-duration: 18s; animation-delay: 1s;"),
+                     ("35%", "width: 12px; height: 12px; animation: floatUpSway 20s infinite linear; animation-delay: 5s;"),
+                     ("45%", "width: 26px; height: 26px; animation-duration: 22s; animation-delay: 2s;"),
+                     ("55%", "width: 16px; height: 16px; animation: floatUpDrift 17s infinite linear; animation-delay: 4s;"),
+                     ("65%", "width: 20px; height: 20px; animation-duration: 15s; animation-delay: 0.5s;"),
+                     ("75%", "width: 10px; height: 10px; animation: floatUpSway 19s infinite linear; animation-delay: 6s;"),
+                     ("85%", "width: 24px; height: 24px; animation-duration: 21s; animation-delay: 1.5s;"),
+                     ("92%", "width: 13px; height: 13px; animation: floatUpDrift 13s infinite linear; animation-delay: 3.5s;"),
+                     ("18%", "font-size: 13px; animation-duration: 19s; animation-delay: 2s;"),
+                     ("48%", "font-size: 16px; animation-duration: 24s; animation-delay: 7s;"),
+                     ("70%", "font-size: 11px; animation-duration: 17s; animation-delay: 4s;"),
+                     ("88%", "font-size: 14px; animation-duration: 22s; animation-delay: 9s;")):
+    LISTED_INLINE[("div", f"left: {_left}; {_rest}")] = 1  # the floating particles
+# Script lines that write styles or classes (whitespace collapsed), as they are today. Any
+# other line that does fails, whatever the spelling.
+SCRIPT_WRITES = re.compile(r"\.style\b|setProperty|removeProperty|cssText|setAttribute\(\s*['\"`](?:style|class)\b"
+                           r"|insertRule|adoptedStyleSheets|CSSStyleSheet|replaceSync|createElement\(\s*['\"`]style"
+                           r"|className|classList\.(?!(?:add|toggle|remove|contains)\()|<style|<link")
+LISTED_SCRIPT_WRITES = {}
 
 
-def tag_classes(src):
-    """Classes each tag carries in the markup and the T strings, plus every class the
-    script adds, since it may add them to any element."""
-    found = {}
-    for tag, cls in re.findall(r'<(\w+)\b[^>]*?\sclass=\\?"([^"\\]*)\\?"', src):
-        found.setdefault(tag.lower(), set()).update(cls.split())
-    js = set(re.findall(r"classList\.(?:add|toggle)\('([\w-]+)'", src))
-    return lambda tag: found.get(tag, set()) | js
+class PageReader(HTMLParser):
+    """What index.html (or a T-string fragment) holds that can style it."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.styles, self.links, self.inline, self.elements, self.scripts = [], [], [], [], []
+        self.open = None
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        self.elements.append((tag, set(a.get("class", "").split())))
+        if "style" in a:
+            self.inline.append((tag, " ".join(a["style"].split())))
+        for k, v in a.items():
+            if k.startswith("on") or v.strip().lower().startswith("javascript:"):
+                self.scripts.append(v)
+        if tag == "link" and ({"stylesheet", "preload"} & set(a.get("rel", "").lower().split()) or a.get("as") == "style"):
+            self.links.append(a.get("href", ""))
+        if tag in ("style", "script"):
+            self.open = (tag, a, [])
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag in ("style", "script"):
+            self.handle_endtag(tag)
+
+    def handle_data(self, data):
+        if self.open:
+            self.open[2].append(data)
+
+    def handle_endtag(self, tag):
+        if self.open and self.open[0] == tag:
+            kind, a, text = self.open
+            (self.styles if kind == "style" else self.scripts).append((a, "".join(text)) if kind == "style" else "".join(text))
+            self.open = None
 
 
-def guarded_elements(src):
-    """(name, tag, classes, pseudo-element, groups) for every element a fix protects."""
-    cls = tag_classes(src)
-    els = [("the CTA arrow (.app-btn::after)", "a", {"app-btn"} | cls("_js"), "after", ("display", "content")),
-           ("a Japanese .nb phrase", "span", {"nb"} | cls("_js"), None, ("wrap",)),
-           ("a Japanese paragraph", "p", cls("p"), None, ("wrap",)),
-           ("the headline <br>", "br", cls("br"), None, ("display",))]
-    els += [(f"a {t} (heading words, ja phrase breaks)", t, cls(t), None, ("break",))
-            for t in ("h1", "h2", "h3", "li", "a", "button")]
-    return els
+def read_page(src):
+    """The page and every HTML fragment in its script strings (the T translations go in
+    through innerHTML), read as one."""
+    page = PageReader()
+    page.feed(src)
+    page.close()
+    for script in list(page.scripts):
+        for lit in re.findall(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`', script):
+            if "<" in lit:
+                frag = PageReader()
+                frag.feed(re.sub(r"\\(.)", r"\1", lit[1:-1]))
+                frag.close()
+                for name in ("styles", "links", "inline", "elements", "scripts"):
+                    getattr(page, name).extend(getattr(frag, name))
+    return page
 
 
 def unrelated(sel, tag, classes, pseudo):
@@ -483,11 +564,41 @@ def unrelated(sel, tag, classes, pseudo):
     return any(kind == "type" and name != tag or kind == "class" and name not in classes for kind, name, _ in parts)
 
 
-def layout_problems(rules, src):
+AGAIN = "; re-measure in Chromium at 320-1440px, then list it in tools/check-site.py (SITE4-5)"
+
+
+def layout_problems(src):
+    page = read_page(src)
     out = []
+    js_classes = set()
+    for script in page.scripts:
+        js_classes |= set(re.findall(r"classList\.(?:add|toggle)\(\s*['\"`]([\w-]+)", script))
+        for line in script.splitlines():
+            line = " ".join(line.split())
+            if SCRIPT_WRITES.search(line) and LISTED_SCRIPT_WRITES.get(line, 0) < 1:
+                out.append(f"script writes styles or classes: {line[:100]}" + AGAIN)
+    for href in page.links:
+        if href not in LISTED_STYLESHEETS:
+            out.append(f"stylesheet <link href=\"{href}\"> is not listed" + AGAIN)
+    for item, n in Counter(page.inline).items():
+        if n > LISTED_INLINE.get(item, 0):
+            out.append(f"inline style=\"{item[1]}\" on <{item[0]}> is not listed" + AGAIN)
+    rules = []
+    for i, (attrs, text) in enumerate(page.styles):
+        if re.search(r"@import\b", re.sub(r"/\*.*?\*/", "", text, flags=re.S)):
+            out.append(f"<style> number {i + 1} imports a stylesheet (@import)" + AGAIN)
+        parsed = parse_css(text)
+        if attrs and any(d[0] in GUARDED_PROPS for r in parsed for d in r[4]):
+            out.append(f"<style {' '.join(f'{k}={v!r}' for k, v in attrs.items())}> sets line-breaking properties under "
+                       "conditions the checker does not model" + AGAIN)
+        ctx = (f"<style {sorted(attrs.items())}>",) if attrs else ()
+        rules += [(len(rules) + j, ctx + r[1], r[2], r[3], r[4]) for j, r in enumerate(parsed)]
+    els = []
+    for name, tag, needs, pseudo, groups in GUARDED:
+        classes = set().union(*[c for t, c in page.elements if t == tag and (needs is None or needs in c)] or [set()])
+        els.append((name, tag, classes | js_classes, pseudo, groups))
     listed = {key: (i, want) for i, (key, want) in enumerate(LISTED)}
     seen = {}
-    els = guarded_elements(src)
     for order, ctx, sel, _, decls in rules:
         where = f" in {' '.join(ctx)}" if ctx else ""
         for group, props in GROUPS.items():
@@ -502,8 +613,7 @@ def layout_problems(rules, src):
                 continue
             for name, tag, classes, pseudo, groups in els:
                 if group in groups and not unrelated(sel, tag, classes, pseudo):
-                    out.append(f"{sel} {{ {'; '.join(f'{p}: {v}' for p, v, _ in got)} }}{where} may change {name}; "
-                               "re-measure in Chromium at 320-1440px and add it to LISTED in tools/check-site.py")
+                    out.append(f"{sel} {{ {'; '.join(f'{p}: {v}' for p, v, _ in got)} }}{where} may change {name}" + AGAIN)
                     break
     orders = []
     for key, (i, want) in listed.items():
@@ -514,68 +624,70 @@ def layout_problems(rules, src):
             orders.append((found[0], i, key[0]))
     if [i for _, i, _ in sorted(orders)] != sorted(i for _, i, _ in orders):
         out.append("the measured rules are no longer in their measured order: " + ", ".join(s for _, _, s in sorted(orders)))
-    # Inline styles and script can set the same properties on any element.
-    guarded = set().union(*GROUPS.values())
-    for st in re.findall(r'\sstyle=\\?"([^"\\]*)', src):
-        for d in st.split(";"):
-            if ":" in d and d.split(":", 1)[0].strip().lower() in guarded:
-                out.append(f'inline style="{st}" sets {d.strip()}, which the layout guards cannot place')
-    for prop in re.findall(r"\.style\.(\w+)\s*=|setProperty\('([\w-]+)'", src):
-        name = re.sub(r"([A-Z])", lambda m: "-" + m.group(1).lower(), prop[0] or prop[1])
-        if name in guarded or prop[0] == "cssText":
-            out.append(f"the script sets style {name}, which the layout guards cannot place")
     return out
 
 
-STYLES = "".join(re.findall(r"<style>(.*?)</style>", index, re.S))
-for p in layout_problems(css_rules, index):
+for p in layout_problems(index):
     fail(f"index.html: {p}")
-# Self-test: each case edits the real styles; the 'fail' ones bring a regression back (or
+# Self-tests: each case edits the real page; the 'fail' ones bring a regression back (or
 # might), the 'pass' ones are unrelated. They run only while the page itself passes.
+CSS = lambda rule: ("</style>", rule + "\n</style>")                                   # noqa: E731
+HTML = lambda markup: ("</main>", markup + "\n</main>")                                 # noqa: E731
+JS = lambda line: ("function applyLang(lang) {", "function applyLang(lang) {\n" + line)  # noqa: E731
 GUARD_CASES = [
     # Codex r1
-    ("append", ".app-btn::after { display: inline-block; }", True),
-    ("append", ".nb { white-space: normal; }", True),
-    ("append", "@media (max-width: 600px) { .hero h1:not(:lang(ja)) br { display: inline; } }", True),
-    ("append", "h1:not(:lang(ja)) br { display: inline; }", True),
+    ([CSS(".app-btn::after { display: inline-block; }")], True),
+    ([CSS(".nb { white-space: normal; }")], True),
+    ([CSS("@media (max-width: 600px) { .hero h1:not(:lang(ja)) br { display: inline; } }")], True),
+    ([CSS("h1:not(:lang(ja)) br { display: inline; }")], True),
     # Codex r2
-    ("append", ".nb { white-space: nowrap; text-wrap: wrap; }", True),
-    ("edit", ".nb {\n            white-space: nowrap;", True),
-    ("append", ':lang("ja") main p { text-wrap: wrap; }', True),
-    ("append", ":lang(ja) .app-btn::after { display: inline-block; }", True),
-    ("append", "@media (min-width: 601px), (max-width: 600px) { h1:not(:lang(ja)) br { display: inline; } }", True),
-    ("append", "@layer more { .app-btn::after { display: inline-block; } }", True),
-    # more shapes
-    ("append", '.app-btn::after { content: "\\2192"; }', True),
-    ("append", ":lang(ja) main a { word-break: normal; }", True),
-    ("append", ".feature h2 { overflow-wrap: normal; }", True),
-    ("append", "* { white-space: normal !important; }", True),
-    ("append", "[lang] p { all: unset; }", True),
-    ("append", "@supports (display: grid) { br { display: inline; } }", True),
-    ("append", "@container (min-width: 1px) { a::after { display: inline-block; } }", True),
-    ("append", ".hero { & br { display: inline; } }", True),
-    ("append", "@media (max-width: 600px) { @layer x { h1 br { display: inline; } } }", True),
-    ("inline", '<p style="white-space: normal">x</p>', True),
-    ("move", ".nb {\n            white-space: nowrap;\n        }\n", True),
-    # controls: unrelated selectors and blocks
-    ("append", ".lang-dropdown { display: grid; }", False),
-    ("append", "@media (min-width: 900px) { .plan-card { padding: 2rem; } }", False),
-    ("append", ".badge-soon::after { content: \"x\"; }", False),
-    ("append", ".app-btn { display: inline-flex; }", False),
-    ("append", "@layer extra { .theme-toggle svg { display: block; } }", False),
+    ([CSS(".nb { white-space: nowrap; text-wrap: wrap; }")], True),
+    ([(".nb {\n            white-space: nowrap;", ".nb {\n            white-space: nowrap;\n            text-wrap: wrap;")], True),
+    ([CSS(':lang("ja") main p { text-wrap: wrap; }')], True),
+    ([CSS(":lang(ja) .app-btn::after { display: inline-block; }")], True),
+    ([CSS("@media (min-width: 601px), (max-width: 600px) { h1:not(:lang(ja)) br { display: inline; } }")], True),
+    ([CSS("@layer more { .app-btn::after { display: inline-block; } }")], True),
+    # Codex r3 (round-3 shapes)
+    ([CSS('.app-btn::after { content: "\\2192"; }')], True),
+    ([CSS(":lang(ja) main a { word-break: normal; }")], True),
+    ([CSS(".feature h2 { overflow-wrap: normal; }")], True),
+    ([CSS("* { white-space: normal !important; }")], True),
+    ([CSS("[lang] p { all: unset; }")], True),
+    ([CSS("@supports (display: grid) { br { display: inline; } }")], True),
+    ([CSS("@container (min-width: 1px) { a::after { display: inline-block; } }")], True),
+    ([CSS(".hero { & br { display: inline; } }")], True),
+    ([CSS("@media (max-width: 600px) { @layer x { h1 br { display: inline; } } }")], True),
+    ([(".nb {\n            white-space: nowrap;\n        }\n", ""), ("<style>", "<style>\n.nb {\n            white-space: nowrap;\n        }\n")], True),
+    # Codex r3 probes
+    ([CSS(".armarium-section h2 { white-space: nowrap; }")], True),
+    ([('class="app-btn"', 'class="app-btn cta-extra"'), CSS(".cta-extra::after { display: inline-block; }")], True),
+    ([HTML('<style media="all">.nb { white-space: normal; }</style>')], True),
+    ([('style="animation-delay: 0.08s;"', "style='white-space: nowrap;'")], True),
+    ([JS("document.querySelector('h1 br').style.setProperty(\"display\", \"inline\");")], True),
+    # the closed classes
+    ([HTML('<style media="(max-width: 600px)">.hero-what { text-wrap: wrap; }</style>')], True),
+    ([("</head>", '<link rel="stylesheet" href="/extra.css">\n</head>')], True),
+    ([("<style>", '<style>\n@import url("/extra.css");')], True),
+    ([HTML('<div style="margin: 0">x</div>')], True),
+    ([HTML("<div style='margin: 0'>x</div>")], True),
+    ([JS("document.body.style.whiteSpace = 'normal';")], True),
+    ([JS('document.body.setAttribute("style", "display: inline");')], True),
+    ([JS("document.head.appendChild(document.createElement('style'));")], True),
+    ([('<h2 data-i18n="armariumTitle"', '<h2 class="x-title" data-i18n="armariumTitle"'), CSS(".x-title { white-space: nowrap; }")], True),
+    # controls
+    ([CSS(".lang-dropdown { display: grid; }")], False),
+    ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
 ]
-for how, case, should_fail in GUARD_CASES if not layout_problems(css_rules, index) else []:
-    styles, src = STYLES + "\n" + case, index
-    if how == "edit":
-        styles = STYLES.replace(case, case + "\n            text-wrap: wrap;", 1)
-    elif how == "move":
-        styles = case + STYLES.replace(case, "", 1)
-    elif how == "inline":
-        styles, src = STYLES, index.replace("</main>", case + "</main>", 1)
-    found = layout_problems(parse_css(styles), src)
+for edits, should_fail in GUARD_CASES if not layout_problems(index) else []:
+    page = index
+    for old, new in edits:
+        if old not in page:
+            fail(f"check-site.py self-test: {old!r} is not in index.html any more; update GUARD_CASES")
+        page = page.replace(old, new, 1)
+    found = layout_problems(page)
     if bool(found) != should_fail:
-        fail(f"check-site.py self-test ({how} {case!r}) {'passes' if should_fail else 'fails'} the layout guards"
-             + (f": {found[0]}" if found else ""))
+        fail(f"check-site.py self-test ({' + '.join(new.strip()[:60] for _, new in edits)!r}) "
+             f"{'passes' if should_fail else 'fails'} the layout guards" + (f": {found[0]}" if found else ""))
 
 # SITE3-5: every locale but ja needs a space before <br> so the words do not run together
 # when the phone rule hides it.
