@@ -624,18 +624,29 @@ class PageReader(HTMLParser):
     - <noscript>, <template>, <textarea>, <title>, <xmp>, <iframe>, <noembed>, <noframes>:
       a browser treats their contents as text or as inert, and applies no <style> in them;
       Python's HTMLParser may parse them as markup, so a <style> there is read as if it
-      applied. That is stricter than the browser, never looser."""
-    def __init__(self):
+      applied. That is stricter than the browser, never looser.
+    - a self-closing <style/> (or any raw-text element: <script/>, <textarea/>...) is closed at
+      once by HTMLParser, while a browser ignores the slash and reads raw text to the end
+      tag or the end of input: rejected outright.
+    - at the end of input HTMLParser drops an unfinished tag, comment or declaration and
+      leaves a raw-text element open without telling anyone: read_one() checks for both.
+    In a translation string (fragment=True) a <style> of any kind is rejected."""
+    RAW_TEXT = {"style", "script", "xmp", "iframe", "noembed", "noframes", "noscript", "textarea", "title", "plaintext"}
+
+    def __init__(self, fragment=False):
         super().__init__(convert_charrefs=True)
         self.styles, self.links, self.inline, self.elements, self.problems = [], [], [], [], []
         self.open = None
         self.foreign = 0
+        self.fragment = fragment
 
     def handle_endtag_foreign(self, tag):
         if tag in ("svg", "math") and self.foreign:
             self.foreign -= 1
 
     def handle_starttag(self, tag, attrs):
+        if tag == "style" and self.fragment:
+            self.problems.append("a translation string contains a <style>")
         if tag == "style" and self.foreign:
             self.problems.append("<style> inside <svg> or <math>, where a browser decodes character references "
                                  "the reader does not")
@@ -659,6 +670,8 @@ class PageReader(HTMLParser):
             self.open = (a, [])
 
     def handle_startendtag(self, tag, attrs):
+        if tag in self.RAW_TEXT and not self.foreign:
+            self.problems.append(f"a self-closing <{tag}/>, whose slash a browser ignores")
         self.handle_starttag(tag, attrs)
         if tag in ("svg", "math"):
             self.foreign -= 1
@@ -686,17 +699,27 @@ def t_strings(src):
             for v in re.findall(r"^\s{16}\w+: (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", t, re.M)]
 
 
+def read_one(text, fragment=False):
+    """Read a document or a fragment, and fail on what HTMLParser would drop at the end of
+    input: an unfinished tag, comment or declaration, or a raw-text element left open."""
+    reader = PageReader(fragment)
+    reader.feed(text)
+    where = "a translation string" if fragment else "the page"
+    if "<" in reader.rawdata:
+        reader.problems.append(f"{where} ends inside a tag, comment or declaration: {reader.rawdata.strip()[:40]!r}")
+    if reader.cdata_elem:
+        reader.problems.append(f"{where} ends inside <{reader.cdata_elem}>, which is never closed")
+    reader.close()
+    if reader.open:
+        reader.problems.append(f"{where} ends inside a <style>, which is never closed")
+    return reader
+
+
 def read_page(src):
     """The page and the markup in its T strings (they go in through innerHTML), read as one."""
-    page = PageReader()
-    page.feed(src)
-    page.close()
-    if page.open:
-        page.problems.append("<style> is never closed")
+    page = read_one(src)
     for text in t_strings(src):
-        frag = PageReader()
-        frag.feed(text)
-        frag.close()
+        frag = read_one(text, fragment=True)
         for name in ("styles", "links", "inline", "elements", "problems"):
             getattr(page, name).extend(getattr(frag, name))
     return page
@@ -801,28 +824,172 @@ if re.search(r"(?im)^\s+link\s*:", read("_headers")):
     fail("_headers: a Link header can load a stylesheet into the pages" + AGAIN)
 # Self-tests: each case edits the real page; the 'fail' ones bring a regression back (or
 # might), the 'pass' ones must not. They run only while the page itself passes.
-# Each edit is a regular expression found structurally in the page (the first <style>'s end,
-# </main>, the CTA's class attribute, a T string by key...) and its replacement. An anchor
-# that no longer matches is reported as a self-test to update, not as a guard failure.
-def at(pattern, repl, flags=re.S):
-    return (pattern, repl, flags)
+# Each self-test edit is a function from the page to the edited page. It finds its target
+# structurally (the end of the first <style>, </main>, the first <h1>, the CTA by its exact
+# class token, a T string by key...) and checks afterwards that the element or text it
+# meant to change did change. When it cannot, it raises Gone, which is reported as a
+# self-test to update, not as a guard failure.
+class Gone(Exception):
+    pass
 
 
-CSS = lambda rule: at(r"</style\s*>", lambda m: rule + "\n" + m.group(0))                 # noqa: E731
-HTML = lambda markup: at(r"</main\s*>", lambda m: markup + "\n" + m.group(0))              # noqa: E731
-HEAD = lambda markup: at(r"</head\s*>", lambda m: markup + "\n" + m.group(0))              # noqa: E731
-JS = lambda code: at(r"</script\s*>(?![\s\S]*</script\s*>)", lambda m: code + "\n" + m.group(0))  # noqa: E731
-STYLE_TOP = lambda text: at(r"<style\s*>", lambda m: m.group(0) + "\n" + text)            # noqa: E731
-# the headline's style attribute, the CTA's class attribute, the listed .nb rule
-H1_STYLE = lambda new: at(r"<h1\b[^>]*>", lambda m: "<h1 " + new + re.sub(r'\sstyle="[^"]*"', "", m.group(0))[3:])  # noqa: E731
-CTA_CLASS = lambda fmt: at(r'class="([^"]*\bapp-btn\b[^"]*)"', lambda m: fmt.format(m.group(1)))  # noqa: E731
-NB_DECL = lambda new: at(r"(\n\s*\.nb\s*\{\s*)white-space:\s*nowrap;", lambda m: m.group(1) + new)  # noqa: E731
-NB_MOVE = [at(r"\n[ \t]*\.nb\s*\{[^}]*\}\n", lambda m: "\n"), STYLE_TOP(".nb {\n    white-space: nowrap;\n}")]
-# a heading without a class, a T string and its HTML fallback picked by key
-H2_CLASS = lambda cls: at(r"<h2\b(?![^>]*\sclass=)", lambda m: f'<h2 class="{cls}"')   # noqa: E731
-T_STRING = lambda loc, key, wrap: at(r"(\n\s+%s: \{.*?\n\s{16}%s: (['\"]))(.*?)(\2,?\n)" % (loc, key),  # noqa: E731
-                                     lambda m: m.group(1) + wrap(m.group(3)) + m.group(4))
-FALLBACK = lambda key, wrap: at(r'(data-i18n="%s"[^>]*>)([^<]*)' % key, lambda m: m.group(1) + wrap(m.group(2)))  # noqa: E731
+class Tags(HTMLParser):
+    """Start tags of a page with their offsets, attributes and first text."""
+    def __init__(self, src):
+        super().__init__(convert_charrefs=True)
+        self.lines = [0] + [i + 1 for i, ch in enumerate(src) if ch == "\n"]
+        self.tags, self.last = [], None
+        self.feed(src)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        line, col = self.getpos()
+        start = self.lines[line - 1] + col
+        self.last = [start, start + len(self.get_starttag_text()), tag, attrs, ""]
+        self.tags.append(self.last)
+
+    def handle_data(self, data):
+        if self.last is not None and not self.last[4]:
+            self.last[4] = data
+
+
+def first(attrs):
+    """Attributes as a browser keeps them: the first of each name."""
+    out = {}
+    for k, v in attrs:
+        out.setdefault(k, v)
+    return out
+
+
+def find_tag(src, test, what):
+    for t in Tags(src).tags:
+        if test(t[2], first(t[3])):
+            return t
+    raise Gone(f"no {what}")
+
+
+def rebuild(tag, attrs, extra=""):
+    return f"<{tag}{extra}" + "".join(f' {k}="{html.escape(v or "", quote=True)}"' for k, v in attrs) + ">"
+
+
+def insert(pattern, text, before=True, last=False):
+    """Insert text before (or after) the first (or last) match of a structural pattern."""
+    def edit(src):
+        ms = list(re.finditer(pattern, src))
+        if not ms:
+            raise Gone(f"no match for {pattern!r}")
+        m = ms[-1] if last else ms[0]
+        at_ = m.start() if before else m.end()
+        new = src[:at_] + "\n" + text + "\n" + src[at_:]
+        if new.count(text) != src.count(text) + 1:
+            raise Gone(f"inserting {text[:30]!r} did not take")
+        return new
+    return edit
+
+
+def tag_edit(test, what, make, verify):
+    """Replace the start tag of the first element test() picks with make(tag, attrs), then
+    check verify(tag, attrs) on the element now at that place."""
+    def edit(src):
+        start, end, tag, attrs, _ = find_tag(src, test, what)
+        new = src[:start] + make(tag, attrs) + src[end:]
+        after = next((t for t in Tags(new).tags if t[0] == start), None)
+        if not after or not verify(after[2], after[3]):
+            raise Gone(f"the edit of {what} did not change it")
+        return new
+    return edit
+
+
+def cls(attrs):
+    """The classes a browser sees: the first class attribute."""
+    return (next((v for k, v in attrs if k == "class"), None) or "").split()
+
+
+CSS = lambda rule: insert(r"</style\s*>", rule)                                                 # noqa: E731
+HTML = lambda markup: insert(r"</main\s*>", markup)                                             # noqa: E731
+HEAD = lambda markup: insert(r"</head\s*>", markup)                                             # noqa: E731
+JS = lambda code: insert(r"</script\s*>", code, last=True)                                      # noqa: E731
+STYLE_TOP = lambda text: insert(r"<style\s*>", text, before=False)                              # noqa: E731
+IS_CTA = lambda tag, a: tag == "a" and "app-btn" in (a.get("class") or "").split()              # noqa: E731
+# the CTA with an extra class (dup: also a second class attribute after it)
+CTA_CLASS = lambda extra, dup=False: tag_edit(                                                  # noqa: E731
+    IS_CTA, "CTA (a.app-btn)",
+    lambda tag, a: rebuild(tag, [("class", " ".join(cls(a) + [extra]))] + ([("class", "app-btn")] if dup else [])
+                           + [(k, v) for k, v in a if k != "class"]),
+    lambda tag, a: tag == "a" and extra in cls(a))
+# the first <h1> with its style attribute replaced by raw attribute text
+H1_STYLE = lambda raw: tag_edit(                                                                # noqa: E731
+    lambda tag, a: tag == "h1", "<h1>",
+    lambda tag, a: rebuild(tag, [(k, v) for k, v in a if k != "style"], extra=" " + raw),
+    lambda tag, a: tag == "h1" and raw.split("=")[0].lower() in [k for k, _ in a])
+# a <h2> without a class, given one
+H2_CLASS = lambda name: tag_edit(                                                               # noqa: E731
+    lambda tag, a: tag == "h2" and "class" not in a, "<h2> without a class",
+    lambda tag, a: rebuild(tag, [("class", name)] + list(a)),
+    lambda tag, a: tag == "h2" and name in cls(a))
+
+
+def nb_rule(src):
+    """The listed .nb rule's declarations (top level of the styles), or None."""
+    styles = "".join(re.findall(r"<style>(.*?)</style>", src, re.S))
+    return next((r for r in parse_css(styles) if r[2] == ".nb" and not r[1] and r[3].get("white-space")), None)
+
+
+def css_edit(pattern, repl, verify, what):
+    def edit(src):
+        new, n = re.subn(pattern, repl, src, count=1, flags=re.S)
+        if not n or not verify(src, new):
+            raise Gone(f"the edit of {what} did not change it")
+        return new
+    return edit
+
+
+NB_DECL = lambda text: css_edit(r"(\n\s*\.nb\s*\{\s*)white-space:\s*nowrap;", lambda m: m.group(1) + text,  # noqa: E731
+                                lambda old, new: nb_rule(new) is None or nb_rule(new)[4] != nb_rule(old)[4], "the .nb rule")
+NB_MOVE = [css_edit(r"\n[ \t]*\.nb\s*\{[^}]*\}\n", lambda m: "\n", lambda old, new: nb_rule(new) is None, "the .nb rule"),
+           STYLE_TOP(".nb {\n    white-space: nowrap;\n}")]
+
+
+def t_edit(loc, key, wrap):
+    """Wrap the text of T[loc][key], found by locale block and key."""
+    def edit(src):
+        new, n = re.subn(r"(\n\s+%s: \{.*?\n\s{16}%s: (['\"]))(.*?)(\2,?\n)" % (loc, key),
+                         lambda m: m.group(1) + wrap(m.group(3)) + m.group(4), src, count=1, flags=re.S)
+        if not n or t_strings(new) == t_strings(src):
+            raise Gone(f"no T.{loc}.{key} to edit")
+        return new
+    return edit
+
+
+def fallback_edit(key, wrap):
+    """Wrap the HTML fallback text of the element with data-i18n=key."""
+    def edit(src):
+        start, end, tag, attrs, text = find_tag(src, lambda t, a: a.get("data-i18n") == key, f"data-i18n={key}")
+        if not text.strip():
+            raise Gone(f"data-i18n={key} has no text to edit")
+        new = src[:end] + src[end:].replace(text, wrap(text), 1)
+        if find_tag(new, lambda t, a: a.get("data-i18n") == key, key)[4] != wrap(text):
+            raise Gone(f"the edit of data-i18n={key} did not change it")
+        return new
+    return edit
+
+
+T_STRING, FALLBACK = t_edit, fallback_edit
+BEFORE_H1 = lambda markup: insert(r"<h1\b", markup)                                            # noqa: E731
+BODY_END = lambda markup: insert(r"</body\s*>", markup)                                        # noqa: E731
+PAGE_END = lambda text: (lambda src: src.rstrip("\n") + "\n" + text)                          # noqa: E731
+
+
+def cta_single_quotes(src):
+    """The real CTA's class attribute written with single quotes, however it is quoted now."""
+    start, end, tag, attrs, _ = find_tag(src, IS_CTA, "CTA (a.app-btn)")
+    value = " ".join(cls(attrs))
+    tag_text = re.sub(r"""\sclass\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", lambda m: f" class='{value}'", src[start:end], count=1)
+    if f"class='{value}'" not in tag_text:
+        raise Gone("the CTA has no class attribute to requote")
+    return src[:start] + tag_text + src[end:]
+
+
 GUARD_CASES = [
     # Codex r1
     ([CSS(".app-btn::after { display: inline-block; }")], True),
@@ -848,7 +1015,7 @@ GUARD_CASES = [
     (NB_MOVE, True),
     # Codex r3
     ([CSS(".armarium-section h2 { white-space: nowrap; }")], True),
-    ([CTA_CLASS('class="{} cta-extra"'), CSS(".cta-extra::after { display: inline-block; }")], True),
+    ([CTA_CLASS("cta-extra"), CSS(".cta-extra::after { display: inline-block; }")], True),
     ([HTML('<style media="all">.nb { white-space: normal; }</style>')], True),
     ([H1_STYLE("style='white-space: nowrap;'")], True),
     ([HTML('<style media="(max-width: 600px)">.hero-what { text-wrap: wrap; }</style>')], True),
@@ -862,7 +1029,7 @@ GUARD_CASES = [
     ([CSS(".nb { white\\2d space: normal; }")], True),
     ([STYLE_TOP('@IMPORT url("https://fonts.googleapis.com/css2?family=Lato");')], True),
     ([H1_STYLE('style="white-space: nowrap;" style="animation-delay: 0s;"')], True),
-    ([CTA_CLASS('class="{0} extra-cta" class="{0}"'), CSS(".extra-cta::after { display: inline-block; }")], True),
+    ([CTA_CLASS("extra-cta", dup=True), CSS(".extra-cta::after { display: inline-block; }")], True),
     # round 5 own attempts (CSS and markup)
     ([HTML('<svg><style>.nb { white-space: normal; }</style></svg>')], True),
     ([HTML('<STYLE>.nb { white-space: normal; }</STYLE>')], True),
@@ -900,6 +1067,18 @@ GUARD_CASES = [
     ([HTML('<svg><style>.nb { white&#45space: normal; }</style></svg>')], True),
     ([HTML('<math><style>.x { color: red; }</style></math>')], True),
     ([HTML('<noscript><style>.nb { white-space: normal; }</style></noscript>')], True),
+    # Codex r7
+    ([BODY_END("<style/>.app-btn::after { display: inline-block; }")], True),
+    ([BODY_END("<script/>")], True),
+    ([HTML("<textarea/>")], True),
+    ([T_STRING("ja", "feature1Title", lambda t: t + "<style>.nb { white-space: normal; }")], True),
+    ([T_STRING("ja", "feature1Title", lambda t: t + "<style>.x { color: red; }</style>")], True),
+    ([PAGE_END("<style>.nb { white-space: normal; }")], True),
+    ([PAGE_END('<div class="x')], True),
+    ([PAGE_END("<!-- never closed")], True),
+    ([BEFORE_H1('<div class="app-btn-note">x</div>'), CTA_CLASS("cta-extra"),
+      CSS(".cta-extra::after { display: inline-block; }")], True),
+    ([cta_single_quotes, CTA_CLASS("extra-cta", dup=True), CSS(".extra-cta::after { display: inline-block; }")], True),
     # controls: unrelated CSS, scripts (outside the guard), copy, an ordinary SVG
     ([CSS(".lang-dropdown { display: grid; }")], False),
     ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
@@ -911,21 +1090,21 @@ GUARD_CASES = [
     ([T_STRING("en", "feature1Title", lambda t: "Quiet " + t)], False),
     ([FALLBACK("feature1Title", lambda t: "Quiet " + t)], False),
     ([HTML('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>')], False),
+    ([BEFORE_H1('<div class="app-btn-note">x</div>')], False),
+    ([cta_single_quotes], False),
 ]
 for edits, should_fail in GUARD_CASES if not layout_problems(index) else []:
-    page, gone = index, None
-    for pattern, repl, flags in edits:
-        page, n = re.subn(pattern, repl, page, count=1, flags=flags)
-        if not n:
-            gone = pattern
-            break
-    if gone:
-        fail(f"check-site.py self-test anchor gone: {gone!r} no longer matches index.html; update that entry in "
-             "GUARD_CASES (this is not a guard failure)")
+    page = index
+    try:
+        for edit in edits:
+            page = edit(page)
+    except Gone as gone:
+        fail(f"check-site.py self-test anchor gone: {gone}; update that entry in GUARD_CASES "
+             "(this is not a guard failure)")
         continue
     found = layout_problems(page)
     if bool(found) != should_fail:
-        fail(f"check-site.py self-test ({' + '.join(p[:50] for p, _, _ in edits)!r} …) "
+        fail(f"check-site.py self-test (case {GUARD_CASES.index((edits, should_fail)) + 1}) "
              f"{'passes' if should_fail else 'fails'} the layout guards" + (f": {found[0]}" if found else ""))
 
 # SITE3-5: every locale but ja needs a space before <br> so the words do not run together
