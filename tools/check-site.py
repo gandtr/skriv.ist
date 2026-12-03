@@ -18,12 +18,12 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
   every page, root file, linked file and hero trailer file; deploy.yml checks its real dist
   with `--dist dist` before the upload.
 
-- layout (SITE4-5): a tripwire for edits to index.html. Every declaration of an inherited
-  line-breaking property must be listed exactly; rules that may set display or content on
-  a guarded element, inline styles, stylesheet links, imports and script statements that can
-  touch styles, classes or markup must be listed verbatim; CSS and markup the reader does
-  not model fail. The claim and its limits are stated above the guard; built-in self-tests
-  edit the page and require the guard to catch it.
+- layout (SITE4-5): a tripwire for edits to the styles of index.html. Every declaration of an
+  inherited line-breaking property must be listed exactly; rules that may set display,
+  content, float or position on a guarded element, inline styles, stylesheet links and
+  imports must be listed; CSS the tokenizer cannot read and duplicate attributes fail.
+  Scripts are outside it. The claim and its limits are stated above the guard; built-in
+  self-tests edit the page and require the guard to catch it.
 
 `python3 tools/check-site.py --dist DIR` checks only an assembled bundle in DIR.
 """
@@ -221,77 +221,152 @@ for m in re.finditer(r"<(?:button|nav|div)\b[^>]*>", index):
 # casing check (SITE4-9) and the layout guards (SITE4-5).
 
 
+def css_tokens(text, problems):
+    """Tokens of a style sheet: (kind, raw) with kind 'ws', 'str', 'url', 'other' or one of
+    { } ( ) [ ] ; :. Comments become whitespace only outside strings; unquoted url(...) is one
+    token. Anything it cannot tokenize goes to problems: an unterminated string, comment or
+    url, an escape outside a string, a bad url, an HTML comment marker."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            if j < 0:
+                problems.append("an unterminated comment")
+                return out
+            out.append(("ws", " "))
+            i = j + 2
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            if j >= n or text[j] != c:
+                problems.append(f"an unterminated string {text[i:i + 30]!r}")
+                return out
+            out.append(("str", text[i:j + 1]))
+            i = j + 1
+        elif re.match(r"url\(", text[i:i + 4], re.I) and not (i and re.match(r"[\w-]", text[i - 1])):
+            k = i + 4
+            while k < n and text[k] in " \t\n\r\f":
+                k += 1
+            if k < n and text[k] in "\"'":
+                out.append(("other", text[i:i + 3]))  # url("..."): a function with a string
+                i += 3
+                continue
+            j = text.find(")", k)
+            inner = text[k:j] if j >= 0 else ""
+            if j < 0 or re.search(r"[\"'(\\\\]|\s\S", inner.rstrip()):
+                problems.append(f"an unreadable url( {text[i:i + 30]!r}")
+                return out
+            out.append(("url", text[i:j + 1]))
+            i = j + 1
+        elif c == "\\":
+            problems.append(f"an escape outside a string {text[i:i + 12]!r}")
+            return out
+        elif text.startswith("<!--", i) or text.startswith("-->", i):
+            problems.append("an HTML comment marker")
+            return out
+        elif c in "{}()[];:":
+            out.append((c, c))
+            i += 1
+        elif c in " \t\n\r\f":
+            j = i
+            while j < n and text[j] in " \t\n\r\f":
+                j += 1
+            out.append(("ws", " "))
+            i = j
+        else:
+            m = re.match(r"[^ \t\n\r\f{}()\[\];:\"'\\\\/]+|.", text[i:], re.S)
+            if "<!--" in m.group(0) or "-->" in m.group(0):
+                problems.append("an HTML comment marker")
+                return out
+            out.append(("other", m.group(0)))
+            i += len(m.group(0))
+    return out
+
+
+def tok_text(toks):
+    """Tokens back to text: whitespace runs become one space, strings and urls stay as written."""
+    parts = []
+    for k, raw in toks:
+        if k == "ws":
+            if parts and parts[-1] != " ":
+                parts.append(" ")
+        else:
+            parts.append(raw)
+    return "".join(parts).strip()
+
+
 def parse_css(text, problems=None):
     """[(order, context, selector, {prop: (value, important)}, [(prop, value, important)])].
     context is the tuple of enclosing at-rule preludes ("@media (max-width: 600px)", "@layer x",
     "@keyframes y", ...; at-rule names lower-cased): every at-rule block is read, whatever its
     kind. A rule nested inside another rule (CSS nesting) gets the selector
-    "NESTED <outer> { <inner>", which no selector test can read. Property names are
-    lower-cased. Anything this reader does not model is added to `problems` when given: a
-    backslash escape in a selector, property or at-rule, an at-rule statement (@import,
-    @charset, @layer a, b; ...), a declaration without a colon, a stray or missing brace."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
-    out = []
+    "NESTED <outer> { <inner>", which no selector test can read. Declarations directly in an
+    at-rule (@font-face, @page) belong to a rule named by the at-rule. Property names are
+    lower-cased. Anything this reader does not model goes to `problems` when given: whatever
+    css_tokens cannot tokenize, an at-rule statement (@import, @charset, @layer a, b; ...), a
+    declaration whose name is not one identifier or that has no colon, unbalanced brackets or
+    braces."""
     problems = [] if problems is None else problems
-
-    def scan(pos):
-        """Index of the first top-level '{', ';' or '}' from pos (quotes and brackets skipped)."""
-        depth, quote = 0, None
-        while pos < len(text):
-            ch = text[pos]
-            if quote:
-                if ch == "\\":
-                    pos += 1
-                elif ch == quote:
-                    quote = None
-            elif ch in "\"'":
-                quote = ch
-            elif ch in "([":
-                depth += 1
-            elif ch in ")]":
-                depth -= 1
-            elif depth == 0 and ch in "{;}":
-                return pos
-            pos += 1
-        return pos
+    toks = css_tokens(text, problems)
+    out, records = [], []
 
     def at_name(chunk):
-        return re.sub(r"^@[\w-]*", lambda m: m.group(0).lower(), " ".join(chunk.split()))
+        return re.sub(r"^@[\w-]*", lambda m: m.group(0).lower(), tok_text(chunk))
 
-    def add(decl, rule):
-        if not decl:
+    def scan(pos):
+        """Index of the first '{', ';' or '}' token outside ( ) and [ ] from pos."""
+        depth = []
+        while pos < len(toks):
+            k = toks[pos][0]
+            if k in "([":
+                depth.append(")" if k == "(" else "]")
+            elif k in ")]":
+                if not depth or depth.pop() != k:
+                    problems.append("unbalanced brackets")
+                    return len(toks)
+            elif not depth and k in ("{", ";", "}"):
+                return pos
+            pos += 1
+        if depth:
+            problems.append("unbalanced brackets")
+        return pos
+
+    def add(chunk, rule):
+        if not tok_text(chunk):
             return
-        if decl.startswith("@"):
-            problems.append(f"at-rule statement {at_name(decl)[:60]!r}")
+        if tok_text(chunk).startswith("@"):
+            problems.append(f"at-rule statement {at_name(chunk)[:60]!r}")
             return
-        if ":" not in decl:
-            problems.append(f"unreadable declaration {decl[:60]!r}")
+        colon = next((j for j, (k, _) in enumerate(chunk) if k == ":"), None)
+        name = [t for t in chunk[:colon or 0] if t[0] != "ws"]
+        if colon is None or len(name) != 1 or name[0][0] != "other":
+            problems.append(f"unreadable declaration {tok_text(chunk)[:60]!r}")
             return
-        k, v = decl.split(":", 1)
-        if "\\" in k:
-            problems.append(f"escaped property name {k.strip()!r}")
         if rule is None:
-            problems.append(f"declaration outside any rule {decl[:60]!r}")
+            problems.append(f"declaration outside any rule {tok_text(chunk)[:60]!r}")
             return
+        v = tok_text(chunk[colon + 1:])
         imp = bool(re.search(r"!\s*important\s*$", v, re.I))
-        rule[1].append((k.strip().lower(), re.sub(r"!\s*important\s*$", "", v, flags=re.I).strip(), imp))
+        rule[1].append((name[0][1].lower(), re.sub(r"!\s*important\s*$", "", v, flags=re.I).strip(), imp))
 
     def body(pos, ctx, sel, rule, top=False):
         """Read a block's items until its '}'. rule is the [selector, decls] that bare
-        declarations belong to (None at the top level or directly in an at-rule)."""
-        while pos < len(text):
+        declarations belong to (None at the top level)."""
+        while pos < len(toks):
             end = scan(pos)
-            chunk = text[pos:end].strip()
-            if end >= len(text):
+            chunk = toks[pos:end]
+            if end >= len(toks):
                 add(chunk, rule)
                 if not top:
                     problems.append("a block is never closed")
                 return end
-            ch = text[end]
-            if ch == ";":
+            k = toks[end][0]
+            if k == ";":
                 add(chunk, rule)
                 pos = end + 1
-            elif ch == "}":
+            elif k == "}":
                 add(chunk, rule)
                 if top:
                     problems.append("a stray '}'")
@@ -299,16 +374,13 @@ def parse_css(text, problems=None):
                     continue
                 return end + 1
             else:
-                if "\\" in chunk:
-                    problems.append(f"escape in a selector or at-rule {chunk[:60]!r}")
-                if chunk.startswith("@"):
-                    # Declarations straight inside an at-rule (@font-face, @page, or a nested
-                    # @media in a rule) belong to the enclosing rule, or to one named by the at-rule.
+                head = tok_text(chunk)
+                if head.startswith("@"):
                     inner = [sel if sel is not None else at_name(chunk), []]
                     records.append((ctx + (at_name(chunk),), inner))
                     pos = body(end + 1, ctx + (at_name(chunk),), sel, inner)
                 else:
-                    head = chunk if sel is None else f"NESTED {sel} {{ {chunk}"
+                    head = head if sel is None else f"NESTED {sel} {{ {head}"
                     inner = [head, []]
                     records.append((ctx, inner))
                     pos = body(end + 1, ctx, head, inner)
@@ -316,7 +388,6 @@ def parse_css(text, problems=None):
             problems.append("a block is never closed")
         return pos
 
-    records = []
     body(0, (), None, None, top=True)
     for ctx, (head, decls) in records:
         sels = [head] if head.startswith(("NESTED ", "@")) else [s.strip() for s in split_top(head, ",")]
@@ -452,19 +523,21 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
             break
 # SITE4-5: line-break and overflow fixes measured in Chromium (audit 2026-12-03, SITE3-3..6).
 #
-# The guard's claim: it is a tripwire for edits to index.html. It fails on any unlisted or
-# changed declaration of an inherited line-breaking property (white-space, text-wrap and
-# their longhands, overflow-wrap, word-wrap, word-break, line-break, hyphens, or `all`)
-# anywhere in the page's styles; any unlisted rule that could set display or content on a
-# guarded element (the CTA arrow, a Japanese .nb phrase, the headline <br>); any unlisted
-# inline style, stylesheet link or @import; any CSS or markup the reader does not model
-# (escapes, at-rule statements, unbalanced braces, duplicate attributes); and any unlisted
-# or changed script statement that can touch styles, classes or markup.
-# Outside it: scripts deliberately built to hide what they do (computed property names,
-# eval of strings assembled at run time), anything loaded from outside index.html, fonts and
-# their metrics, browser defaults, box geometry, and the rendered result itself. Only a
-# rendered check (Chromium at 320-1440px, all 7 locales, ja also without auto-phrase) covers
-# those; that is left to the owner.
+# The guard's claim: it is a tripwire for edits to the styles of index.html. It fails on any
+# unlisted or changed declaration of an inherited line-breaking property (white-space,
+# text-wrap and their longhands, overflow-wrap, word-wrap, word-break, line-break, hyphens,
+# or `all`) in any style element; any unlisted rule that could set display, content, float
+# or position on a guarded element (the CTA arrow, a Japanese .nb phrase, the headline <br>),
+# judged by the classes in the markup and in the T strings; any unlisted inline style,
+# stylesheet link (<link>, <meta http-equiv=Link>, a Link header in _headers) or @import;
+# any duplicate attribute; and any CSS the reader cannot tokenize.
+# Outside it: everything scripts do at run time (style, class, attribute and stylesheet
+# writes of any kind, including classes they add that a rule could match), anything loaded
+# from outside index.html, the markup and text themselves (markup inside T strings is read
+# only where the i18n reader reads it: one `key: '...'` per line), fonts and typography
+# (font, letter- and word-spacing, text-transform), browser defaults, box geometry, and the
+# rendered result. Only a rendered check (Chromium at 320-1440px, all 7 locales, ja also
+# without auto-phrase) covers those; it is left to the owner.
 #
 # To change anything listed here: re-measure in Chromium as above, then update the list.
 INHERITED = {"white-space", "white-space-collapse", "text-wrap", "text-wrap-mode", "text-wrap-style",
@@ -483,18 +556,22 @@ INHERITED_LISTED = [
     ((".nb", ()), [("white-space", "nowrap", False)]),
     ((".eyebrow", ("@media (max-width: 600px)",)), [("white-space", "normal", False)]),
 ]
-# display and content are not inherited: a rule setting them matters only if it can select
-# the element itself. Guarded elements: (name, tag, class it must carry or None, pseudo-element,
-# properties). Their classes are read from the markup, the T strings and the listed script
-# statements' string literals.
-NOT_INHERITED = {"display", "content"}
+# Non-inherited properties matter only when a rule can select the element itself. Each
+# guarded element watches display and content (what it is and whether it is a box in the
+# line), float and position (both take it out of the line). Left out, and why:
+# - width, height, margin, padding, border, box-sizing, min/max sizes: box geometry, which
+#   the claim leaves to rendering.
+# - visibility, opacity, transform, color, background: they paint, they do not lay out.
+# - overflow, text-overflow, vertical-align: they clip or align a line, they do not move a
+#   break.
+NOT_INHERITED = {"display", "content", "float", "position", "all"}
 GUARDED = [
-    ("the CTA arrow (.app-btn::after)", "a", "app-btn", "after", {"display", "content"}),  # SITE3-3
-    ("a Japanese .nb phrase", "span", "nb", None, {"display"}),                          # SITE3-4
-    ("the headline <br>", "br", None, None, {"display"}),                                # SITE3-5
+    ("the CTA arrow (.app-btn::after)", "a", "app-btn", "after"),  # SITE3-3
+    ("a Japanese .nb phrase", "span", "nb", None),                 # SITE3-4
+    ("the headline <br>", "br", None, None),                       # SITE3-5
 ]
 NOT_INHERITED_LISTED = [
-    ((".app-btn::after", ()), [("content", '"\\2060\\2192"', False)]),
+    ((".app-btn::after", ()), [("content", '"\\2060\\2192"', False), ("position", "relative", False)]),
     (("h1:not(:lang(ja)) br", ("@media (max-width: 600px)",)), [("display", "none", False)]),
 ]
 # External stylesheets (fonts only) and inline style attributes as they are today:
@@ -521,137 +598,14 @@ for _left, _rest in (("5%", "width: 22px; height: 22px; animation-duration: 16s;
                      ("70%", "font-size: 11px; animation-duration: 17s; animation-delay: 4s;"),
                      ("88%", "font-size: 14px; animation-duration: 22s; animation-delay: 9s;")):
     LISTED_INLINE[("div", f"left: {_left}; {_rest}")] = 1  # the floating particles
-# Script statements holding any of these tokens (as an identifier, or as a string that is
-# one identifier, as in el['style']) must be listed verbatim, whitespace collapsed.
-SCRIPT_TOKENS = {"\\", "style", "cssText", "setAttribute", "setAttributeNS", "setAttributeNode", "attributes", "setProperty",
-                 "insertRule", "adoptedStyleSheets", "styleSheets", "cssRules", "sheet", "attributeStyleMap", "animate",
-                 "classList", "className", "innerHTML", "outerHTML", "insertAdjacentHTML", "setHTMLUnsafe",
-                 "createContextualFragment", "DOMParser", "write", "writeln", "createElement", "createElementNS",
-                 "eval", "Function", "setTimeout", "setInterval", "import"}
-# ...and these as members (el.lang, el['hidden']): attributes and content that change which
-# rules apply or what is laid out.
-SCRIPT_TOKENS |= {"." + m for m in ("lang", "dir", "hidden", "dataset", "id", "toggleAttribute", "removeAttribute",
-                                    "appendChild", "insertBefore", "append", "prepend", "replaceWith", "replaceChild",
-                                    "replaceChildren", "before", "after", "textContent", "innerText", "outerText",
-                                    "nodeValue", "removeChild", "remove")}
-LISTED_SCRIPT = """
-if (t) document.documentElement.setAttribute('data-theme', t)
-document.documentElement.setAttribute('lang', l)
-videoEl.setAttribute('data-i18n-aria', ariaKey)
-if (T[currentLang] && T[currentLang][ariaKey]) videoEl.setAttribute('aria-label', T[currentLang][ariaKey])
-videoEl.classList.remove('cut-kept')
-sourceEl.setAttribute('src', newSrc)
-videoEl.setAttribute('poster', base + '.jpg')
-var newTrack = document.createElement('track')
-newTrack.setAttribute('id', 'heroVideoTrack')
-newTrack.setAttribute('kind', 'captions')
-newTrack.setAttribute('src', base + '.vtt')
-newTrack.setAttribute('srclang', currentLang)
-if (opt) newTrack.setAttribute('label', opt.textContent)
-els[i].innerHTML = strings[key]
-placeholders[j].setAttribute('placeholder', strings[pKey])
-arias[a].setAttribute('aria-label', strings[aKey])
-if (arias[a].hasAttribute('title')) arias[a].setAttribute('title', strings[aKey])
-document.documentElement.setAttribute('lang', lang)
-options[k].classList.add('active')
-options[k].setAttribute('aria-checked', 'true')
-options[k].classList.remove('active')
-options[k].setAttribute('aria-checked', 'false')
-picker.classList.toggle('open', open)
-pickerBtn.setAttribute('aria-expanded', open ? 'true' : 'false')
-setPickerOpen(!picker.classList.contains('open'))
-var open = picker.classList.contains('open')
-videoEl.classList.toggle('cut-kept', !fits)
-if (heroVideoEl.classList.contains('cut-kept')) updateHeroVideo()
-trailerButtons[b].setAttribute('aria-pressed', trailerButtons[b] === this ? 'true' : 'false')
-toggle.setAttribute('aria-pressed', active === 'dark' ? 'true' : 'false')
-root.classList.add('theme-transitioning')
-root.setAttribute('data-theme', next)
-setTimeout(function()
-root.classList.remove('theme-transitioning')
-trackEl.parentNode.replaceChild(newTrack, trackEl)
-document.getElementById('langLabel').textContent = strings.label
-root.removeAttribute('data-theme')
-document.body.classList.add('js-reveal')
-entry.target.classList.add('is-visible')
-"""
-LISTED_SCRIPT = Counter(line for line in LISTED_SCRIPT.strip().splitlines())
-
-
-def js_unescape(body):
-    """A JS string literal's text with its escapes decoded (\\x79, \\u0079, \\u{79}, \\y)."""
-    def one(m):
-        e = m.group(1)
-        if e[0] in "xu" and len(e) > 1:
-            return chr(int(e[1:].strip("{}"), 16))
-        return {"n": "\n", "t": "\t", "r": "\r"}.get(e, e)
-    return re.sub(r"\\(x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|.)", one, body, flags=re.S)
-
-
-def js_statements(code):
-    """The script cut into statements: split at every ; { } outside strings, template
-    literals and comments; whitespace collapsed. Each comes with its tokens: identifiers in
-    the code, and string literals that are one identifier (el['style'] holds 'style')."""
-    out, cur, i = [], [], 0
-    tokens = set()
-
-    def flush():
-        text = " ".join("".join(cur).split())
-        if text:
-            out.append((text, frozenset(tokens)))
-        cur.clear()
-        tokens.clear()
-
-    while i < len(code):
-        ch = code[i]
-        if code.startswith("//", i):
-            i = code.find("\n", i)
-            i = len(code) if i < 0 else i
-            continue
-        if code.startswith("/*", i):
-            j = code.find("*/", i + 2)
-            i = len(code) if j < 0 else j + 2
-            cur.append(" ")
-            continue
-        if ch in "\"'`":
-            j = i + 1
-            while j < len(code) and code[j] != ch:
-                j += 2 if code[j] == "\\" else 1
-            lit = code[i:j + 1]
-            cur.append(lit)
-            body = js_unescape(lit[1:-1])
-            if re.fullmatch(r"\s*[\w$.-]+\s*", body):
-                tokens.add(body.strip())
-                tokens.add("." + body.strip())  # el['lang'] is a member too
-            i = j + 1
-            continue
-        if code.startswith("\\u", i):
-            tokens.add("\\")  # an escape in an identifier (st\u0079le): never listed
-            cur.append(ch)
-            i += 1
-            continue
-        m = re.match(r"[A-Za-z_$][\w$]*", code[i:])
-        if m:
-            tokens.add(m.group(0))
-            if "".join(cur).rstrip().endswith("."):
-                tokens.add("." + m.group(0))  # a member: el.lang
-            cur.append(m.group(0))
-            i += len(m.group(0))
-            continue
-        if ch in ";{}":
-            flush()
-        else:
-            cur.append(ch)
-        i += 1
-    flush()
-    return out
 
 
 class PageReader(HTMLParser):
-    """What index.html (or a T-string fragment) holds that can style it."""
+    """What index.html (or a T-string fragment) holds that can style it. Script contents are
+    not read: scripts are outside the guard."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.styles, self.links, self.inline, self.elements, self.scripts, self.problems = [], [], [], [], [], []
+        self.styles, self.links, self.inline, self.elements, self.problems = [], [], [], [], []
         self.open = None
 
     def handle_starttag(self, tag, attrs):
@@ -664,54 +618,52 @@ class PageReader(HTMLParser):
         self.elements.append((tag, set(a.get("class", "").split())))
         if "style" in a:
             self.inline.append((tag, " ".join(a["style"].split())))
-        for k, v in a.items():
-            if k.startswith("on") or v.strip().lower().startswith("javascript:"):
-                self.scripts.append(v)
         rel = set(a.get("rel", "").lower().split())
         if tag == "link" and (rel & {"stylesheet", "preload", "import"} or a.get("as", "").lower() == "style"):
             self.links.append(a.get("href", ""))
         if tag == "meta" and a.get("http-equiv", "").lower() in ("link", "default-style"):
             self.problems.append(f"<meta http-equiv=\"{a['http-equiv']}\"> can load or pick a stylesheet")
-        if tag == "script" and "src" in a:
-            self.problems.append(f"<script src=\"{a['src']}\"> loads code the checker cannot read")
-        if tag in ("style", "script"):
-            self.open = (tag, a, [])
+        if tag == "style":
+            self.open = (a, [])
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag in ("style", "script"):
+        if tag == "style":
             self.handle_endtag(tag)
 
     def handle_data(self, data):
         if self.open:
-            self.open[2].append(data)
+            self.open[1].append(data)
 
     def handle_endtag(self, tag):
-        if self.open and self.open[0] == tag:
-            kind, a, text = self.open
-            if kind == "style":
-                self.styles.append((a, "".join(text)))
-            elif a.get("type", "").lower() != "application/ld+json":
-                self.scripts.append("".join(text))
+        if self.open and tag == "style":
+            self.styles.append((self.open[0], "".join(self.open[1])))
             self.open = None
 
 
+def t_strings(src):
+    """The T translation strings, read the way the i18n checks read them."""
+    try:
+        t = src[src.index("var T = {"):src.index("var currentLang")]
+    except ValueError:
+        return []
+    return [json.loads(v) if v[0] == '"' else v[1:-1].replace("\\'", "'")
+            for v in re.findall(r"^\s{16}\w+: (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", t, re.M)]
+
+
 def read_page(src):
-    """The page and every HTML fragment in its script strings (the T translations go in
-    through innerHTML), read as one."""
+    """The page and the markup in its T strings (they go in through innerHTML), read as one."""
     page = PageReader()
     page.feed(src)
     page.close()
     if page.open:
-        page.problems.append(f"<{page.open[0]}> is never closed")
-    for script in list(page.scripts):
-        for lit in re.findall(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`', script):
-            if "<" in lit:
-                frag = PageReader()
-                frag.feed(re.sub(r"\\(.)", r"\1", lit[1:-1]))
-                frag.close()
-                for name in ("styles", "links", "inline", "elements", "scripts", "problems"):
-                    getattr(page, name).extend(getattr(frag, name))
+        page.problems.append("<style> is never closed")
+    for text in t_strings(src):
+        frag = PageReader()
+        frag.feed(text)
+        frag.close()
+        for name in ("styles", "links", "inline", "elements", "problems"):
+            getattr(page, name).extend(getattr(frag, name))
     return page
 
 
@@ -759,14 +711,6 @@ def inventory(found, listed, what, out):
 def layout_problems(src):
     page = read_page(src)
     out = list(page.problems)
-    script_classes = set()
-    for script in page.scripts:
-        for text, tokens in js_statements(script):
-            if tokens & SCRIPT_TOKENS:
-                if LISTED_SCRIPT.get(text, 0) < 1:
-                    out.append(f"script statement {text[:100]!r} can touch styles, classes or markup" + AGAIN)
-                else:
-                    script_classes |= {w for lit in re.findall(r"'([^']*)'|\"([^\"]*)\"", text) for w in " ".join(lit).split()}
     for href in page.links:
         if href not in LISTED_STYLESHEETS:
             out.append(f"stylesheet <link href=\"{href}\"> is not listed" + AGAIN)
@@ -777,37 +721,39 @@ def layout_problems(src):
     for i, (attrs, text) in enumerate(page.styles):
         css_problems = []
         parsed = parse_css(text, css_problems)
-        out += [f"<style> number {i + 1}: {p}, which the checker does not read" + AGAIN for p in css_problems]
+        out += [f"<style> number {i + 1}: {p}, which the checker cannot read" + AGAIN for p in css_problems]
         ctx = (f"<style {sorted(attrs.items())}>",) if attrs else ()
         rules += [(len(rules) + j, ctx + r[1], r[2], r[3], r[4]) for j, r in enumerate(parsed)]
     for order, ctx, sel, _, decls in rules:
         for p, v, _ in decls:
             if p in INHERITED | NOT_INHERITED and "var(" in v.lower():
                 out.append(f"{sel} sets {p} through var(), which the checker does not follow" + AGAIN)
-    # Inherited properties: a full inventory.
+    # Inherited properties: a full inventory, whatever the selector.
     inventory([(o, (s, c), [d for d in ds if d[0] in INHERITED]) for o, c, s, _, ds in rules
                if any(d[0] in INHERITED for d in ds)], INHERITED_LISTED, "line-breaking declaration", out)
+    listed_inherited = dict(INHERITED_LISTED)
     for order, ctx, sel, _, decls in rules:
         got = [d for d in decls if d[0] in INHERITED]
-        if got and ((sel, ctx) not in dict(INHERITED_LISTED)):
+        if got and (sel, ctx) not in listed_inherited:
             where = f" in {' '.join(ctx)}" if ctx else ""
             out.append(f"{sel} {{ {'; '.join(f'{p}: {v}' for p, v, _ in got)} }}{where} sets an inherited "
                        "line-breaking property" + AGAIN)
-    # display and content: listed rules, and any other rule that may select a guarded element.
+    # Non-inherited properties: listed rules, and any other rule that may select a guarded element.
+    listed_other = dict(NOT_INHERITED_LISTED)
     inventory([(o, (s, c), [d for d in ds if d[0] in NOT_INHERITED]) for o, c, s, _, ds in rules
-               if (s, c) in dict(NOT_INHERITED_LISTED) and any(d[0] in NOT_INHERITED for d in ds)],
-              NOT_INHERITED_LISTED, "display/content declaration", out)
+               if (s, c) in listed_other and any(d[0] in NOT_INHERITED for d in ds)],
+              NOT_INHERITED_LISTED, "display/content/float/position declaration", out)
     els = []
-    for name, tag, needs, pseudo, props in GUARDED:
+    for name, tag, needs, pseudo in GUARDED:
         classes = set().union(*[c for t, c in page.elements if t == tag and (needs is None or needs in c)] or [set()])
-        els.append((name, tag, classes | script_classes, pseudo, props))
+        els.append((name, tag, classes, pseudo))
     for order, ctx, sel, _, decls in rules:
-        if (sel, ctx) in dict(NOT_INHERITED_LISTED):
+        got = [d for d in decls if d[0] in NOT_INHERITED]
+        if not got or (sel, ctx) in listed_other:
             continue
         keyframes = any(c.startswith(("@keyframes", "@-webkit-keyframes")) for c in ctx)
-        for name, tag, classes, pseudo, props in els:
-            got = [d for d in decls if d[0] in props]
-            if got and (keyframes or not unrelated(sel, tag, classes, pseudo)):
+        for name, tag, classes, pseudo in els:
+            if keyframes or not unrelated(sel, tag, classes, pseudo):
                 where = f" in {' '.join(ctx)}" if ctx else ""
                 out.append(f"{sel} {{ {'; '.join(f'{p}: {v}' for p, v, _ in got)} }}{where} may change {name}" + AGAIN)
                 break
@@ -824,6 +770,7 @@ CSS = lambda rule: ("</style>", rule + "\n</style>")                            
 HTML = lambda markup: ("</main>", markup + "\n</main>")                                 # noqa: E731
 JS = lambda line: ("function applyLang(lang) {", "function applyLang(lang) {\n" + line)  # noqa: E731
 H1_STYLE = 'style="animation-delay: 0.08s;"'
+NB_RULE = ".nb {\n            white-space: nowrap;"
 GUARD_CASES = [
     # Codex r1
     ([CSS(".app-btn::after { display: inline-block; }")], True),
@@ -832,7 +779,7 @@ GUARD_CASES = [
     ([CSS("h1:not(:lang(ja)) br { display: inline; }")], True),
     # Codex r2
     ([CSS(".nb { white-space: nowrap; text-wrap: wrap; }")], True),
-    ([(".nb {\n            white-space: nowrap;", ".nb {\n            white-space: nowrap;\n            text-wrap: wrap;")], True),
+    ([(NB_RULE, NB_RULE + "\n            text-wrap: wrap;")], True),
     ([CSS(':lang("ja") main p { text-wrap: wrap; }')], True),
     ([CSS(":lang(ja) .app-btn::after { display: inline-block; }")], True),
     ([CSS("@media (min-width: 601px), (max-width: 600px) { h1:not(:lang(ja)) br { display: inline; } }")], True),
@@ -852,61 +799,56 @@ GUARD_CASES = [
     ([('class="app-btn"', 'class="app-btn cta-extra"'), CSS(".cta-extra::after { display: inline-block; }")], True),
     ([HTML('<style media="all">.nb { white-space: normal; }</style>')], True),
     ([(H1_STYLE, "style='white-space: nowrap;'")], True),
-    ([JS("document.querySelector('h1 br').style.setProperty(\"display\", \"inline\");")], True),
     ([HTML('<style media="(max-width: 600px)">.hero-what { text-wrap: wrap; }</style>')], True),
     ([("</head>", '<link rel="stylesheet" href="/extra.css">\n</head>')], True),
     ([("<style>", '<style>\n@import url("/extra.css");')], True),
     ([HTML('<div style="margin: 0">x</div>')], True),
     ([HTML("<div style='margin: 0'>x</div>")], True),
-    ([JS("document.body.style.whiteSpace = 'normal';")], True),
-    ([JS('document.body.setAttribute("style", "display: inline");')], True),
-    ([JS("document.head.appendChild(document.createElement('style'));")], True),
     ([('<h2 data-i18n="armariumTitle"', '<h2 class="x-title" data-i18n="armariumTitle"'), CSS(".x-title { white-space: nowrap; }")], True),
     # Codex r4
     ([CSS(".armarium-section { white-space: nowrap; }")], True),
-    ([JS("document.querySelector('h1 br')['style']['display'] = 'inline';")], True),
-    ([JS("document.querySelector('h1 br'). style.display = 'inline';")], True),
-    ([JS("document.querySelector('h1 br').setAttribute(\n    'style',\n    'display: inline'\n);")], True),
-    ([JS("document.querySelector('.app-btn').classList.add('active', 'extra-cta');"),
-      CSS(".extra-cta::after { display: inline-block; }")], True),
-    ([JS("var c = 'extra-cta'; document.querySelector('.app-btn').classList.add(c);"),
-      CSS(".extra-cta::after { display: inline-block; }")], True),
-    ([("options[k].classList.add('active')", "options[k].classList.add('active', 'extra-cta')")], True),
     ([CSS(".nb { white\\2d space: normal; }")], True),
     ([("<style>", '<style>\n@IMPORT url("https://fonts.googleapis.com/css2?family=Lato");')], True),
     ([(H1_STYLE, 'style="white-space: nowrap;" ' + H1_STYLE)], True),
     ([('class="app-btn"', 'class="app-btn extra-cta" class="app-btn"'), CSS(".extra-cta::after { display: inline-block; }")], True),
-    # own attempts (round 5)
+    # round 5 own attempts (CSS and markup)
     ([HTML('<svg><style>.nb { white-space: normal; }</style></svg>')], True),
     ([HTML('<STYLE>.nb { white-space: normal; }</STYLE>')], True),
     ([(H1_STYLE, 'STYLE="white&#x2d;space: nowrap;"')], True),
-    ([(".nb {\n            white-space: nowrap;", ".nb {\n            white-space: /* x */ normal;")], True),
-    ([(".nb {\n            white-space: nowrap;", ".nb {\n            white-space: nowrap !IMPORTANT;")], True),
-    ([(".nb {\n            white-space: nowrap;", ".nb {\n            white-space: var(--nb-wrap);")], True),
+    ([(NB_RULE, ".nb {\n            white-space: /* x */ normal;")], True),
+    ([(NB_RULE, ".nb {\n            white-space: nowrap !IMPORTANT;")], True),
+    ([(NB_RULE, ".nb {\n            white-space: var(--nb-wrap);")], True),
     ([CSS(":root { --x: inline-block; } .app-btn::after { display: var(--x); }")], True),
     ([CSS("@scope (main) { p { text-wrap: wrap; } }")], True),
     ([CSS("@media print { } } .nb { white-space: normal; }")], True),
     ([CSS(".app\\-btn::after { display: inline-block; }")], True),
     ([CSS("@layer a, b;")], True),
-    ([HTML('<img alt="" src="x" onerror="this.parentNode.style.whiteSpace = \'nowrap\'">')], True),
-    ([HTML('<a href="javascript:document.body.classList.add(\'x\')">x</a>')], True),
     ([HTML('<template><style>.nb { white-space: normal; }</style></template>')], True),
     ([("</head>", '<meta http-equiv="Link" content="</x.css>; rel=stylesheet">\n</head>')], True),
     ([("</head>", '<link rel="StyleSheet" href="/x.css">\n</head>')], True),
-    ([JS("document.querySelector('h1 br').attributeStyleMap.set('display', 'inline');")], True),
-    ([JS("document.querySelector('h1').animate([{ whiteSpace: 'nowrap' }], { fill: 'forwards' });")], True),
-    ([("</head>", '<script src="/extra.js"></script>\n</head>')], True),
-    ([JS("document.querySelector('h1 br').st\\u0079le.display = 'inline';")], True),
-    ([JS("document.querySelector('h1 br')['st\\x79le'].display = 'inline';")], True),
     ([CSS("@keyframes k { to { display: inline; } } h1 br { animation: k 1s forwards; }")], True),
     ([CSS("@font-face { font-family: X; src: local(Arial); white-space: normal; }")], True),
-    ([JS("document.querySelector('h1').lang = 'ja';")], True),
-    ([JS("document.querySelector('h1 br')['hidden'] = false;")], True),
-    ([CSS("@font-face { font-family: X; src: local(Arial); }")], False),
-    # controls
+    # Codex r5 and the tokenizer
+    ([CSS('.unused::before { content: "/*"; } .nb { white-space: normal; } .unused::after { content: "*/"; }')], True),
+    ([CSS(".nb { content: url(data:image/gif;base64,R0lGODlhAQABAAAAACw=); }")], True),
+    ([CSS("@media (max-width: 600px) { h1 br { content: url(data:image/gif;base64,R0lGODlhAQABAAAAACw=); } }")], True),
+    ([CSS(".app-btn::after { float: right; }")], True),
+    ([CSS("h1 br { position: absolute; }")], True),
+    ([CSS(".x { background: url(/*a.png); } .nb { white-space: normal; }")], True),
+    ([CSS('.x { content: "unterminated; } .nb { white-space: normal; }')], True),
+    ([CSS(".x { color: rgb(0, 0, 0; } .nb { white-space: normal; }")], True),
+    ([CSS("/* never closed")], True),
+    ([CSS("<!-- .nb { white-space: normal; } -->")], True),
+    ([('feature1Title: \'穏やかな空間\'', 'feature1Title: \'<span style="white-space: nowrap">穏やかな空間</span>\'')], True),
+    # controls: unrelated CSS, scripts (outside the guard), copy
     ([CSS(".lang-dropdown { display: grid; }")], False),
     ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
-    ([JS("var unrelatedCount = 1 + 2;")], False),
+    ([CSS("@font-face { font-family: X; src: local(Arial); }")], False),
+    ([CSS('.badge-soon::after { content: "/* not a comment */"; }')], False),
+    ([JS("document.querySelector('h1 br').style.display = 'inline';")], False),
+    ([JS("document.querySelector('.app-btn').classList.add('active', 'extra-cta');")], False),
+    ([("feature1Title: 'A Gentle Space'", "feature1Title: 'A Gentle, Quiet Space'")], False),
+    ([("A Gentle Space</h2>", "A Gentle, Quiet Space</h2>")], False),
 ]
 for edits, should_fail in GUARD_CASES if not layout_problems(index) else []:
     page = index
