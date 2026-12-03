@@ -1192,10 +1192,17 @@ NB_MOVE = [css_edit(r"\n[ \t]*\.nb\s*\{[^}]*\}\n", lambda m: "\n", lambda old, n
 
 
 def t_edit(loc, key, wrap):
-    """Wrap the text of T[loc][key], found by locale block and key."""
+    """Wrap the text of T[loc][key], found by locale block and key. The wrapped text is written
+    for whatever quote the literal uses: {D} becomes that quote, {Q} its escape (allowed),
+    {O} the escape of the other quote (not allowed)."""
+    def fit(m):
+        q = m.group(2)
+        text = wrap(m.group(3)).replace("{D}", q).replace("{Q}", "\\" + q)
+        return m.group(1) + text.replace("{O}", "\\" + ("'" if q == '"' else '"')) + m.group(4)
+
     def edit(src):
         new, n = re.subn(r"(\n\s+%s: \{.*?\n\s{16}%s: (['\"]))(.*?)(\2,?\n)" % (loc, key),
-                         lambda m: m.group(1) + wrap(m.group(3)) + m.group(4), src, count=1, flags=re.S)
+                         fit, src, count=1, flags=re.S)
         if not n or new == src:
             raise Gone(f"no T.{loc}.{key} to edit")
         return new
@@ -1247,6 +1254,15 @@ def cta_single_quotes(src):
     if f"class='{value}'" not in tag_text:
         raise Gone("the CTA has no class attribute to requote")
     return src[:start] + tag_text + src[end:]
+
+
+def headline_double_quoted(src):
+    """T.en.headline written as a double-quoted literal with the same value."""
+    new, n = re.subn(r"(\n\s{16}headline: )'((?:[^'\\\"]|\\')*)',\n",
+                     lambda m: m.group(1) + '"' + m.group(2).replace("\\'", "'") + '",\n', src, count=1)
+    if not n:
+        raise Gone("no single-quoted T.en.headline without double quotes to requote")
+    return new
 
 
 GUARD_CASES = [
@@ -1368,13 +1384,13 @@ GUARD_CASES = [
     ([JS("var s = '<link rel=stylesheet href=/x.css>';")], True),
     ([HTML('<div =style="white-space: nowrap">x</div>')], True),
     ([HTML("<p>style=x</p>")], True),
-    ([T_STRING("en", "feature1Title", lambda t: t + "' + 'x")], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "{D} + {D}x")], True),
     ([lambda src: src.replace("<!DOCTYPE html>", "", 1)], True),
-    ([T_STRING("en", "feature1Title", lambda t: t + "' + '<sty' + 'le>.nb { white-space: normal; }</style>")], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "{D} + {D}<sty{D} + {D}le>.nb { white-space: normal; }</style>")], True),
     # Codex r9: one decoding of T literals
-    ([T_STRING("ja", "feature1Title", lambda t: t + '<span class=\\"nb extra\\">語句</span>'),
+    ([T_STRING("ja", "feature1Title", lambda t: t + "<span class={O}nb extra{O}>語句</span>"),
       CSS("span.extra { display: block; }")], True),
-    ([T_STRING("en", "heroWhat", lambda t: t + "<span class=\\'nb\\'>x</span>")], True),
+    ([T_STRING("en", "heroWhat", lambda t: t + "<span class={O}nb{O}>x</span>")], True),
     ([HTML('<span class="nb&#32;extra">x</span>'), CSS("span.extra { display: block; }")], True),
     ([HTML('<span class="nb&ampextra">x</span>')], True),
     ([HTML("<b\u212ad>x</b\u212ad>")], True),
@@ -1395,7 +1411,11 @@ GUARD_CASES = [
     ([CSS(':is(.lang-option, .theme-toggle)[aria-pressed="true"] { display: flex; }')], False),
     ([BODY_END("<!---->"), BODY_END("<!-- a plain comment -->")], False),
     ([T_STRING("en", "feature1Title", lambda t: t + "<span class=nb>x</span>")], False),
-    ([T_STRING("en", "headline", lambda t: t + " It\\'s <span class=\\'nb\\'>x</span>")], False),
+    ([T_STRING("en", "headline", lambda t: t + " It{Q}s <span class={Q}nb{Q}>x</span>")], False),
+    ([headline_double_quoted,
+      T_STRING("en", "headline", lambda t: t + " It{Q}s <span class={Q}nb{Q}>x</span>")], False),
+    ([headline_double_quoted],
+     False),
     ([BEFORE_H1('<div class="app-btn-note">x</div>')], False),
     ([cta_single_quotes], False),
 ]
