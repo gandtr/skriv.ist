@@ -274,6 +274,68 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
         if BRAND.search(re.sub(r'<span lang="en">.*?</span>', "", text)):
             fail(f"index.html: uppercased {key or body.strip()!r} has a brand name outside lang=\"en\": {text}")
             break
+# SITE4-5: line-break and overflow fixes measured in Chromium (audit 2026-12-03, SITE3-3..6).
+# CI has no browser here, so these are the static facts each fix rests on; a rendered check
+# of line ends and heading bounds is left to a browser run (see the audit notes).
+
+
+def css_rule(selector, media=None):
+    """Body of the rule for exactly `selector`, at top level, or inside `@media (media)`."""
+    if media is None:
+        m = re.search(r"\n {8}" + re.escape(selector) + r" \{([^}]*)\}", css)
+        return m.group(1) if m else None
+    for block in re.finditer(r"\n {8}@media \(" + re.escape(media) + r"\) \{(.*?)\n {8}\}", css, re.S):
+        m = re.search(r"\n {12}" + re.escape(selector) + r" \{([^}]*)\}", block.group(1))
+        if m:
+            return m.group(1)
+    return None
+
+
+# SITE3-3: the CTA arrow must not wrap onto a line of its own: an inline (not atomic
+# inline-block) ::after, joined to the label by U+2060 WORD JOINER.
+arrow = css_rule(".app-btn::after") or ""
+if 'content: "\\2060\\2192"' not in arrow or re.search(r"display:\s*inline-(block|flex|grid)", arrow):
+    fail("index.html: .app-btn::after must be content: \"\\2060\\2192\" and not inline-block, or the arrow can wrap alone")
+# SITE3-5: on phones the headline's <br> is hidden so no word is left alone on a line;
+# every locale but ja needs a space before <br> so the words do not run together.
+if "display: none" not in (css_rule("h1:not(:lang(ja)) br", "max-width: 600px") or ""):
+    fail("index.html: @media (max-width: 600px) must hide the headline's <br> (h1:not(:lang(ja)) br)")
+for loc in LOCALES:
+    if loc != "ja" and re.search(r"\S<br>", locale_strings[loc].get("headline", "")):
+        fail(f"index.html: {loc}.headline needs a space before <br>, or two words join when it is hidden on phones")
+# SITE3-4: Japanese. Chromium breaks between phrases (auto-phrase, pretty); browsers without
+# them break anywhere, so the phrases that ended up alone on a line are kept whole in .nb.
+if "word-break: auto-phrase" not in (css_rule(":lang(ja) main :is(h1, h2, h3, li, a, button)") or "") \
+        or "text-wrap: pretty" not in (css_rule(":lang(ja) main p") or "") \
+        or "white-space: nowrap" not in (css_rule(".nb") or ""):
+    fail("index.html: the Japanese line-break rules (auto-phrase, pretty, .nb nowrap) are missing")
+JA_NB = {"ctaButton": ["を見る"], "ctaNote": ["近日公開"], "feature3Title": ["カタログ"], "featBooks2": ["ライブラリ"],
+         "featBooks3": ["から"], "ctaBooksCard": ["について"], "featComics1": ["表示"], "featComics2": ["に対応"],
+         "featComics3": ["ライブラリ"], "ctaComicsCard": ["について"], "armariumTitle": ["ライブラリ", "サーバー"],
+         "armarium3": ["と同期"], "armarium4": ["と同期"]}
+for key, phrases in JA_NB.items():
+    text = locale_strings["ja"].get(key, "")
+    tail = "".join(f'<span class="nb">{p}</span>' for p in phrases)
+    if not text.endswith(tail):
+        fail(f"index.html: ja.{key} must end in {tail} (no lone kana where auto-phrase is missing); "
+             "if the string changed, re-measure it at 320-1440px without auto-phrase and update JA_NB")
+for loc in LOCALES:
+    for key, text in locale_strings[loc].items():
+        for phrase in re.findall(r'<span class="nb">(.*?)</span>', text):
+            if len(phrase) > 5:
+                fail(f"index.html: {loc}.{key}: no-wrap phrase {phrase!r} is long enough to overflow at 320px")
+# SITE3-6: a heading or button word that cannot fit at 320px ran out of its card. Headings
+# break long words (overflow-wrap), and a long word carries a soft hyphen where it may split.
+if "overflow-wrap: break-word" not in (css_rule("h1, h2, h3") or ""):
+    fail("index.html: h1, h2, h3 need overflow-wrap: break-word")
+big_keys = set(re.findall(r'<h[1-3]\b[^>]*data-i18n="(\w+)"', index)) | \
+    set(re.findall(r'<a\b[^>]*class="[^"]*(?:app-btn|plan-cta)[^"]*"[^>]*data-i18n="(\w+)"', index))
+for loc in LOCALES:
+    for key in big_keys:
+        for word in re.sub(r"<[^>]+>", " ", locale_strings[loc].get(key, "")).split():
+            if "&shy;" not in word and len(html.unescape(word)) > 13 and re.match(r"[^\u3000-\u9fff]+$", word):
+                fail(f"index.html: {loc}.{key}: {word!r} is too long for a 320px heading or button; add &shy; where it may break")
+
 for loc in LOCALES:
     for key in ("feature1Desc", "feature2Note", "armarium3"):
         if "Android" not in locale_strings[loc].get(key, ""):

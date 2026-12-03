@@ -97,7 +97,7 @@
 ## Working With This Project
 
 - No install or build step. Edit `index.html` directly.
-- Before committing, run `python3 tools/check-site.py`: tag balance, internal links, i18n keys and fallbacks, hard-coded colours, token contrast, mailto wrapping, the deploy bundle, the CSP hosts and the deploy guard.
+- Before committing, run `python3 tools/check-site.py`: tag balance, internal links, i18n keys and fallbacks, hard-coded colours, token contrast, mailto wrapping, skip links, Turkish brand casing, the static facts behind the measured line-break fixes (CTA arrow, headline `<br>`, Japanese `.nb` phrases, long heading words), the deploy bundle (it runs the "Assemble site bundle" step into a scratch folder and checks it; deploy.yml checks its real `dist` with `--dist dist`), the CSP hosts and the deploy guard. Line ends and heading bounds themselves are not rendered in CI: after copy or CSS changes to the hero, cards or headings, lay them out in Chromium at 320-1440px in all 7 locales (ja also without auto-phrase) as the 2026-12-03 audit did.
 - Deploying: land the work on `main`, tag a green `main` commit, then dispatch the "Deploy" workflow on that tag (`gh workflow run deploy.yml --ref <tag>`). Nothing deploys automatically.
 - Test locally by serving the folder (e.g. `python3 -m http.server`) — the hero video and posters use absolute `/media/...` paths, so opening via `file://` won't load them.
 - When adding colors, always add to both light and dark theme variable blocks (`:root`, `[data-theme="dark"]`, and `@media (prefers-color-scheme: dark)` block).
