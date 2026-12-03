@@ -359,7 +359,9 @@ def parse_css(text, problems=None):
             return
         v = tok_text(chunk[colon + 1:])
         imp = bool(re.search(r"!\s*important\s*$", v, re.I))
-        rule[1].append((name[0][1].lower(), re.sub(r"!\s*important\s*$", "", v, flags=re.I).strip(), imp))
+        # -webkit-hyphens and the like are read as the property they prefix.
+        prop = re.sub(r"^-(?:webkit|moz|ms|o|khtml|epub)-", "", name[0][1].lower())
+        rule[1].append((prop, re.sub(r"!\s*important\s*$", "", v, flags=re.I).strip(), imp))
 
     def body(pos, ctx, sel, rule, top=False):
         """Read a block's items until its '}'. rule is the [selector, decls] that bare
@@ -400,66 +402,173 @@ def parse_css(text, problems=None):
 
     body(0, (), None, None, top=True)
     for ctx, (head, decls) in records:
-        sels = [head] if head.startswith(("NESTED ", "@")) else [s.strip() for s in split_top(head, ",")]
+        sels = [head] if head.startswith(("NESTED ", "@")) else [s.strip() for s in (split_list(head) or [head])]
         for sel in sels:
             out.append((len(out), ctx, sel, {k: (v, i) for k, v, i in decls}, decls))
     return out
 
 
-def split_top(s, sep):
-    """Split s on sep outside parentheses and brackets."""
-    parts, depth, cur = [], 0, ""
-    for ch in s:
-        if ch in "([":
-            depth += 1
+def split_list(s):
+    """Split a selector list at commas outside strings, ( ) and [ ]. None if the quotes or
+    brackets do not balance."""
+    parts, cur, stack, quote, i = [], "", [], None, 0
+    while i < len(s):
+        ch = s[i]
+        if quote:
+            if ch == "\\":
+                cur += s[i:i + 2]
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in "([":
+            stack.append(")" if ch == "(" else "]")
         elif ch in ")]":
-            depth -= 1
-        if ch == sep and depth == 0:
+            if not stack or stack.pop() != ch:
+                return None
+        elif ch == "," and not stack:
             parts.append(cur)
             cur = ""
-        else:
-            cur += ch
+            i += 1
+            continue
+        cur += ch
+        i += 1
+    if quote or stack:
+        return None
     return parts + [cur]
 
 
-def compounds(sel):
-    """A selector's compound selectors, left to right (combinators dropped)."""
-    sel = re.sub(r"\s*([>+~])\s*", " ", sel.strip())
-    return [c for c in split_top(sel, " ") if c]
+SEL_IDENT = re.compile(r"-?[A-Za-z_][A-Za-z0-9_-]*|--[A-Za-z0-9_-]*")
+PSEUDO_ELEMENTS = {"before", "after", "first-line", "first-letter", "marker", "placeholder", "selection",
+                   "backdrop", "file-selector-button"}
+PSEUDO_CLASSES = {"hover", "focus", "focus-visible", "focus-within", "active", "visited", "link", "root",
+                  "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type",
+                  "empty", "checked", "disabled", "enabled", "target", "any-link", "default", "required",
+                  "optional", "placeholder-shown", "read-only", "read-write", "open", "modal", "fullscreen"}
 
 
-def simple_parts(comp):
-    """(kind, name, argument) for each simple selector in a compound."""
-    parts, i = [], 0
-    while i < len(comp):
-        m = re.match(r"::?([\w-]+)(\()?|\.([\w-]+)|#([\w-]+)|\*|([a-zA-Z][\w-]*)|\[", comp[i:])
-        if not m:
-            raise ValueError(comp)
-        if m.group(0) == "[":
-            j = comp.index("]", i)
-            parts.append(("attr", comp[i:j + 1], None))
-            i = j + 1
+def parse_selector(sel):
+    """A complex selector in a small grammar, as a list of compounds
+    {type, classes, pseudo_element}, or None when anything in it is outside the grammar:
+    compounds of an optional type or *, then .class, #id, [attr], [attr op value] (value an
+    identifier or a quoted string without escapes, optional i/s flag), :pseudo-class from a
+    fixed list, :is/:where/:not/:has(selector list), :lang(identifier or string),
+    :nth-*(an+b), and at most one ::pseudo-element (or :before/:after...) at the end of the
+    compound; combinators are whitespace, >, + and ~."""
+    sel, i, n = sel.strip(), 0, len(sel.strip())
+    comps, cur = [], None
+
+    def fresh():
+        return {"type": None, "classes": [], "pseudo_element": None, "parts": 0, "is": []}
+
+    def ident(at):
+        m = SEL_IDENT.match(sel, at)
+        return (m.group(0), m.end()) if m else (None, at)
+
+    if not sel:
+        return None
+    cur = fresh()
+    while i < n:
+        c = sel[i]
+        if c in " \t\n>+~":
+            j, ops = i, ""
+            while j < n and sel[j] in " \t\n>+~":
+                ops += sel[j].strip()
+                j += 1
+            if len(ops) > 1 or not cur["parts"] or j >= n:
+                return None
+            comps.append(cur)
+            cur, i = fresh(), j
             continue
-        if m.group(1):
-            name, arg = m.group(1).lower(), None
-            i += len(m.group(0))
-            if m.group(2):
-                depth, j = 1, i
-                while depth:
-                    depth += {"(": 1, ")": -1}.get(comp[j], 0)
-                    j += 1
-                arg, i = comp[i:j - 1], j
-            pseudo_element = m.group(0).startswith("::") or name in ("before", "after", "first-line", "first-letter")
-            parts.append(("pseudo-element" if pseudo_element else "pseudo", name, arg))
-            continue
-        i += len(m.group(0))
-        if m.group(3):
-            parts.append(("class", m.group(3), None))
-        elif m.group(4):
-            parts.append(("id", m.group(4), None))
-        elif m.group(5):
-            parts.append(("type", m.group(5).lower(), None))
-    return parts
+        if cur["pseudo_element"]:
+            return None  # nothing may follow a pseudo-element here
+        if c == "*":
+            if cur["parts"]:
+                return None
+            i += 1
+        elif c in ".#":
+            name, j = ident(i + 1)
+            if not name:
+                return None
+            if c == ".":
+                cur["classes"].append(name)
+            i = j
+        elif c == "[":
+            m = re.compile(r"\[\s*(-?[A-Za-z_][A-Za-z0-9_-]*)\s*(?:([~|^$*]?=)\s*(-?[A-Za-z_][A-Za-z0-9_-]*|\"[^\"\\\n]*\"|'[^'\\\n]*')"
+                           r"\s*(?:[iIsS]\s*)?)?\]").match(sel, i)
+            if not m:
+                return None
+            i = m.end()  # an attribute condition never makes a selector unrelated
+        elif c == ":":
+            double = sel.startswith("::", i)
+            name, j = ident(i + (2 if double else 1))
+            if not name:
+                return None
+            name = name.lower()
+            if double or name in ("before", "after", "first-line", "first-letter"):
+                if name not in PSEUDO_ELEMENTS or (j < n and sel[j] == "("):
+                    return None
+                cur["pseudo_element"] = name
+                i = j
+            elif j < n and sel[j] == "(":
+                depth, k, quote = 1, j + 1, None
+                while k < n and depth:
+                    ch = sel[k]
+                    if quote:
+                        if ch == "\\":
+                            return None
+                        if ch == quote:
+                            quote = None
+                    elif ch in "\"'":
+                        quote = ch
+                    elif ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                    k += 1
+                if depth:
+                    return None
+                arg = sel[j + 1:k - 1].strip()
+                if name in ("is", "where", "not", "has"):
+                    items = split_list(arg)
+                    if not items:
+                        return None
+                    alts = []
+                    for item in items:
+                        item = item.strip()
+                        if name == "has" and item[:1] in ">+~":
+                            item = item[1:]
+                        parsed = parse_selector(item)
+                        if parsed is None or (name in ("is", "where") and parsed[-1]["pseudo_element"]):
+                            return None
+                        alts.append(parsed[-1])
+                    if name in ("is", "where"):
+                        cur["is"].append(alts)  # the element must also match one of these
+                elif name == "lang":
+                    if not re.fullmatch(r"-?[A-Za-z][A-Za-z0-9-]*|\"[A-Za-z0-9-]*\"|'[A-Za-z0-9-]*'", arg):
+                        return None
+                elif name in ("nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type"):
+                    if not re.fullmatch(r"odd|even|[+-]?\d*n?\s*(?:[+-]\s*\d+)?", arg) or not arg:
+                        return None
+                else:
+                    return None
+                i = k
+            else:
+                if name not in PSEUDO_CLASSES:
+                    return None
+                i = j
+        elif re.match(r"[A-Za-z]", c):
+            if cur["parts"]:
+                return None
+            name, i = ident(i)
+            cur["type"] = name.lower()
+        else:
+            return None
+        cur["parts"] += 1
+    comps.append(cur)
+    return comps
 
 
 css_rules = parse_css("".join(re.findall(r"<style>(.*?)</style>", index, re.S)))
@@ -536,18 +645,23 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
 # The guard's claim: it is a tripwire for edits to the styles of index.html. It fails on any
 # unlisted or changed declaration of an inherited line-breaking property (white-space,
 # text-wrap and their longhands, overflow-wrap, word-wrap, word-break, line-break, hyphens,
-# or `all`) in any style element; any unlisted rule that could set display, content, float
-# or position on a guarded element (the CTA arrow, a Japanese .nb phrase, the headline <br>),
-# judged by the classes in the markup and in the T strings; any unlisted inline style,
-# stylesheet link (<link>, <meta http-equiv=Link>, a Link header in _headers) or @import;
-# any duplicate attribute; and any CSS the reader cannot tokenize.
+# or `all`; vendor-prefixed spellings included) in any style element; any unlisted rule that
+# could set display, content, float or position on a guarded element (the CTA arrow, a
+# Japanese .nb phrase, the headline <br>, or a ::before/::after/::first-line/::first-letter of
+# the last two), judged by the classes in the markup and in the T strings, where a selector
+# counts as unrelated only if it reads fully in a small explicit grammar; any unlisted inline
+# style, stylesheet link (<link>, <meta http-equiv=Link>, a Link header in _headers) or
+# @import; any duplicate attribute; any CSS the reader cannot tokenize; and any markup outside
+# a strict lexical profile (lexical_problems: no comment, declaration or raw-text tag the
+# reader and a browser could read differently; every raw '<style', '<link', 'style=' and
+# 'class=' is one the reader read). Every line of the T object must be one the reader reads.
 # Outside it: everything scripts do at run time (style, class, attribute and stylesheet
-# writes of any kind, including classes they add that a rule could match), anything loaded
-# from outside index.html, the markup and text themselves (markup inside T strings is read
-# only where the i18n reader reads it: one `key: '...'` per line), fonts and typography
-# (font, letter- and word-spacing, text-transform), browser defaults, box geometry, and the
-# rendered result. Only a rendered check (Chromium at 320-1440px, all 7 locales, ja also
-# without auto-phrase) covers those; it is left to the owner.
+# writes of any kind, including classes they add that a rule could match, and markup they
+# build other than the T strings), anything loaded from outside index.html, the markup and
+# text themselves, fonts and typography (font, letter- and word-spacing, text-transform),
+# browser defaults, box geometry (line-clamp included), and the rendered result. Only a
+# rendered check (Chromium at 320-1440px, all 7 locales, ja also without auto-phrase) covers
+# those; it is left to the owner.
 #
 # To change anything listed here: re-measure in Chromium as above, then update the list.
 INHERITED = {"white-space", "white-space-collapse", "text-wrap", "text-wrap-mode", "text-wrap-style",
@@ -610,6 +724,66 @@ for _left, _rest in (("5%", "width: 22px; height: 22px; animation-duration: 16s;
     LISTED_INLINE[("div", f"left: {_left}; {_rest}")] = 1  # the floating particles
 
 
+# Elements whose contents this reader and a browser may read differently: raw text, escapable
+# raw text, foreign content and inert or script-dependent containers.
+SPECIAL = {"style", "script", "svg", "math", "template", "textarea", "title", "noscript", "iframe", "xmp",
+           "plaintext", "noembed", "noframes"}
+# Void elements that can load or pick a stylesheet: their raw '<name' must be tags the reader read.
+SPECIAL_VOID = {"link", "meta", "base"}
+
+
+def lexical_problems(text, reader, where, fragment):
+    """A strict lexical profile of the raw text, checked against what the reader found, so
+    that a construct HTMLParser and a browser could read differently is rejected:
+    - every '<!' is the doctype (the page's first characters) or a comment in strict form:
+      '<!--', a body with no '<', '>' or '--' that does not start with '>' or '->' and does
+      not end with '-' or '!', then '-->'; '<![' and '<?' never appear;
+    - the raw, case-insensitive '<name' and '</name' of every element in SPECIAL are exactly
+      the start and end tags the reader saw, at the same offsets, start and end strictly
+      alternating per name. A browser makes a <style> only from a literal '<style' in the
+      source, so no style element can exist that the reader did not read."""
+    out = []
+    doctype = re.match(r"<!DOCTYPE html>", text, re.I) if not fragment else None
+    if not fragment and not doctype:
+        # without it the page is in quirks mode, where class selectors ignore case
+        out.append(f"{where} does not start with <!DOCTYPE html>")
+    for m in re.finditer(r"<[!?]", text):
+        i = m.start()
+        if doctype and i == 0:
+            continue
+        if text.startswith("<!--", i):
+            j = text.find("-->", i + 4)
+            body = text[i + 4:j] if j >= 0 else ""
+            if j >= 0 and not re.search(r"[<>]|--", body) and not body.startswith((">", "->")) \
+                    and not body.endswith(("-", "!")):
+                continue
+        out.append(f"{where} has '{text[i:i + 12]}' at offset {i}, which is not the doctype or a plain "
+                   "<!-- comment --> (no <, >, -- inside)")
+    raw = [(m.start(), m.group(2).lower(), bool(m.group(1)))
+           for m in re.finditer(r"<(/?)(%s)(?![A-Za-z0-9-])" % "|".join(sorted(SPECIAL | SPECIAL_VOID)), text, re.I)]
+    if raw != reader.special:
+        seen = set(reader.special)
+        odd = next((r for r in raw if r not in seen), None) or next((r for r in reader.special if r not in set(raw)), None)
+        out.append(f"{where}: '<{'/' if odd and odd[2] else ''}{odd[1] if odd else '?'}' at offset "
+                   f"{odd[0] if odd else '?'} is not a tag the reader read there")
+    for name in SPECIAL:
+        ends = [e for _, n, e in raw if n == name]
+        if ends != [False, True] * (len(ends) // 2) or len(ends) % 2:
+            out.append(f"{where}: the <{name}> start and end tags do not alternate")
+    # A browser makes a style or class attribute only from the literal name in a tag: outside
+    # <script> and <style> contents, every raw 'style=' and 'class=' must be an attribute the
+    # reader read.
+    outside = text
+    for start, end in sorted(reader.raw_spans, reverse=True):
+        outside = outside[:start] + " " * (end - start) + outside[end:]
+    for name in ("style", "class"):
+        raw_n = len(re.findall(r"(?<![\w-])%s\s*=" % name, outside, re.I))
+        if raw_n != reader.attr_count[name]:
+            out.append(f"{where} has {raw_n} raw '{name}=' outside scripts and styles, but the reader read "
+                       f"{reader.attr_count[name]} {name} attributes")
+    return out
+
+
 class PageReader(HTMLParser):
     """What index.html (or a T-string fragment) holds that can style it. Script contents are
     not read: scripts are outside the guard.
@@ -639,12 +813,27 @@ class PageReader(HTMLParser):
         self.open = None
         self.foreign = 0
         self.fragment = fragment
+        self.lines = [0]
+        self.special = []  # (offset, name, is_end) of every tag in SPECIAL the parser saw
+        self.raw_spans, self.raw_open = [], None  # contents of <script> and <style>
+        self.attr_count = {"style": 0, "class": 0}
+
+    def at(self):
+        line, col = self.getpos()
+        return self.lines[line - 1] + col
 
     def handle_endtag_foreign(self, tag):
         if tag in ("svg", "math") and self.foreign:
             self.foreign -= 1
 
     def handle_starttag(self, tag, attrs):
+        if tag in SPECIAL | SPECIAL_VOID:
+            self.special.append((self.at(), tag, False))
+        if tag in ("script", "style"):
+            self.raw_open = self.at() + len(self.get_starttag_text() or "")
+        for k, _ in attrs:
+            if k in self.attr_count:
+                self.attr_count[k] += 1
         if tag == "style" and self.fragment:
             self.problems.append("a translation string contains a <style>")
         if tag == "style" and self.foreign:
@@ -658,7 +847,8 @@ class PageReader(HTMLParser):
         a = {}
         for k, v in attrs:
             a.setdefault(k, v or "")  # browsers keep the first
-        self.elements.append((tag, set(a.get("class", "").split())))
+        # HTML splits class on ASCII whitespace only (a no-break space is part of a class name)
+        self.elements.append((tag, set(c for c in re.split(r"[ \t\n\f\r]+", a.get("class", "")) if c)))
         if "style" in a:
             self.inline.append((tag, " ".join(a["style"].split())))
         rel = set(a.get("rel", "").lower().split())
@@ -683,6 +873,11 @@ class PageReader(HTMLParser):
             self.open[1].append(data)
 
     def handle_endtag(self, tag):
+        if tag in SPECIAL | SPECIAL_VOID:
+            self.special.append((self.at(), tag, True))
+        if tag in ("script", "style") and self.raw_open is not None:
+            self.raw_spans.append((self.raw_open, self.at()))
+            self.raw_open = None
         self.handle_endtag_foreign(tag)
         if self.open and tag == "style":
             self.styles.append((self.open[0], "".join(self.open[1])))
@@ -703,6 +898,7 @@ def read_one(text, fragment=False):
     """Read a document or a fragment, and fail on what HTMLParser would drop at the end of
     input: an unfinished tag, comment or declaration, or a raw-text element left open."""
     reader = PageReader(fragment)
+    reader.lines = [0] + [i + 1 for i, ch in enumerate(text) if ch == "\n"]
     reader.feed(text)
     where = "a translation string" if fragment else "the page"
     if "<" in reader.rawdata:
@@ -712,12 +908,29 @@ def read_one(text, fragment=False):
     reader.close()
     if reader.open:
         reader.problems.append(f"{where} ends inside a <style>, which is never closed")
+    reader.problems += lexical_problems(text, reader, where, fragment)
     return reader
 
 
 def read_page(src):
-    """The page and the markup in its T strings (they go in through innerHTML), read as one."""
+    """The page and the markup in its T strings (they go in through innerHTML), read as one.
+    A T string may use no JavaScript escape but \\' and \\": the reader does not decode others
+    (\\x3c would be a '<' the browser sees)."""
     page = read_one(src)
+    try:
+        t = src[src.index("var T = {"):src.index("var currentLang")]
+    except ValueError:
+        t = ""
+    # Every line of the T object must be one the reader reads, so no string reaches innerHTML
+    # unread (a concatenation or a value split over lines would).
+    line_ok = re.compile(r"""^(var T = \{|\s{12}\w+: \{|\s{16}\w+: ("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'),?"""
+                         r"""|\s{12}\},?|\s{8}\};|\s*)$""")
+    for line in t.split("\n"):
+        if not line_ok.match(line):
+            page.problems.append(f"a line of the T translations the reader does not read: {line.strip()[:60]!r}")
+    for lit in re.findall(r"^\s{16}\w+: (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", t, re.M):
+        for esc in set(re.findall(r"\\.", lit, re.S)) - {"\\'", '\\"'}:
+            page.problems.append(f"a translation string uses the escape {esc!r}, which the reader does not decode")
     for text in t_strings(src):
         frag = read_one(text, fragment=True)
         for name in ("styles", "links", "inline", "elements", "problems"):
@@ -726,18 +939,23 @@ def read_page(src):
 
 
 def unrelated(sel, tag, classes, pseudo):
-    """True only when the selector's subject provably cannot be the element: a different
-    pseudo-element, a different type, or a class the element never carries. Anything else
-    (universal, attribute-, id- or pseudo-class-only subjects, :is()/:not() and the like,
-    anything unreadable) may be the element."""
-    try:
-        parts = simple_parts(compounds(sel)[-1])
-    except (ValueError, IndexError):
+    """True only when the selector reads fully in parse_selector's grammar and its subject
+    provably cannot be the element (or, for an element, its ::before, ::after, ::first-line or
+    ::first-letter, which lay out inside it): a different pseudo-element, a different type, or
+    a class the element never carries. Attribute conditions and pseudo-classes are ignored;
+    a selector outside the grammar may be the element."""
+    comps = parse_selector(sel)
+    if comps is None:
         return False
-    pe = next((name for kind, name, _ in parts if kind == "pseudo-element"), None)
-    if pe != pseudo:
+    subject = comps[-1]
+    inside = (None, "before", "after", "first-line", "first-letter") if pseudo is None else (pseudo,)
+    if subject["pseudo_element"] not in inside:
         return True
-    return any(kind == "type" and name != tag or kind == "class" and name not in classes for kind, name, _ in parts)
+
+    def mismatch(comp):
+        return bool(comp["type"] and comp["type"] != tag or any(c not in classes for c in comp["classes"])
+                    or any(all(mismatch(alt) for alt in alts) for alts in comp["is"]))
+    return mismatch(subject)
 
 
 AGAIN = "; re-measure in Chromium at 320-1440px, then list it in tools/check-site.py (SITE4-5)"
@@ -955,20 +1173,38 @@ def t_edit(loc, key, wrap):
     def edit(src):
         new, n = re.subn(r"(\n\s+%s: \{.*?\n\s{16}%s: (['\"]))(.*?)(\2,?\n)" % (loc, key),
                          lambda m: m.group(1) + wrap(m.group(3)) + m.group(4), src, count=1, flags=re.S)
-        if not n or t_strings(new) == t_strings(src):
+        if not n or new == src:
             raise Gone(f"no T.{loc}.{key} to edit")
         return new
     return edit
 
 
-def fallback_edit(key, wrap):
-    """Wrap the HTML fallback text of the element with data-i18n=key."""
+def fallback_edit(key, prefix):
+    """Put prefix at the start of the HTML fallback of the element with data-i18n=key, whatever
+    child markup its text sits in, and check that the element's content now starts with it."""
+    is_key = lambda t, a: a.get("data-i18n") == key                                            # noqa: E731
+
     def edit(src):
-        start, end, tag, attrs, text = find_tag(src, lambda t, a: a.get("data-i18n") == key, f"data-i18n={key}")
-        if not text.strip():
-            raise Gone(f"data-i18n={key} has no text to edit")
-        new = src[:end] + src[end:].replace(text, wrap(text), 1)
-        if find_tag(new, lambda t, a: a.get("data-i18n") == key, key)[4] != wrap(text):
+        start, end, tag, attrs, _ = find_tag(src, is_key, f"data-i18n={key}")
+        new = src[:end] + prefix + src[end:]
+        after = find_tag(new, is_key, f"data-i18n={key}")
+        if after[0] != start or not after[4].startswith(prefix):
+            raise Gone(f"the edit of data-i18n={key} did not change it")
+        return new
+    return edit
+
+
+def fallback_wrap(key, open_, close):
+    """Wrap the whole HTML fallback of the element with data-i18n=key in child markup."""
+    is_key = lambda t, a: a.get("data-i18n") == key                                            # noqa: E731
+
+    def edit(src):
+        start, end, tag, attrs, _ = find_tag(src, is_key, f"data-i18n={key}")
+        stop = src.find(f"</{tag}>", end)
+        if stop < 0:
+            raise Gone(f"no </{tag}> after data-i18n={key}")
+        new = src[:end] + open_ + src[end:stop] + close + src[stop:]
+        if not new[end:].startswith(open_) or find_tag(new, is_key, key)[0] != start:
             raise Gone(f"the edit of data-i18n={key} did not change it")
         return new
     return edit
@@ -1079,6 +1315,39 @@ GUARD_CASES = [
     ([BEFORE_H1('<div class="app-btn-note">x</div>'), CTA_CLASS("cta-extra"),
       CSS(".cta-extra::after { display: inline-block; }")], True),
     ([cta_single_quotes, CTA_CLASS("extra-cta", dup=True), CSS(".extra-cta::after { display: inline-block; }")], True),
+    # Codex r8, family A: where a style element is
+    ([BODY_END("<!--><style>.app-btn::after{display:inline-block}</style>-->")], True),
+    ([BODY_END("<![CDATA[><style>.app-btn::after{display:inline-block}</style>]]>")], True),
+    ([BODY_END("<!--->x-->")], True),
+    ([BODY_END("<!-- a --!><style>.nb{white-space:normal}</style>")], True),
+    ([BODY_END("<!-- a -- b -->")], True),
+    ([BODY_END("<?xml version='1.0'?>")], True),
+    ([HTML('<div title="<style>">x</div>')], True),
+    ([JS("var s = '<style>.nb { white-space: normal; }</style>';")], True),
+    ([JS("var s = '<!-->';")], True),
+    ([CSS('.x::after { content: "</style>"; }')], True),
+    ([HTML("<textarea><style>.nb { white-space: normal; }</style></textarea>")], True),
+    ([HTML("<svg><svg></svg></svg>")], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "<!-->")], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "\\x3c!-- x")], True),
+    # Codex r8, family B: selectors
+    ([tag_edit(IS_CTA, "CTA (a.app-btn)", lambda tag, a: rebuild(tag, list(a) + [("data-note", "]::before[")]),
+               lambda tag, a: ("data-note", "]::before[") in a),
+      CSS('a[data-note="]::before["]::after { display: inline-block; }')], True),
+    ([CSS('a[data-x="a\\"b"]::after { display: inline-block; }')], True),
+    ([CSS(':is(.zz, [x="),("])::after { display: inline-block; }')], True),
+    ([CSS(".zz::after:hover { display: block; }")], True),
+    ([CSS(".app-btn:dir(ltr)::after { display: inline-block; }")], True),
+    ([CSS('.nb::before { content: "x"; }')], True),
+    ([CSS("main > > .zz { display: block; }")], True),
+    # round 9 own attempts
+    ([CSS(".nb { -webkit-hyphens: auto; }")], True),
+    ([JS("var s = '<link rel=stylesheet href=/x.css>';")], True),
+    ([HTML('<div =style="white-space: nowrap">x</div>')], True),
+    ([HTML("<p>style=x</p>")], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "' + 'x")], True),
+    ([lambda src: src.replace("<!DOCTYPE html>", "", 1)], True),
+    ([T_STRING("en", "feature1Title", lambda t: t + "' + '<sty' + 'le>.nb { white-space: normal; }</style>")], True),
     # controls: unrelated CSS, scripts (outside the guard), copy, an ordinary SVG
     ([CSS(".lang-dropdown { display: grid; }")], False),
     ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
@@ -1088,8 +1357,14 @@ GUARD_CASES = [
     ([JS("document.querySelector('h1 br').style.display = 'inline';")], False),
     ([JS("document.querySelector('.app-btn').classList.add('active', 'extra-cta');")], False),
     ([T_STRING("en", "feature1Title", lambda t: "Quiet " + t)], False),
-    ([FALLBACK("feature1Title", lambda t: "Quiet " + t)], False),
+    ([FALLBACK("feature1Title", "Quiet ")], False),
+    ([T_STRING("en", "feature1Title", lambda t: "<em>" + t + "</em>"), fallback_wrap("feature1Title", "<em>", "</em>"),
+      FALLBACK("feature1Title", "Quiet ")], False),
     ([HTML('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>')], False),
+    ([CSS(".lang-dropdown[hidden] { display: none; }")], False),
+    ([CSS(':is(.lang-option, .theme-toggle)[aria-pressed="true"] { display: flex; }')], False),
+    ([BODY_END("<!---->"), BODY_END("<!-- a plain comment -->")], False),
+    ([T_STRING("en", "feature1Title", lambda t: t + "<span class=nb>x</span>")], False),
     ([BEFORE_H1('<div class="app-btn-note">x</div>')], False),
     ([cta_single_quotes], False),
 ]
