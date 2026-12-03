@@ -13,19 +13,31 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
   email_off comments, the hero video keeps its focus outline, Lato 700 is requested;
 - deploy: every file the "Assemble site bundle" step copies exists, _headers is one of
   them, its CSP allows every external host the pages load from, and the workflow refuses
-  anything but a tag on main.
+  anything but a tag on main;
+- the bundle: the "Assemble site bundle" step is run into a scratch folder, which must hold
+  every page, root file, linked file and hero trailer file; deploy.yml checks its real dist
+  with `--dist dist` before the upload.
+
+`python3 tools/check-site.py --dist DIR` checks only an assembled bundle in DIR.
 """
 import html
 import json
 import os
 import re
+import shlex
+import subprocess
 import sys
+import tempfile
+import textwrap
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["index.html", "privacy.html", "terms.html", "support.html", "404.html", "sitemap/index.html"]
 LOCALES = ["en", "ja", "tr", "es", "pt", "de", "fr"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+SITE = "https://skriv.ist/"
+# Served at the root besides the pages: crawlers, icons, manifest and the Pages headers.
+ROOT_FILES = ["robots.txt", "sitemap.xml", "llms.txt", "favicon.ico", "apple-touch-icon.png", "site.webmanifest", "_headers"]
 problems = []
 
 
@@ -76,15 +88,19 @@ class Checker(HTMLParser):
         self.stack.pop()
 
 
-def internal_target(link):
+def internal_target(link, base=ROOT):
+    """True when a root-relative (or https://skriv.ist/) link resolves to a file under base
+    the way Cloudflare Pages serves it (/x -> x, x.html or x/index.html); None for other links."""
+    if link.startswith(SITE):
+        link = link[len(SITE) - 1:]
     path = link.split("#")[0].split("?")[0]
     if not path.startswith("/") or path.startswith("//"):
         return None
     path = path.lstrip("/")
     for cand in (path, path + ".html", os.path.join(path, "index.html")):
-        if cand and os.path.isfile(os.path.join(ROOT, cand)):
+        if cand and os.path.isfile(os.path.join(base, cand)):
             return True
-    return path == ""  # "/" is index.html
+    return path == "" and os.path.isfile(os.path.join(base, "index.html"))
 
 
 page_checks = {}
@@ -95,18 +111,59 @@ for page in PAGES:
     page_checks[page] = c
     for tag, line in c.stack:
         fail(f"{page}:{line}: <{tag}> is never closed")
-    for link in c.links:
-        if internal_target(link) is False:
-            fail(f"{page}: internal link {link} points at no file")
 
-# Verify all 84 dynamically constructed hero trailer media files exist.
-for video in ("books", "comics"):
-    for loc in LOCALES:
-        for suffix in ("", "-vertical"):
-            for ext in ("mp4", "jpg", "vtt"):
-                rel = f"media/skrivist-{video}-{loc}{suffix}.{ext}"
-                if not os.path.isfile(os.path.join(ROOT, rel)):
-                    fail(f"media: missing {rel}")
+
+
+def tree_problems(base):
+    """What a copy of the site at base lacks: a page, a root file, a file a page, the manifest,
+    robots.txt, sitemap.xml or llms.txt points at, or one of the 84 hero trailer files that
+    index.html builds names for at run time (video x locale x cut x mp4/jpg/vtt)."""
+    out = []
+    for rel in PAGES + ROOT_FILES:
+        if not os.path.isfile(os.path.join(base, rel)):
+            out.append(f"missing {rel}")
+    for page in PAGES:
+        if not os.path.isfile(os.path.join(base, page)):
+            continue
+        with open(os.path.join(base, page), encoding="utf-8") as f:
+            src = f.read()
+        c = Checker(page)
+        c.feed(src)
+        links = c.links + re.findall(r'content="(https://skriv\.ist/[^"]*)"', src)
+        for link in links:
+            if internal_target(link, base) is False:
+                out.append(f"{page}: internal link {link} points at no file")
+    for rel in ("site.webmanifest", "robots.txt", "sitemap.xml", "llms.txt"):
+        if not os.path.isfile(os.path.join(base, rel)):
+            continue
+        with open(os.path.join(base, rel), encoding="utf-8") as f:
+            src = f.read()
+        for link in re.findall(r'"src": "(/[^"]*)"|(https://skriv\.ist/[^\s<)"]*)', src):
+            link = link[0] or link[1]
+            if internal_target(link, base) is False:
+                out.append(f"{rel}: {link} points at no file")
+    for video in ("books", "comics"):
+        for loc in LOCALES:
+            for suffix in ("", "-vertical"):
+                for ext in ("mp4", "jpg", "vtt"):
+                    rel = f"media/skrivist-{video}-{loc}{suffix}.{ext}"
+                    if not os.path.isfile(os.path.join(base, rel)):
+                        out.append(f"missing {rel}")
+    return out
+
+
+# `--dist DIR`: check an assembled deploy bundle only (deploy.yml runs it on dist before upload).
+if len(sys.argv) == 3 and sys.argv[1] == "--dist":
+    found = tree_problems(sys.argv[2])
+    if found:
+        print("\n".join(f"{sys.argv[2]}: {p}" for p in found))
+        print(f"\n{len(found)} problem(s)")
+        sys.exit(1)
+    print(f"OK: bundle {sys.argv[2]} has every page, root file, linked file and trailer")
+    sys.exit(0)
+
+for p in tree_problems(ROOT):
+    fail(p)
 
 # ---------- i18n ----------
 index = read("index.html")
@@ -295,6 +352,30 @@ for f in cp:
         fail(f"deploy.yml copies {f}, which does not exist")
 if "_headers" not in cp:
     fail("deploy.yml does not copy _headers into the bundle")
+# SITE4-4: the files existing in the checkout says nothing about the bundle Pages receives.
+# Run the "Assemble site bundle" step itself into a scratch folder and check what it made.
+step = re.search(r"\n(\s+)- name: Assemble site bundle\n\s+run: \|\n((?:\1  .*\n|\s*\n)+)", wf)
+if not step:
+    fail("deploy.yml: no \"Assemble site bundle\" run: | step")
+else:
+    script = textwrap.dedent(step.group(2))
+    with tempfile.TemporaryDirectory() as scratch:
+        bundle = os.path.join(scratch, "dist")
+        run = subprocess.run(["bash", "-euo", "pipefail", "-c", re.sub(r"\bdist\b", shlex.quote(bundle), script)],
+                             cwd=ROOT, capture_output=True, text=True)
+        if run.returncode:
+            fail(f"deploy.yml: the \"Assemble site bundle\" step fails: {run.stderr.strip()}")
+        for p in tree_problems(bundle):
+            fail(f"deploy bundle: {p}")
+# ...and the deploy job checks the bundle it built before it uploads it.
+steps = re.split(r"\n\s+- (?:name|uses): ", wf)
+def step_index(pred):
+    return next((i for i, x in enumerate(steps) if pred(x)), -1)
+i_assemble = step_index(lambda x: x.startswith("Assemble site bundle"))
+i_dist = step_index(lambda x: "tools/check-site.py --dist dist" in x)
+i_upload = step_index(lambda x: "pages deploy dist" in x)
+if not (0 <= i_assemble < i_dist < i_upload):
+    fail("deploy.yml must run `python3 tools/check-site.py --dist dist` after assembling the bundle and before deploying it")
 if "refs/tags/*)" not in wf or "merge-base --is-ancestor HEAD refs/remotes/origin/main" not in wf:
     fail("deploy.yml must refuse anything but a tag on main")
 headers = read("_headers") if os.path.isfile(os.path.join(ROOT, "_headers")) else ""
