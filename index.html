@@ -572,6 +572,14 @@
             outline-offset: 3px;
         }
 
+        /* Turning a phone mid-trailer keeps the cut that is playing (see
+           onHeroBreakpoint): fit it to the screen like the mobile cut. */
+        .hero-video.cut-kept {
+            width: auto;
+            max-width: 100%;
+            max-height: 70vh;
+        }
+
         /* Books | Comics switch above the hero video */
         .trailer-switch {
             display: inline-flex;
@@ -1866,6 +1874,7 @@
             var base = '/media/skrivist-' + currentTrailer + '-' + currentLang + suffix;
             var newSrc = base + '.mp4';
             if (sourceEl.getAttribute('src') === newSrc) return;
+            videoEl.classList.remove('cut-kept');
             sourceEl.setAttribute('src', newSrc);
             videoEl.setAttribute('poster', base + '.jpg');
             /* Swap the caption track with a fresh element: mutating <track>
@@ -2061,11 +2070,29 @@
         try { storedLang = localStorage.getItem('skrivist-lang'); } catch(e) {}
         applyLang((storedLang && T[storedLang]) ? storedLang : 'en');
 
-        /* Keep the hero video orientation in sync with the viewport */
+        /* Keep the hero video orientation in sync with the viewport, but not
+           under someone watching: load() would send a trailer that is playing,
+           or paused partway, back to its poster. That cut stays (scaled to
+           fit by .cut-kept) until it ends, or until the next language or
+           Books | Comics choice. */
+        function onHeroBreakpoint() {
+            var videoEl = document.getElementById('heroVideo');
+            if (videoEl && videoEl.currentTime > 0 && !videoEl.ended) {
+                var sourceEl = document.getElementById('heroVideoSource');
+                var fits = sourceEl && (/-vertical\.mp4$/.test(sourceEl.getAttribute('src') || '') === heroPortraitMq.matches);
+                videoEl.classList.toggle('cut-kept', !fits);
+                return;
+            }
+            updateHeroVideo();
+        }
+        var heroVideoEl = document.getElementById('heroVideo');
+        if (heroVideoEl) heroVideoEl.addEventListener('ended', function() {
+            if (heroVideoEl.classList.contains('cut-kept')) updateHeroVideo();
+        });
         if (heroPortraitMq.addEventListener) {
-            heroPortraitMq.addEventListener('change', updateHeroVideo);
+            heroPortraitMq.addEventListener('change', onHeroBreakpoint);
         } else if (heroPortraitMq.addListener) {
-            heroPortraitMq.addListener(updateHeroVideo);
+            heroPortraitMq.addListener(onHeroBreakpoint);
         }
         updateHeroVideo();
 
