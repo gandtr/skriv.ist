@@ -174,6 +174,22 @@ for p in tree_problems(ROOT):
     fail(p)
 
 # ---------- i18n ----------
+# A T value is one line `key: 'literal',` or `key: "literal",`. T_LITERAL finds it and
+# t_literal() is the one place that turns it into the string JavaScript produces; every reader
+# of translation values (the i18n checks, the layout guard's fragment reader and its profile)
+# goes through these two. A literal may escape only its own quote (\' in '...', \" in "...");
+# any other backslash is reported, so no reader has to decode more.
+T_LITERAL = re.compile(r"^\s{16}(\w+): (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", re.M)
+
+
+def t_literal(lit):
+    """(value JavaScript gives the literal, problem or None)."""
+    quote, body = lit[0], lit[1:-1]
+    bad = sorted(set(m.group(0) for m in re.finditer(r"\\.", body, re.S)) - {"\\" + quote})
+    problem = f"a translation string {lit[:40]!r} uses the escape {bad[0]!r}; only \\{quote} is allowed in it" if bad else None
+    return body.replace("\\" + quote, quote), problem
+
+
 index = read("index.html")
 t_src = index[index.index("var T = {"):index.index("var currentLang")]
 locale_keys, locale_strings = {}, {}
@@ -181,9 +197,9 @@ for i, loc in enumerate(LOCALES):
     start = t_src.index(f"\n            {loc}: {{")
     end = t_src.index(f"\n            {LOCALES[i + 1]}: {{") if i + 1 < len(LOCALES) else len(t_src)
     block = t_src[start:end]
-    pairs = re.findall(r"^\s{16}(\w+): (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", block, re.M)
+    pairs = T_LITERAL.findall(block)
     locale_keys[loc] = {k for k, _ in pairs}
-    locale_strings[loc] = {k: (json.loads(v) if v[0] == '"' else v[1:-1].replace("\\'", "'")) for k, v in pairs}
+    locale_strings[loc] = {k: t_literal(v)[0] for k, v in pairs}
 for loc in LOCALES[1:]:
     for k in sorted(locale_keys["en"] ^ locale_keys[loc]):
         fail(f"index.html: key {k} is in {'en' if k in locale_keys['en'] else loc} but not {loc if k in locale_keys['en'] else 'en'}")
@@ -834,6 +850,16 @@ class PageReader(HTMLParser):
         for k, _ in attrs:
             if k in self.attr_count:
                 self.attr_count[k] += 1
+        if not re.match(r"<[^\s/>]*", self.get_starttag_text() or "<").group(0).isascii():
+            # HTMLParser lower-cases with Unicode rules (K, the Kelvin sign, becomes k), a browser ASCII only
+            self.problems.append(f"a tag name with non-ASCII characters: <{tag}>")
+        # HTMLParser and a browser decode character references in attribute values differently
+        # in corner cases (a legacy name without ';' before a letter), so a class or style value
+        # may not contain '&' at all.
+        for m in re.finditer(r"""(?<![\w-])(class|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""",
+                             self.get_starttag_text() or "", re.I):
+            if "&" in m.group(2):
+                self.problems.append(f"<{tag}> has a character reference in its {m.group(1).lower()} attribute")
         if tag == "style" and self.fragment:
             self.problems.append("a translation string contains a <style>")
         if tag == "style" and self.foreign:
@@ -885,13 +911,12 @@ class PageReader(HTMLParser):
 
 
 def t_strings(src):
-    """The T translation strings, read the way the i18n checks read them."""
+    """(value, problem) of every T translation literal, through t_literal()."""
     try:
         t = src[src.index("var T = {"):src.index("var currentLang")]
     except ValueError:
         return []
-    return [json.loads(v) if v[0] == '"' else v[1:-1].replace("\\'", "'")
-            for v in re.findall(r"^\s{16}\w+: (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", t, re.M)]
+    return [t_literal(v) for _, v in T_LITERAL.findall(t)]
 
 
 def read_one(text, fragment=False):
@@ -914,8 +939,7 @@ def read_one(text, fragment=False):
 
 def read_page(src):
     """The page and the markup in its T strings (they go in through innerHTML), read as one.
-    A T string may use no JavaScript escape but \\' and \\": the reader does not decode others
-    (\\x3c would be a '<' the browser sees)."""
+    T values come from t_strings(), so they are decoded in one place (t_literal)."""
     page = read_one(src)
     try:
         t = src[src.index("var T = {"):src.index("var currentLang")]
@@ -928,10 +952,9 @@ def read_page(src):
     for line in t.split("\n"):
         if not line_ok.match(line):
             page.problems.append(f"a line of the T translations the reader does not read: {line.strip()[:60]!r}")
-    for lit in re.findall(r"^\s{16}\w+: (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')", t, re.M):
-        for esc in set(re.findall(r"\\.", lit, re.S)) - {"\\'", '\\"'}:
-            page.problems.append(f"a translation string uses the escape {esc!r}, which the reader does not decode")
-    for text in t_strings(src):
+    for text, problem in t_strings(src):
+        if problem:
+            page.problems.append(problem)
         frag = read_one(text, fragment=True)
         for name in ("styles", "links", "inline", "elements", "problems"):
             getattr(page, name).extend(getattr(frag, name))
@@ -1348,6 +1371,13 @@ GUARD_CASES = [
     ([T_STRING("en", "feature1Title", lambda t: t + "' + 'x")], True),
     ([lambda src: src.replace("<!DOCTYPE html>", "", 1)], True),
     ([T_STRING("en", "feature1Title", lambda t: t + "' + '<sty' + 'le>.nb { white-space: normal; }</style>")], True),
+    # Codex r9: one decoding of T literals
+    ([T_STRING("ja", "feature1Title", lambda t: t + '<span class=\\"nb extra\\">語句</span>'),
+      CSS("span.extra { display: block; }")], True),
+    ([T_STRING("en", "heroWhat", lambda t: t + "<span class=\\'nb\\'>x</span>")], True),
+    ([HTML('<span class="nb&#32;extra">x</span>'), CSS("span.extra { display: block; }")], True),
+    ([HTML('<span class="nb&ampextra">x</span>')], True),
+    ([HTML("<b\u212ad>x</b\u212ad>")], True),
     # controls: unrelated CSS, scripts (outside the guard), copy, an ordinary SVG
     ([CSS(".lang-dropdown { display: grid; }")], False),
     ([CSS("@media (min-width: 900px) { .plan-card { padding: 2rem; } }")], False),
@@ -1365,6 +1395,7 @@ GUARD_CASES = [
     ([CSS(':is(.lang-option, .theme-toggle)[aria-pressed="true"] { display: flex; }')], False),
     ([BODY_END("<!---->"), BODY_END("<!-- a plain comment -->")], False),
     ([T_STRING("en", "feature1Title", lambda t: t + "<span class=nb>x</span>")], False),
+    ([T_STRING("en", "headline", lambda t: t + " It\\'s <span class=\\'nb\\'>x</span>")], False),
     ([BEFORE_H1('<div class="app-btn-note">x</div>')], False),
     ([cta_single_quotes], False),
 ]
