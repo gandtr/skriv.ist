@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skrivist — Calm EPUB, PDF &amp; Comic Readers, No Account</title>
-    <meta name="description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: $3 once each, coming soon.">
+    <meta name="description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: free with optional one-time unlocks, coming soon.">
     <meta name="keywords" content="skriv.ist, skrivist, epub reader, pdf reader, comic reader, cbz reader, guided view comics, opds reader, armarium, calibre, ebook reader app, iphone epub reader, android epub reader, distraction-free reader, no account">
     <link rel="canonical" href="https://skriv.ist/">
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -13,7 +13,7 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:title" content="Skrivist — Calm EPUB, PDF &amp; Comic Readers, No Account" />
-    <meta property="og:description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: $3 once each, coming soon." />
+    <meta property="og:description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: free with optional one-time unlocks, coming soon." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://skriv.ist/" />
     <meta property="og:site_name" content="skriv.ist" />
@@ -25,7 +25,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://skriv.ist/media/og-image.jpg" />
     <meta name="twitter:title" content="Skrivist — Calm EPUB, PDF &amp; Comic Readers, No Account" />
-    <meta name="twitter:description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: $3 once each, coming soon." />
+    <meta name="twitter:description" content="Calm readers for your own EPUB, PDF and comic files, with no account or tracking. Skrivist Books and Skrivist Comics for iPhone, iPad, Mac, Android and Windows: free with optional one-time unlocks, coming soon." />
 
     <script type="application/ld+json">
 {
@@ -55,11 +55,11 @@
             "name": "Skrivist Books",
             "applicationCategory": "BookApplication",
             "operatingSystem": "iOS, iPadOS, macOS, Android, Windows",
-            "description": "EPUB and PDF reader with OPDS catalogues, Armarium libraries and no account. Apps for iPhone, iPad, Mac, Android and Windows, a one-time $3 purchase, coming soon.",
+            "description": "EPUB and PDF reader with OPDS catalogues, Armarium libraries and no account. Apps for iPhone, iPad, Mac, Android and Windows, free with optional reminder removal, coming soon.",
             "url": "https://books.skriv.ist/",
             "offers": {
                 "@type": "Offer",
-                "price": "3.00",
+                "price": "0.00",
                 "priceCurrency": "USD"
             },
             "creator": { "@id": "https://gand.tr/#organization" },
@@ -71,11 +71,11 @@
             "name": "Skrivist Comics",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "iOS, iPadOS, macOS, Android, Windows",
-            "description": "CBZ, CBR and PDF comic reader with a panel-by-panel guided view. Browses OPDS catalogues and Armarium libraries. No account; files stay on the device. Apps for iPhone, iPad, Mac, Android and Windows, a one-time $3 purchase, coming soon.",
+            "description": "CBZ, CBR and PDF comic reader with a panel-by-panel guided view. Browses OPDS catalogues and Armarium libraries. No account; files stay on the device. Apps for iPhone, iPad, Mac, Android and Windows, free with optional reminder removal, coming soon.",
             "url": "https://comics.skriv.ist/",
             "offers": {
                 "@type": "Offer",
-                "price": "3.00",
+                "price": "0.00",
                 "priceCurrency": "USD"
             },
             "creator": { "@id": "https://gand.tr/#organization" },
@@ -227,6 +227,7 @@
     .hero-video.cut-kept { aspect-ratio: auto; max-height: 75vh; }
     .feature-glyph { width: 2.1rem; color: var(--accent); margin-bottom: .9rem; }
     .feature h2 { font-size: 1.65rem; }
+    .bundle-note { color: var(--ink-soft); max-width: 46rem; }
     .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem,100%), 1fr)); gap: 1.5rem; margin-top: 2rem; }
     .pricing-card { display: flex; flex-direction: column; align-items: start; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); padding: clamp(1rem, 3vw, 2rem); }
     .plan-name { font-size: 2rem; }
@@ -311,12 +312,12 @@
               <div>
                 <p class="eyebrow" data-i18n="eyebrow">A quiet place to read</p>
                 <h1 data-i18n="headline">Where stories <br><em>find their breath.</em></h1>
-                <p class="lede hero-what" data-i18n="heroWhat">Calm readers for your own books and comics. No account, no subscription, no tracking.</p>
+                <p class="lede hero-what" data-i18n="heroWhat">Free readers for your own books and comics. No ads, tracking, accounts or subscriptions.</p>
                 <div class="cta-group">
                     <a href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
                     <a href="https://comics.skriv.ist" class="app-btn" data-i18n="ctaComics">Meet Skrivist Comics</a>
                 </div>
-                <p class="cta-note" data-i18n="ctaNote">iPhone, iPad, Mac, Android and Windows · US$3 per reader per store · Coming soon</p>
+                <p class="cta-note" data-i18n="ctaNote">iPhone, iPad, Mac, Android and Windows · Coming soon</p>
               </div>
               <svg class="illustration" viewBox="0 0 560 450" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -429,12 +430,13 @@
             <section class="pricing-section" id="readers">
                 <h2 data-i18n="readersTitle">Pick Your Reader</h2>
 
+                <p class="bundle-note" data-i18n="bundleNote">We plan to offer both unlocks together for US$9.99 where stores support it. On Windows, each reader unlocks separately.</p>
                 <div class="pricing-grid">
                     <!-- Books -->
                     <div class="pricing-card">
                         <h3 class="plan-name" lang="en">Books</h3>
-                        <div class="plan-price" data-i18n="planBooksPrice">$3</div>
-                        <div class="plan-period" data-i18n="planBooksPeriod">once, no subscription</div>
+                        <div class="plan-price" data-i18n="planBooksPrice">Free</div>
+                        <div class="plan-period" data-i18n="planBooksPeriod">Pay US$3.99 once to stop reminders. All features work for free.</div>
                         <ul class="plan-features">
                             <li data-i18n="featBooks1">EPUB and PDF</li>
                             <li data-i18n="featBooks2">OPDS catalogues and Armarium libraries</li>
@@ -447,8 +449,8 @@
                     <!-- Comics -->
                     <div class="pricing-card">
                         <h3 class="plan-name" lang="en">Comics</h3>
-                        <div class="plan-price" data-i18n="planComicsPrice">$3</div>
-                        <div class="plan-period" data-i18n="planComicsPeriod">once, no subscription</div>
+                        <div class="plan-price" data-i18n="planComicsPrice">Free</div>
+                        <div class="plan-period" data-i18n="planComicsPeriod">Pay US$7.99 once to stop reminders. All features work for free.</div>
                         <ul class="plan-features">
                             <li data-i18n="featComics1">Guided view: finds the panels and steps through them one by one</li>
                             <li data-i18n="featComics2">CBZ, CBR and PDF</li>
@@ -491,11 +493,11 @@
         var T = {
             en: {
                 headline: 'Where stories <br><em>find their breath.</em>',
-                heroWhat: "Calm readers for your own books and comics. No account, no subscription, no tracking.",
+                heroWhat: "Free readers for your own books and comics. No ads, tracking, accounts or subscriptions.",
                 subheadline: "Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.",
                 ctaButton: 'Meet Skrivist Books',
                 eyebrow: 'A quiet place to read',
-                ctaNote: "iPhone, iPad, Mac, Android and Windows · US$3 per reader per store · Coming soon",
+                ctaNote: "iPhone, iPad, Mac, Android and Windows · Coming soon",
                 ctaComics: 'Meet Skrivist Comics',
                 feature1Title: 'A Gentle Space',
                 feature1Desc: "No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.",
@@ -506,15 +508,16 @@
                 feature3Desc: "Bring DRM-free files from your own folders, or browse OPDS catalogues and download straight to your shelf.",
                 trailerTitle: "See the readers in action",
                 readersTitle: "Pick Your Reader",
-                planBooksPrice: '$3',
-                planBooksPeriod: "once, no subscription",
+                bundleNote: "We plan to offer both unlocks together for US$9.99 where stores support it. On Windows, each reader unlocks separately.",
+                planBooksPrice: "Free",
+                planBooksPeriod: "Pay US$3.99 once to stop reminders. All features work for free.",
                 featBooks1: "EPUB and PDF",
                 featBooks2: "OPDS catalogues and Armarium libraries",
                 featBooks3: "Your own Dropbox on phones and tablets",
                 featBooks4: "iPhone, iPad, Mac, Android and Windows <span class=\"badge-soon\">Coming soon</span>",
                 ctaBooksCard: 'About Skrivist Books',
-                planComicsPrice: '$3',
-                planComicsPeriod: "once, no subscription",
+                planComicsPrice: "Free",
+                planComicsPeriod: "Pay US$7.99 once to stop reminders. All features work for free.",
                 featComics1: "Guided view: finds the panels and steps through them one by one",
                 featComics2: 'CBZ, CBR and PDF',
                 featComics3: "OPDS catalogues and Armarium libraries",
@@ -546,11 +549,11 @@
             },
             ja: {
                 headline: '物語が息づく<br><em>場所。</em>',
-                heroWhat: "あなたの本とコミックのための、静かなリーダー。アカウントも、サブスクリプションも、トラッキングもありません。",
+                heroWhat: "手持ちの本やコミックを無料で読めます。広告も追跡もなく、アカウントや定期購入も不要です。",
                 subheadline: "Skrivist Books は EPUB と PDF を、Skrivist Comics はコミックをコマごとに読めます。自宅で動かす無料のライブラリサーバー Armarium が、そのどちらにもあなたの蔵書を届けます。",
                 ctaButton: 'Skrivist Books <span class="nb">を見る</span>',
                 eyebrow: '静かに読書できる場所',
-                ctaNote: "iPhone・iPad・Mac・Android・Windows 版・各ストアで各アプリ US$3（買い切り）・<span class=\"nb\">近日公開</span>",
+                ctaNote: "iPhone・iPad・Mac・Android・Windows 版・<span class=\"nb\">近日公開</span>",
                 ctaComics: 'Skrivist Comics <span class="nb">を見る</span>',
                 feature1Title: '穏やかな空間',
                 feature1Desc: "フィードも広告も連続記録もありません。文字の大きさを変え、白から夜まで紙の色を選べます。iPhone・iPad・Android 版の Books では OpenDyslexic を含む書体も選べます。",
@@ -561,15 +564,16 @@
                 feature3Desc: "手元のフォルダから DRM フリーのファイルを読み込むことも、OPDS カタログを見て本棚へ直接ダウンロードすることもできます。",
                 trailerTitle: "アプリの紹介動画",
                 readersTitle: "リーダーを選ぶ",
-                planBooksPrice: '$3',
-                planBooksPeriod: "買い切り、サブスクリプションなし",
+                bundleNote: "対応ストアでは両アプリのセットを US$9.99 で提供する予定です。Windows では個別購入となります。",
+                planBooksPrice: "無料",
+                planBooksPeriod: "全機能を無料で使えます。US$3.99 の買い切りで購入案内が表示されなくなります。",
                 featBooks1: "EPUB と PDF",
                 featBooks2: "OPDS カタログと Armarium の<span class=\"nb\">ライブラリ</span>",
                 featBooks3: "スマートフォンとタブレットでは自分の Dropbox <span class=\"nb\">から</span>",
                 featBooks4: "iPhone・iPad・Mac・Android・Windows <span class=\"badge-soon\">近日公開</span>",
                 ctaBooksCard: 'Skrivist Books <span class="nb">について</span>',
-                planComicsPrice: '$3',
-                planComicsPeriod: "買い切り、サブスクリプションなし",
+                planComicsPrice: "無料",
+                planComicsPeriod: "全機能を無料で使えます。US$7.99 の買い切りで購入案内が表示されなくなります。",
                 featComics1: "ガイドビュー：コマを見つけて一つずつ順に<span class=\"nb\">表示</span>",
                 featComics2: 'CBZ・CBR・PDF <span class="nb">に対応</span>',
                 featComics3: "OPDS カタログと Armarium の<span class=\"nb\">ライブラリ</span>",
@@ -601,11 +605,11 @@
             },
             tr: {
                 headline: 'Hikayelerin nefes <br><em>bulduğu yer.</em>',
-                heroWhat: "Kendi kitapların ve çizgi romanların için sakin okuyucular. Hesap yok, abonelik yok, takip yok.",
+                heroWhat: "Kitapların ve çizgi romanların için ücretsiz okuyucular. Reklam, takip, hesap veya abonelik yok.",
                 subheadline: "Skrivist Books EPUB ve PDF okur, Skrivist Comics çizgi romanları kare kare gezdirir. Evde çalıştırdığın ücretsiz kütüphane sunucusu Armarium da koleksiyonunu ikisine birden sunar.",
                 ctaButton: 'Skrivist Books\'u tanı',
                 eyebrow: 'Sakin bir okuma alanı',
-                ctaNote: "iPhone, iPad, Mac, Android ve Windows · Her mağazada uygulama başına tek seferlik 3 ABD doları · Yakında",
+                ctaNote: "iPhone, iPad, Mac, Android ve Windows · Yakında",
                 ctaComics: 'Skrivist Comics\'i tanı',
                 feature1Title: 'Huzurlu Bir Alan',
                 feature1Desc: "Akış yok, reklam yok, seri sayacı yok. Yazı boyutunu ayarla, beyazdan geceye bir sayfa rengi seç. iPhone, iPad ve Android için Books'ta OpenDyslexic dahil yazı tipleri de var.",
@@ -616,15 +620,16 @@
                 feature3Desc: "DRM'siz dosyalarını kendi klasörlerinden getir ya da OPDS kataloglarında gezinip doğrudan rafına indir.",
                 trailerTitle: "Okuyucuları keşfet",
                 readersTitle: "Okuyucunu Seç",
-                planBooksPrice: '$3',
-                planBooksPeriod: "tek seferlik, abonelik yok",
+                bundleNote: "Destekleyen mağazalarda iki uygulama için US$9.99 tutarında bir paket planlıyoruz. Windows’ta her uygulama ayrı satın alınır.",
+                planBooksPrice: "Ücretsiz",
+                planBooksPeriod: "Tüm özellikler ücretsiz. Hatırlatmaları kaldırmak için bir kez US$3.99 öde.",
                 featBooks1: "EPUB ve PDF",
                 featBooks2: "OPDS katalogları ve Armarium kütüphaneleri",
                 featBooks3: "Telefon ve tablette kendi Dropbox'ın",
                 featBooks4: "iPhone, iPad, Mac, Android ve Windows <span class=\"badge-soon\">Yakında</span>",
                 ctaBooksCard: '<span lang="en">Skrivist Books</span> hakkında',
-                planComicsPrice: '$3',
-                planComicsPeriod: "tek seferlik, abonelik yok",
+                planComicsPrice: "Ücretsiz",
+                planComicsPeriod: "Tüm özellikler ücretsiz. Hatırlatmaları kaldırmak için bir kez US$7.99 öde.",
                 featComics1: "Rehberli görünüm: kareleri bulur ve tek tek gezdirir",
                 featComics2: 'CBZ, CBR ve PDF',
                 featComics3: "OPDS katalogları ve Armarium kütüphaneleri",
@@ -656,11 +661,11 @@
             },
             es: {
                 headline: 'Donde las historias <br><em>encuentran su aliento.</em>',
-                heroWhat: "Lectores tranquilos para tus propios libros y cómics. Sin cuenta, sin suscripción, sin rastreo.",
+                heroWhat: "Lectores gratuitos para tus libros y cómics. Sin anuncios, rastreo, cuentas ni suscripciones.",
                 subheadline: "Skrivist Books lee EPUB y PDF, Skrivist Comics recorre los cómics viñeta a viñeta, y Armarium, un servidor de biblioteca gratuito que ejecutas en casa, sirve tu colección a ambos.",
                 ctaButton: 'Conoce Skrivist Books',
                 eyebrow: 'Un lugar tranquilo para leer',
-                ctaNote: "iPhone, iPad, Mac, Android y Windows · Pago único de 3 USD por aplicación y tienda · Próximamente",
+                ctaNote: "iPhone, iPad, Mac, Android y Windows · Próximamente",
                 ctaComics: 'Conoce Skrivist Comics',
                 feature1Title: 'Un Espacio Sereno',
                 feature1Desc: "Sin feeds, sin anuncios, sin rachas. Ajusta el tamaño del texto y elige un color de página, del blanco a la noche. Books para iPhone, iPad y Android añade tipografías, entre ellas OpenDyslexic.",
@@ -671,15 +676,16 @@
                 feature3Desc: "Trae archivos sin DRM de tus propias carpetas, o explora catálogos OPDS y descarga directamente a tu estantería.",
                 trailerTitle: "Mira cómo funcionan",
                 readersTitle: "Elige Tu Lector",
-                planBooksPrice: '$3',
-                planBooksPeriod: "en un solo pago, sin suscripción",
+                bundleNote: "Tenemos previsto ofrecer ambos desbloqueos por US$9.99 donde la tienda lo permita. En Windows se compran por separado.",
+                planBooksPrice: "Gratis",
+                planBooksPeriod: "Todas las funciones son gratis. Un pago único de US$3.99 elimina los recordatorios.",
                 featBooks1: "EPUB y PDF",
                 featBooks2: "Catálogos OPDS y bibliotecas de Armarium",
                 featBooks3: "Tu propio Dropbox en teléfonos y tabletas",
                 featBooks4: "iPhone, iPad, Mac, Android y Windows <span class=\"badge-soon\">Próximamente</span>",
                 ctaBooksCard: 'Sobre Skrivist Books',
-                planComicsPrice: '$3',
-                planComicsPeriod: "en un solo pago, sin suscripción",
+                planComicsPrice: "Gratis",
+                planComicsPeriod: "Todas las funciones son gratis. Un pago único de US$7.99 elimina los recordatorios.",
                 featComics1: "Vista guiada: encuentra las viñetas y las recorre una a una",
                 featComics2: 'CBZ, CBR y PDF',
                 featComics3: "Catálogos OPDS y bibliotecas de Armarium",
@@ -711,11 +717,11 @@
             },
             pt: {
                 headline: 'Onde as histórias <br><em>encontram seu respiro.</em>',
-                heroWhat: "Leitores tranquilos para os seus próprios livros e quadrinhos. Sem conta, sem assinatura, sem rastreamento.",
+                heroWhat: "Leitores gratuitos para seus livros e quadrinhos. Sem anúncios, rastreamento, contas ou assinaturas.",
                 subheadline: "O Skrivist Books lê EPUB e PDF, o Skrivist Comics percorre os quadrinhos quadro a quadro, e o Armarium, um servidor de biblioteca gratuito que você roda em casa, entrega sua coleção aos dois.",
                 ctaButton: 'Conheça o Skrivist Books',
                 eyebrow: 'Um lugar tranquilo para ler',
-                ctaNote: "iPhone, iPad, Mac, Android e Windows · Pagamento único de US$ 3 por app e por loja · Em breve",
+                ctaNote: "iPhone, iPad, Mac, Android e Windows · Em breve",
                 ctaComics: 'Conheça o Skrivist Comics',
                 feature1Title: 'Um Espaço Sereno',
                 feature1Desc: "Sem feeds, sem anúncios, sem sequências. Ajuste o tamanho do texto e escolha uma cor de página, do branco à noite. O Books para iPhone, iPad e Android traz fontes, entre elas a OpenDyslexic.",
@@ -726,15 +732,16 @@
                 feature3Desc: "Traga arquivos sem DRM das suas próprias pastas, ou navegue por catálogos OPDS e baixe direto para a sua estante.",
                 trailerTitle: "Veja os apps em ação",
                 readersTitle: "Escolha Seu Leitor",
-                planBooksPrice: 'US$ 3',
-                planBooksPeriod: "pagamento único, sem assinatura",
+                bundleNote: "Planejamos oferecer os dois desbloqueios por US$9.99 nas lojas compatíveis. No Windows, cada um é vendido separadamente.",
+                planBooksPrice: "Grátis",
+                planBooksPeriod: "Todos os recursos são gratuitos. Pague US$3.99 uma vez para remover os lembretes.",
                 featBooks1: "EPUB e PDF",
                 featBooks2: "Catálogos OPDS e bibliotecas do Armarium",
                 featBooks3: "Seu próprio Dropbox no celular e no tablet",
                 featBooks4: "iPhone, iPad, Mac, Android e Windows <span class=\"badge-soon\">Em breve</span>",
                 ctaBooksCard: 'Sobre o Skrivist Books',
-                planComicsPrice: 'US$ 3',
-                planComicsPeriod: "pagamento único, sem assinatura",
+                planComicsPrice: "Grátis",
+                planComicsPeriod: "Todos os recursos são gratuitos. Pague US$7.99 uma vez para remover os lembretes.",
                 featComics1: "Visualização guiada: encontra os quadros e passa por eles um a um",
                 featComics2: 'CBZ, CBR e PDF',
                 featComics3: "Catálogos OPDS e bibliotecas do Armarium",
@@ -766,11 +773,11 @@
             },
             de: {
                 headline: 'Wo Geschichten <br><em>ihren Atem finden.</em>',
-                heroWhat: "Ruhige Reader für deine eigenen Bücher und Comics. Kein Konto, kein Abo, kein Tracking.",
+                heroWhat: "Kostenlose Reader für deine Bücher und Comics. Keine Werbung, kein Tracking, kein Konto und kein Abo.",
                 subheadline: "Skrivist Books liest EPUB und PDF, Skrivist Comics führt Panel für Panel durch Comics, und Armarium, ein kostenloser Bibliotheksserver für zu Hause, versorgt beide mit deiner Sammlung.",
                 ctaButton: 'Skrivist Books ansehen',
                 eyebrow: 'Ein ruhiger Ort zum Lesen',
-                ctaNote: "iPhone, iPad, Mac, Android und Windows · Einmalig 3 US-Dollar pro App und Store · Demnächst",
+                ctaNote: "iPhone, iPad, Mac, Android und Windows · Demnächst",
                 ctaComics: 'Skrivist Comics ansehen',
                 feature1Title: 'Ein Sanfter Raum',
                 feature1Desc: "Keine Feeds, keine Werbung, keine Streaks. Stell die Schriftgröße ein und wähl eine Seitenfarbe, von Weiß bis Nacht. Books für iPhone, iPad und Android bietet zusätzlich Schriftarten, darunter OpenDyslexic.",
@@ -781,15 +788,16 @@
                 feature3Desc: "Hol DRM-freie Dateien aus deinen eigenen Ordnern oder stöbere in OPDS-Katalogen und lade direkt ins Regal.",
                 trailerTitle: "Die Apps in Aktion",
                 readersTitle: "Wähl deinen Reader",
-                planBooksPrice: '3 $',
-                planBooksPeriod: "einmalig, kein Abo",
+                bundleNote: "Wo der Store es erlaubt, planen wir beide Freischaltungen im Paket für US$9.99. Unter Windows sind sie separat erhältlich.",
+                planBooksPrice: "Gratis",
+                planBooksPeriod: "Alle Funktionen sind kostenlos. Einmalig US$3.99 zahlen, um die Erinnerungen auszuschalten.",
                 featBooks1: "EPUB und PDF",
                 featBooks2: "OPDS-Kataloge und Armarium-Bibliotheken",
                 featBooks3: "Dein eigenes Dropbox auf Smartphone und Tablet",
                 featBooks4: "iPhone, iPad, Mac, Android und Windows <span class=\"badge-soon\">Demnächst</span>",
                 ctaBooksCard: 'Mehr über Skrivist Books',
-                planComicsPrice: '3 $',
-                planComicsPeriod: "einmalig, kein Abo",
+                planComicsPrice: "Gratis",
+                planComicsPeriod: "Alle Funktionen sind kostenlos. Einmalig US$7.99 zahlen, um die Erinnerungen auszuschalten.",
                 featComics1: "Geführte Ansicht: findet die Panels und zeigt sie nacheinander",
                 featComics2: 'CBZ, CBR und PDF',
                 featComics3: "OPDS-Kataloge und Armarium-Bibliotheken",
@@ -821,11 +829,11 @@
             },
             fr: {
                 headline: 'Là où les histoires <br><em>trouvent leur souffle.</em>',
-                heroWhat: "Des lecteurs paisibles pour vos propres livres et BD. Sans compte, sans abonnement, sans pistage.",
+                heroWhat: "Des lecteurs gratuits pour vos livres et BD. Sans publicité, suivi, compte ni abonnement.",
                 subheadline: "Skrivist Books lit l'EPUB et le PDF, Skrivist Comics parcourt les BD case par case, et Armarium, un serveur de bibliothèque gratuit que vous faites tourner chez vous, met votre collection à la disposition des deux.",
                 ctaButton: 'Découvrir Skrivist Books',
                 eyebrow: 'Un endroit calme pour lire',
-                ctaNote: "iPhone, iPad, Mac, Android et Windows · Achat unique de 3 $ US par application et par boutique · Bientôt disponible",
+                ctaNote: "iPhone, iPad, Mac, Android et Windows · Bientôt disponible",
                 ctaComics: 'Découvrir Skrivist Comics',
                 feature1Title: 'Un Espace Doux',
                 feature1Desc: "Pas de fil d'actualité, pas de pub, pas de séries. Réglez la taille du texte et choisissez une couleur de page, du blanc à la nuit. Books pour iPhone, iPad et Android ajoute des polices, dont OpenDyslexic.",
@@ -836,15 +844,16 @@
                 feature3Desc: "Ajoutez des fichiers sans DRM depuis vos propres dossiers, ou parcourez des catalogues OPDS et téléchargez directement dans votre bibliothèque.",
                 trailerTitle: "Les applis en action",
                 readersTitle: "Choisissez Votre Lecteur",
-                planBooksPrice: '3 $',
-                planBooksPeriod: "une seule fois, sans abonnement",
+                bundleNote: "Nous prévoyons une offre groupée à US$9.99 dans les boutiques compatibles. Sous Windows, chaque application se débloque séparément.",
+                planBooksPrice: "Gratuit",
+                planBooksPeriod: "Toutes les fonctions sont gratuites. Un paiement unique de US$3.99 supprime les rappels.",
                 featBooks1: "EPUB et PDF",
                 featBooks2: "Catalogues OPDS et bibliothèques Armarium",
                 featBooks3: "Votre propre Dropbox sur téléphone et tablette",
                 featBooks4: "iPhone, iPad, Mac, Android et Windows <span class=\"badge-soon\">Bientôt disponible</span>",
                 ctaBooksCard: 'À propos de Skrivist Books',
-                planComicsPrice: '3 $',
-                planComicsPeriod: "une seule fois, sans abonnement",
+                planComicsPrice: "Gratuit",
+                planComicsPeriod: "Toutes les fonctions sont gratuites. Un paiement unique de US$7.99 supprime les rappels.",
                 featComics1: "Vue guidée : repère les cases et les fait défiler une à une",
                 featComics2: 'CBZ, CBR et PDF',
                 featComics3: "Catalogues OPDS et bibliothèques Armarium",
