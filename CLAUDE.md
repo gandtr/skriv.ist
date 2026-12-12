@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**skriv.ist** is the marketing landing page for the Skrivist readers and their companion server: Skrivist Books ([books.skriv.ist](https://books.skriv.ist)) and Skrivist Comics ([comics.skriv.ist](https://comics.skriv.ist)), apps for iPhone, iPad, Mac, Android and Windows at $3 one-time each, coming soon (their free browser versions closed on 2026-11-23; books.skriv.ist and comics.skriv.ist are now each app's sales page), and [Armarium](https://armarium.skriv.ist/) (free, open-source, self-hosted library server that syncs reading progress with Skrivist Comics and with Skrivist Books for iPhone, iPad and Android). No account, subscription or tracking. The page has a hero trailer (Books or Comics, picked with a switch), three feature highlights, Books and Comics cards, and an Armarium section, and drives the primary CTA to the Books sales page, [books.skriv.ist](https://books.skriv.ist). Skrivist Cloud, the hosted app at app.skriv.ist with sync and hosted text-to-speech, was shut down (teardown plan: gandtr/skrivist.app `docs/teardown-2026-10.md`). app.skriv.ist redirects to skriv.ist, and the page does not link to it. Made by [Gand Technology Services](https://gand.tr).
+**skriv.ist** is the marketing landing page for the Skrivist readers and their companion server: Skrivist Books ([books.skriv.ist](https://books.skriv.ist)) and Skrivist Comics ([comics.skriv.ist](https://comics.skriv.ist)), apps for iPhone, iPad, Mac, Android and Windows at $3 one-time each, coming soon (their free browser versions closed on 2026-11-23; books.skriv.ist and comics.skriv.ist are now each app's sales page), and [Armarium](https://armarium.skriv.ist/) (free, open-source, self-hosted library server that syncs reading progress with Skrivist Comics and with Skrivist Books for iPhone, iPad and Android). No account, subscription or tracking. The illustrated hero links to both sales pages. A trailer switch, feature highlights, reader comparison and Armarium section follow. Skrivist Cloud, the hosted app at app.skriv.ist with sync and hosted text-to-speech, was shut down (teardown plan: gandtr/skrivist.app `docs/teardown-2026-10.md`). app.skriv.ist redirects to skriv.ist, and the page does not link to it. Made by [Gand Technology Services](https://gand.tr).
 
 - **Live URL:** https://skriv.ist
 - **Hosting:** Cloudflare Pages (project `skriv-ist`, static files). Deploys are **manual** and **only from a tag on `main`**: dispatch the "Deploy" GitHub Actions workflow on the tag (`gh workflow run deploy.yml --ref <tag>` or the Actions UI). The workflow fails on a branch, or on a tag whose commit is not on `main`. Pushes do not deploy.
@@ -11,8 +11,8 @@
 ## Tech Stack
 
 - Pure HTML + CSS (no frameworks, no build tools, no package manager)
-- Google Fonts: Playfair Display (headings), Lato (body)
-- Minimal inline JS (theme toggle + language switcher + locale/orientation-aware hero trailers with a Books | Comics switch + scroll-reveal)
+- Homepage uses Georgia and Trebuchet MS with system fallbacks
+- Minimal inline JS (theme toggle + language switcher + locale/orientation-aware hero trailers with a Books | Comics switch)
 - The marketing page lives in `index.html`; legal/submission pages are standalone static files; trailer assets live in `media/`
 
 ## Project Structure
@@ -45,12 +45,7 @@
 
 ## Design System
 
-**Aesthetic:** Nordic-inspired, refined minimalism — warm and approachable, but calm. Frosted glass container, floating particles (with occasional ✦ sparkles), morphing organic icons that cradle line-art glyphs, soft frosted feature cards, layered shadows, and gentle choreographed motion (hero entrance + scroll-reveal). All motion respects `prefers-reduced-motion`.
-
-**Typography:**
-- Playfair Display (serif, italic 400) for h1 headline
-- Playfair Display (serif, bold 700) for logo and feature-card headings (Title Case)
-- Lato (sans-serif, 300/400) for body text and UI; 700 for the CTAs, plan names and the trailer switch (`font-synthesis: none`, so the 700 face must be loaded)
+The three homepages share a paper background, dark green ink, Georgia headings, a family navigation bar and an inline illustrated book. Keep the illustrations decorative. Books and Comics use system colour preferences. The main page also has a manual toggle.
 
 **Theme System:** Light and dark themes via CSS custom properties on `:root`. Three-state logic:
 - No `data-theme` attribute: follows OS preference via `prefers-color-scheme`
@@ -59,33 +54,16 @@
 - Manual preference stored in `localStorage` key `skrivist-theme`
 - Anti-flash script in `<head>` applies stored theme before render
 
-**Light Palette (CSS custom properties):**
-- `--bg-gradient-1: #dae8f3` / `--bg-gradient-2: #f5f7f5` / `--bg-gradient-3: #d5ecd0`
-- `--text-primary: #1a2b3c` / `--text-secondary: #5a6e7a` / `--text-tertiary: #5f7280`
-- `--accent-primary: #6a9fc0` / `--accent-secondary: #7db88a` (fills and decoration only: 2.3-2.9:1 as text)
-- `--accent-text: #2f6a8a` / `--link-color: #2f6a8a` (accent-coloured text, links, outlined buttons and focus rings; 4.8:1 or more)
-- `--surface-primary: rgba(255,255,255,0.9)`
-- `--button-text: #1a2b3c` (dark ink on the accent-gradient CTAs; white failed WCAG AA)
-
-**Dark Palette:**
-- `--bg-gradient-1: #0f1923` / `--bg-gradient-2: #141e28` / `--bg-gradient-3: #111d1a`
-- `--text-primary: #e2e8f0` / `--text-secondary: #94a3b8` / `--text-tertiary: #8a99ad`
-- `--accent-primary: #7cb5d6` / `--accent-secondary: #8ec99a`
-- `--accent-text: #7cb5d6` / `--link-color: #7cb5d6`
-- `--surface-primary: rgba(20,30,40,0.85)`
-- `--button-text: #0f1923`
-
 ## Key Conventions
 
 - **No build tools** - intentionally lightweight. Do not introduce bundlers, frameworks, or package managers.
 - **Single-file architecture** - all HTML, CSS, and JS stay inline in `index.html`.
 - **All colors via CSS custom properties** - never hardcode colors in rules. Use `var(--...)` so themes work.
-- **Contrast** - text needs 4.5:1 against its surface in both themes: accent-coloured text uses `--accent-text`, never `--accent-primary`. Links inside a sentence are underlined, not marked by colour alone.
-- **Preserve the aesthetic** - refined Nordic minimalism. Layered shadows, 16px container radius, 10px input/button radius.
-- **Top bar** - `.top-bar` in top-right of container holds the language picker and theme toggle side by side.
+- **Contrast** - text needs 4.5:1 against its surface in both themes: use `--accent` for homepage links. Links inside a sentence are underlined, not marked by colour alone.
+- **Top bar** - `.top` in top-right of container holds the language picker and theme toggle side by side.
 - **Theme toggle** - sun/moon SVG icons. `.theme-toggle` styles must override inherited `button` styles.
 - **Language picker** - dropdown with 7 languages (EN, JA, TR, ES, PT, DE, FR). Stored in `localStorage` key `skrivist-lang`. All translatable text uses `data-i18n` attributes; placeholders use `data-i18n-placeholder`; accessible names use `data-i18n-aria`.
-- **Primary CTA** - "Meet Skrivist Books" links to `books.skriv.ist`, the Books sales page; the hero promo video, the Books and Comics cards (`#readers`) and the Armarium section (`#armarium`) support it. There is no free tier and no browser reader to send people to. The store buttons live on books.skriv.ist and comics.skriv.ist (their `landing/stores.json`); when the apps are out, drop the "Coming soon" badges in `featBooks4` / `featComics4` and the "coming soon" in `ctaNote` (all 7 languages). Typeface and reading-position-sync claims for Books stay limited to iPhone, iPad and Android: Books for Mac and Windows is the Books reader in a desktop app, with one typeface and no Armarium progress sync (it still pairs with Armarium to browse and download).
+- **Reader links** - Give both sales pages equal prominence. There is no free tier and no browser reader to send people to. The store buttons live on books.skriv.ist and comics.skriv.ist (their `landing/stores.json`); when the apps are out, drop the "Coming soon" badges in `featBooks4` / `featComics4` and the "coming soon" in `ctaNote` (all 7 languages). Typeface and reading-position-sync claims for Books stay limited to iPhone, iPad and Android: Books for Mac and Windows is the Books reader in a desktop app, with one typeface and no Armarium progress sync (it still pairs with Armarium to browse and download).
 - **Legal pages describe what is live today** - `privacy.html`, `terms.html` and `support.html` cover the website, Skrivist Books and Comics (web, desktop and native apps) and Armarium pairing, and must match what those products do now, not plans. Skrivist Cloud (app.skriv.ist) closed on 2026-10-24 and its accounts and data were deleted the same day: privacy keeps a short "Skrivist Cloud (closed)" section saying what it held and that it was deleted, and support says there is nothing left to request. Google Cloud/Firebase and Polar are no longer processors. The store listings of the native apps link /privacy, /terms and /support, so those URLs must stay. Support contact is `contact@skriv.ist`.
 - **Mobile responsive** - media queries at the 600px breakpoint for mobile layout.
 - **Hero trailers** - the hero plays the Skrivist Books trailer by default; the `.trailer-switch` above it (two `aria-pressed` buttons) swaps to Skrivist Comics, and keeps playing if the video was playing. `updateHeroVideo()` is locale-aware (swaps per language) and orientation-aware: it serves the vertical 9:16 cut on mobile (≤600px) and the landscape 16:9 cut on desktop, keyed to the same 600px breakpoint as the CSS. The video, poster and captions share one name: `media/skrivist-{books|comics}-{lang}[-vertical].{mp4,jpg,vtt}`. The video's accessible name comes from `ariaVideoBooks` / `ariaVideoComics`.

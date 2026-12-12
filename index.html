@@ -101,1160 +101,150 @@
 }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Sans:wght@300;400&display=swap" rel="stylesheet">
-
     <style>
-        /* ===== LIGHT THEME (default) ===== */
-        :root,
-        [data-theme="light"] {
-            --bg-gradient-1: #dae8f3;
-            --bg-gradient-2: #f5f7f5;
-            --bg-gradient-3: #d5ecd0;
-
-            --surface-primary: rgba(255, 255, 255, 0.9);
-            --surface-border: rgba(0, 0, 0, 0.06);
-            --surface-shadow-1: rgba(0, 0, 0, 0.04);
-            --surface-shadow-2: rgba(0, 0, 0, 0.06);
-
-            --text-primary: #1a2b3c;
-            --text-secondary: #5a6e7a;
-            --text-tertiary: #5f7280;
-
-            --accent-primary: #6a9fc0;
-            --accent-secondary: #7db88a;
-            /* Accent-coloured text, links, outlines and focus rings: 4.8:1 or more on
-               every surface (the fill colour above is 2.3-2.9:1 as text). */
-            --accent-text: #2f6a8a;
-
-            --button-gradient-1: #6a9fc0;
-            --button-gradient-2: #7db88a;
-            --button-text: #1a2b3c;
-
-            --input-focus-ring: rgba(106, 159, 192, 0.2);
-
-            --particle-color-1: rgba(106, 159, 192, 0.35);
-            --particle-color-2: rgba(125, 184, 138, 0.3);
-            --particle-color-3: rgba(255, 255, 255, 0.6);
-            --particle-glow: rgba(106, 159, 192, 0.2);
-
-            --icon-gradient-1: #e0eef8;
-            --icon-gradient-2: #dceee0;
-
-            --link-color: #2f6a8a;
-            --divider: rgba(0, 0, 0, 0.06);
-            --video-bg: #000;
-        }
-
-        /* ===== DARK THEME ===== */
-        [data-theme="dark"] {
-            --bg-gradient-1: #0f1923;
-            --bg-gradient-2: #141e28;
-            --bg-gradient-3: #111d1a;
-
-            --surface-primary: rgba(20, 30, 40, 0.85);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --surface-shadow-1: rgba(0, 0, 0, 0.2);
-            --surface-shadow-2: rgba(0, 0, 0, 0.3);
-
-            --text-primary: #e2e8f0;
-            --text-secondary: #94a3b8;
-            --text-tertiary: #8a99ad;
-
-            --accent-primary: #7cb5d6;
-            --accent-secondary: #8ec99a;
-            --accent-text: #7cb5d6;
-
-            --button-gradient-1: #5a94b5;
-            --button-gradient-2: #6aaa78;
-            --button-text: #0f1923;
-
-            --input-focus-ring: rgba(124, 181, 214, 0.25);
-
-            --particle-color-1: rgba(124, 181, 214, 0.2);
-            --particle-color-2: rgba(142, 201, 154, 0.15);
-            --particle-color-3: rgba(255, 255, 255, 0.12);
-            --particle-glow: rgba(124, 181, 214, 0.15);
-
-            --icon-gradient-1: rgba(106, 159, 192, 0.15);
-            --icon-gradient-2: rgba(125, 184, 138, 0.15);
-
-            --link-color: #7cb5d6;
-            --divider: rgba(255, 255, 255, 0.08);
-            --video-bg: #000;
-        }
-
-        /* ===== OS-level dark mode auto-detect ===== */
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --bg-gradient-1: #0f1923;
-                --bg-gradient-2: #141e28;
-                --bg-gradient-3: #111d1a;
-
-                --surface-primary: rgba(20, 30, 40, 0.85);
-                --surface-border: rgba(255, 255, 255, 0.08);
-                --surface-shadow-1: rgba(0, 0, 0, 0.2);
-                --surface-shadow-2: rgba(0, 0, 0, 0.3);
-
-                --text-primary: #e2e8f0;
-                --text-secondary: #94a3b8;
-                --text-tertiary: #8a99ad;
-
-                --accent-primary: #7cb5d6;
-                --accent-secondary: #8ec99a;
-                --accent-text: #7cb5d6;
-
-                --button-gradient-1: #5a94b5;
-                --button-gradient-2: #6aaa78;
-                --button-text: #0f1923;
-
-                --input-focus-ring: rgba(124, 181, 214, 0.25);
-
-                --particle-color-1: rgba(124, 181, 214, 0.2);
-                --particle-color-2: rgba(142, 201, 154, 0.15);
-                --particle-color-3: rgba(255, 255, 255, 0.12);
-                --particle-glow: rgba(124, 181, 214, 0.15);
-
-                --icon-gradient-1: rgba(106, 159, 192, 0.15);
-                --icon-gradient-2: rgba(125, 184, 138, 0.15);
-
-                --link-color: #7cb5d6;
-                --divider: rgba(255, 255, 255, 0.08);
-                --video-bg: #000;
-            }
-        }
-
-        /* ===== SMOOTH THEME TRANSITION (only during manual toggle) ===== */
-        html.theme-transitioning,
-        html.theme-transitioning *,
-        html.theme-transitioning *::before,
-        html.theme-transitioning *::after {
-            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
-        }
-
-        /* ===== RESET ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        /* ===== BASE ===== */
-        body {
-            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
-            color: var(--text-primary);
-            font-family: 'Lato', 'Noto Sans', sans-serif;
-            font-synthesis: none;
-            line-height: 1.8;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        .skip-link {
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--text-primary);
-            color: var(--surface-primary);
-            padding: 8px 16px;
-            z-index: 100;
-            text-decoration: none;
-            transform: translateY(-100%);
-            transition: transform 0.2s;
-        }
-
-        .skip-link:focus {
-            transform: translateY(0);
-        }
-
-        /* ===== FLOATING PARTICLES ===== */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .particle {
-            position: absolute;
-            border-radius: 50%;
-            animation: floatUp 15s infinite linear;
-            bottom: -50px;
-        }
-
-        .particle:nth-child(odd) {
-            background: var(--particle-color-1);
-            box-shadow: 0 0 12px var(--particle-glow);
-        }
-
-        .particle:nth-child(even) {
-            background: var(--particle-color-2);
-            box-shadow: 0 0 10px var(--particle-glow);
-        }
-
-        .particle:nth-child(3n) {
-            background: var(--particle-color-3);
-            box-shadow: 0 0 14px var(--particle-glow);
-        }
-
-        @keyframes floatUp {
-            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
-            10% { opacity: 0.7; }
-            50% { opacity: 0.9; }
-            80% { opacity: 0.5; }
-            100% { transform: translateY(-120vh) rotate(180deg) scale(1.1); opacity: 0; }
-        }
-
-        @keyframes floatUpDrift {
-            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.6; }
-            50% { transform: translateY(-60vh) translateX(30px) rotate(90deg); opacity: 0.8; }
-            100% { transform: translateY(-120vh) translateX(-20px) rotate(200deg); opacity: 0; }
-        }
-
-        @keyframes floatUpSway {
-            0% { transform: translateY(0) translateX(0) scale(0.9); opacity: 0; }
-            15% { opacity: 0.7; }
-            40% { transform: translateY(-45vh) translateX(-25px) scale(1); }
-            70% { transform: translateY(-85vh) translateX(15px) scale(1.05); opacity: 0.5; }
-            100% { transform: translateY(-120vh) translateX(5px) scale(0.95); opacity: 0; }
-        }
-
-        /* ===== MAIN CONTAINER ===== */
-        .container {
-            position: relative;
-            z-index: 2;
-            max-width: 860px;
-            margin: 5rem auto;
-            padding: 3.5rem 4rem;
-            background: var(--surface-primary);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            box-shadow:
-                0 1px 2px var(--surface-shadow-1),
-                0 4px 8px var(--surface-shadow-1),
-                0 16px 32px var(--surface-shadow-2);
-            border: 1px solid var(--surface-border);
-        }
-
-        /* ===== TOP BAR (theme toggle + language picker) ===== */
-        .top-bar {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 10;
-        }
-
-        /* ===== LANGUAGE PICKER ===== */
-        .lang-picker {
-            position: relative;
-        }
-
-        .lang-picker-btn {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 6px 10px;
-            border-radius: 10px;
-            border: 1px solid var(--surface-border);
-            background: transparent;
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-family: 'Lato', 'Noto Sans', sans-serif;
-            font-size: 0.8rem;
-            font-weight: 400;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-            box-shadow: none;
-            transition: color 0.3s ease, border-color 0.3s ease;
-            line-height: 1;
-            height: 40px;
-        }
-
-        .lang-picker-btn:hover {
-            color: var(--text-primary);
-            border-color: var(--text-tertiary);
-            transform: none;
-            box-shadow: none;
-        }
-
-        .lang-picker-btn svg {
-            width: 12px;
-            height: 12px;
-            transition: transform 0.2s ease;
-        }
-
-        .lang-picker.open .lang-picker-btn svg {
-            transform: rotate(180deg);
-        }
-
-        .lang-dropdown {
-            display: none;
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            min-width: 140px;
-            background: var(--surface-primary);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--surface-border);
-            border-radius: 10px;
-            box-shadow:
-                0 4px 8px var(--surface-shadow-1),
-                0 12px 24px var(--surface-shadow-2);
-            overflow: hidden;
-            z-index: 100;
-        }
-
-        .lang-picker.open .lang-dropdown {
-            display: block;
-        }
-
-        .lang-option {
-            display: block;
-            width: 100%;
-            padding: 8px 14px;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: 'Lato', 'Noto Sans', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 300;
-            text-align: left;
-            cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease;
-            letter-spacing: normal;
-            text-transform: none;
-            box-shadow: none;
-            border-radius: 0;
-            line-height: 1.6;
-        }
-
-        .lang-option:hover {
-            background: var(--input-focus-ring);
-            color: var(--text-primary);
-            transform: none;
-            box-shadow: none;
-        }
-
-        .lang-option.active {
-            color: var(--accent-text);
-            font-weight: 400;
-        }
-
-        /* ===== THEME TOGGLE ===== */
-        .theme-toggle {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            border: 1px solid var(--surface-border);
-            background: transparent;
-            color: var(--text-secondary);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            box-shadow: none;
-            text-transform: none;
-            font-size: inherit;
-            font-weight: inherit;
-            letter-spacing: normal;
-            transition: color 0.3s ease, border-color 0.3s ease;
-        }
-
-        .theme-toggle:hover {
-            color: var(--text-primary);
-            border-color: var(--text-tertiary);
-            transform: none;
-            box-shadow: none;
-        }
-
-        /* Icon visibility based on theme */
-        .theme-toggle .icon-sun { display: none; }
-        .theme-toggle .icon-moon { display: block; }
-
-        [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
-        [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
-            :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
-        }
-
-        /* ===== HEADER ===== */
-        header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .logo {
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 2.5rem;
-            color: var(--text-primary);
-            letter-spacing: 2px;
-        }
-
-        .logo span {
-            color: var(--accent-primary);
-            font-style: italic;
-        }
-
-        /* A word longer than its box breaks rather than running out of the
-           card. Only a word that cannot fit on a line of its own is split;
-           German "Bibliotheks&shy;server" carries a soft hyphen so it splits
-           there, with a hyphen, at 320px. */
-        h1, h2, h3 {
-            overflow-wrap: break-word;
-        }
-
-        /* ===== HERO ===== */
-        h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(2.5rem, 5vw, 3.5rem);
-            color: var(--text-primary);
-            margin-bottom: 1.5rem;
-            line-height: 1.15;
-            letter-spacing: -0.5px;
-            font-weight: 400;
-            font-style: italic;
-        }
-
-        /* Plain statement of what the product is, under the brand h1 */
-        .hero-what {
-            font-size: 1.15rem;
-            color: var(--text-primary);
-            max-width: 650px;
-            margin: -0.5rem auto 1rem auto;
-            font-weight: 400;
-            letter-spacing: 0.2px;
-            line-height: 1.6;
-            text-wrap: balance;
-        }
-
-        .hero-sub {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            max-width: 650px;
-            margin: 0 auto 3rem auto;
-            font-weight: 300;
-            letter-spacing: 0.3px;
-            line-height: 1.7;
-        }
-
-        /* ===== HERO VIDEO ===== */
-        .hero-video {
-            display: block;
-            width: 100%;
-            max-width: 720px;
-            margin: 0 auto 3rem auto;
-            border-radius: 16px;
-            border: 1px solid var(--surface-border);
-            box-shadow:
-                0 1px 2px var(--surface-shadow-1),
-                0 4px 8px var(--surface-shadow-1),
-                0 16px 32px var(--surface-shadow-2);
-            background: var(--video-bg);
-        }
-
-        /* A <video controls> is a tab stop: show where keyboard focus is (WCAG
-           2.4.7). Its own rule, so the video keeps its 16px corners. */
-        .hero-video:focus-visible {
-            outline: 2px solid var(--accent-text);
-            outline-offset: 3px;
-        }
-
-        /* Turning a phone mid-trailer keeps the cut that is playing (see
-           onHeroBreakpoint): fit it to the screen like the mobile cut. */
-        .hero-video.cut-kept {
-            width: auto;
-            max-width: 100%;
-            max-height: 70vh;
-        }
-
-        /* Books | Comics switch above the hero video */
-        .trailer-switch {
-            display: inline-flex;
-            gap: 4px;
-            padding: 4px;
-            margin: 0 auto 1rem auto;
-            border: 1px solid var(--surface-border);
-            border-radius: 50px;
-            background: var(--input-focus-ring);
-        }
-
-        .trailer-switch button {
-            width: auto;
-            min-width: 112px;
-            min-height: 44px;
-            padding: 0 1.4rem;
-            border-radius: 50px;
-            background: transparent;
-            box-shadow: none;
-            /* --text-secondary falls under 4.5:1 on the tinted pill */
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            text-transform: none;
-        }
-
-        .trailer-switch button:hover {
-            transform: none;
-            box-shadow: none;
-        }
-
-        .trailer-switch button[aria-pressed="true"] {
-            background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2));
-            color: var(--button-text);
-            box-shadow: 0 2px 8px var(--surface-shadow-1);
-        }
-
-        @media (max-width: 600px) {
-            .hero-video {
-                margin-bottom: 2rem;
-                border-radius: 12px;
-            }
-        }
-
-        /* ===== CTA FORM ===== */
-        .cta-group {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 5rem;
-        }
-
-        button {
-            padding: 1rem 2.5rem;
-            border-radius: 10px;
-            border: none;
-            background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2));
-            color: var(--button-text);
-            font-family: inherit;
-            font-weight: 400;
-            font-size: 0.85rem;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 2px 8px var(--surface-shadow-1);
-        }
-
-        button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px var(--surface-shadow-2);
-        }
-
-        /* ===== FEATURES ===== */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 3rem;
-            padding-top: 3rem;
-            border-top: 1px solid var(--divider);
-            text-align: center;
-        }
-
-        .feature h2 {
-            font-family: 'Lato', 'Noto Sans', sans-serif;
-            font-size: 1.25rem;
-            font-weight: 400;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        .feature p {
-            color: var(--text-secondary);
-            font-weight: 300;
-        }
-
-        /* Morphing organic icons */
-        .icon-organic {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 1.5rem auto;
-            background: linear-gradient(135deg, var(--icon-gradient-1), var(--icon-gradient-2));
-            border-radius: 40% 60% 60% 40% / 40% 40% 60% 60%;
-            animation: morph 12s ease-in-out infinite;
-        }
-
-        @keyframes morph {
-            0% { border-radius: 40% 60% 60% 40% / 40% 40% 60% 60%; }
-            50% { border-radius: 60% 40% 40% 60% / 60% 60% 40% 40%; }
-            100% { border-radius: 40% 60% 60% 40% / 40% 40% 60% 60%; }
-        }
-
-        /* ===== FOOTER ===== */
-        footer {
-            text-align: center;
-            margin-top: 4rem;
-            font-size: 0.9rem;
-            color: var(--text-tertiary);
-        }
-
-        footer a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* The gand.tr link sits inside a sentence: underline it so it differs from
-           the text by more than colour (WCAG 1.4.1). */
-        footer p a {
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .footer-legal {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 0.5rem 1.25rem;
-            margin-bottom: 0.75rem;
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 600px) {
-            .container {
-                margin: 2rem 1rem;
-                padding: 4.25rem 1.5rem 2rem;
-            }
-            .top-bar {
-                top: 1rem;
-                right: 1rem;
-            }
-            .theme-toggle {
-                width: 36px;
-                height: 36px;
-            }
-            .lang-picker-btn {
-                height: 36px;
-                font-size: 0.75rem;
-                padding: 5px 8px;
-            }
-            .cta-group {
-                flex-direction: column;
-                align-items: center;
-            }
-            button {
-                width: 100%;
-            }
-        }
-
-        /* ===== PRICING TABLES ===== */
-        .pricing-section {
-            padding: 4rem 0;
-            border-top: 1px solid var(--divider);
-            margin-top: 3rem;
-            text-align: center;
-        }
-
-        .pricing-section h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 2rem;
-            margin-bottom: 2rem;
-            color: var(--text-primary);
-        }
-
-        .pricing-grid {
-            display: grid;
-            gap: 2rem;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .pricing-grid.double-row {
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        }
-
-        .pricing-card {
-            background: var(--surface-primary);
-            border: 1px solid var(--surface-border);
-            border-radius: 12px;
-            padding: 2.5rem 1.5rem;
-            box-shadow: 0 4px 12px var(--surface-shadow-1);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .pricing-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 24px var(--surface-shadow-2);
-        }
-
-        .pricing-card.popular {
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 1px var(--accent-primary), 0 8px 16px var(--surface-shadow-1);
-        }
-
-        .plan-name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .plan-price {
-            font-family: 'Playfair Display', serif;
-            font-size: 2.5rem;
-            color: var(--text-primary);
-            margin-bottom: 0.25rem;
-        }
-
-        .plan-period {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .plan-features {
-            list-style: none;
-            padding: 0;
-            margin-bottom: 2rem;
-            text-align: left;
-            flex-grow: 1;
-        }
-
-        .plan-features li {
-            padding-left: 1.5rem;
-            position: relative;
-            margin-bottom: 0.75rem;
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        .plan-features li::before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: var(--accent-primary);
-            font-weight: bold;
-        }
-
-        .plan-features li a {
-            color: inherit;
-            text-decoration: underline;
-            text-decoration-color: var(--accent-primary);
-            text-underline-offset: 3px;
-            transition: color 0.2s ease;
-        }
-
-        .plan-features li a:hover {
-            color: var(--accent-primary);
-        }
-
-        .plan-cta {
-            display: inline-block;
-            padding: 0.8rem 1.5rem;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.2s ease;
-            width: 100%;
-        }
-
-        .plan-cta.primary {
-            background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2));
-            color: var(--button-text);
-        }
-
-        .plan-cta.primary:hover {
-            box-shadow: 0 4px 12px var(--input-focus-ring);
-        }
-
-        .plan-cta.secondary {
-            background: transparent;
-            color: var(--accent-text);
-            border: 2px solid var(--accent-text);
-        }
-
-        .plan-cta.secondary:hover {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
-            color: var(--button-text);
-        }
-
-        .armarium-section {
-            padding: 4rem 0 1rem;
-            border-top: 1px solid var(--divider);
-            text-align: center;
-        }
-
-        .armarium-section h2 {
-            font-family: 'Playfair Display', serif;
-            font-size: 2rem;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        .armarium-lead {
-            max-width: 560px;
-            margin: 0 auto 2rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        .armarium-points {
-            max-width: 520px;
-            margin: 0 auto 2rem;
-        }
-
-        .plan-cta.armarium-cta {
-            width: auto;
-        }
+    :root, [data-theme="light"] {
+      --bg: #faf7ee;
+      --ink: #173934;
+      --accent: #246450;
+      --surface: #fffcf5;
+      --line: #d3d8c9;
+      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
+      --shadow: 0 12px 32px rgba(16,36,31,.13);
+      --ink-soft: #455b53;
+      --bg-gradient-1: #faf7ee;
+      --bg-gradient-2: #faf7ee;
+      --bg-gradient-3: #faf7ee;
+      --surface-primary: #fffcf5;
+      --text-secondary: #455b53;
+      --text-tertiary: #455b53;
+      --link-color: #246450;
+      --accent-text: #246450;
+    }
+    [data-theme="dark"] {
+      --bg: #192320;
+      --ink: #f7f1df;
+      --accent: #a4d5bc;
+      --surface: #22312c;
+      --line: #41524a;
+      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
+      --shadow: 0 12px 32px rgba(16,36,31,.13);
+      --ink-soft: #c1ccc4;
+      --bg-gradient-1: #192320;
+      --bg-gradient-2: #192320;
+      --bg-gradient-3: #192320;
+      --surface-primary: #22312c;
+      --text-secondary: #c1ccc4;
+      --text-tertiary: #c1ccc4;
+      --link-color: #a4d5bc;
+      --accent-text: #a4d5bc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+      --bg: #192320;
+      --ink: #f7f1df;
+      --accent: #a4d5bc;
+      --surface: #22312c;
+      --line: #41524a;
+      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
+      --shadow: 0 12px 32px rgba(16,36,31,.13);
+      --ink-soft: #c1ccc4;
+      --bg-gradient-1: #192320;
+      --bg-gradient-2: #192320;
+      --bg-gradient-3: #192320;
+      --surface-primary: #22312c;
+      --text-secondary: #c1ccc4;
+      --text-tertiary: #c1ccc4;
+      --link-color: #a4d5bc;
+      --accent-text: #a4d5bc;
+    }
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    :focus-visible, .hero-video:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .wrap, .container { width: min(72rem, 90%); margin-inline: auto; }
+    .top { display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; border-bottom: 1px solid var(--line); }
+    .brand, .family a { color: var(--ink); text-decoration: none; }
+    .brand { display: inline-flex; align-items: center; gap: .55rem; font: bold 1.7rem Georgia, serif; letter-spacing: -.045em; margin-right: auto; }
+    .family { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.4rem); font-size: .97rem; }
+    .family a { padding: .6rem 0; }
+    .family a:hover, .family a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: .55rem; }
+    .hero { display: grid; grid-template-columns: 1.11fr 1fr; gap: 4%; align-items: center; padding-block: clamp(3rem, 6vw, 6rem); }
+    .hero > *, .trailer > * { min-width: 0; }
+    h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; line-height: 1.08; margin: 0; }
+    h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); letter-spacing: -.048em; overflow-wrap: break-word; }
+    h2 { font-size: clamp(1.9rem, 3.8vw, 2.8rem); max-width: 40rem; letter-spacing: -.035em; overflow-wrap: break-word; }
+    h3 { font-size: 1.45rem; overflow-wrap: break-word; }
+    em { font-weight: 400; color: var(--accent); }
+    .lede { font-size: clamp(1.1rem, 1.5vw, 1.25rem); color: var(--ink-soft); max-width: 31rem; margin: 1.35rem 0 0; }
+    .eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; font-weight: bold; color: var(--accent); margin: 0 0 1rem; }
+    .illustration { display: block; width: 100%; max-width: 36rem; margin: auto; filter: drop-shadow(var(--print-shadow)); }
+    section, footer { border-top: 1px solid var(--line); padding-block: clamp(2.75rem, 6vw, 5rem); }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 2rem; }
+    .feature p, footer { color: var(--ink-soft); }
+    .feature p { margin: .8rem 0 0; }
+    .trailer { display: grid; grid-template-columns: .8fr 1.2fr; gap: 5%; align-items: center; }
+    video { display: block; width: 100%; height: auto; border-radius: .65rem; box-shadow: var(--shadow); background: var(--ink); }
+    footer { font-size: .94rem; padding-block: 2rem; }
+    footer nav { display: flex; flex-wrap: wrap; gap: .75rem 1.4rem; }
+    @media (max-width: 52rem) {
+      .hero, .trailer { grid-template-columns: 1fr; gap: 2rem; }
+      .illustration { max-width: 26rem; }
+      .lede { max-width: 38rem; }
+    }
+    @media (max-width: 38rem) {
+      .top { flex-wrap: wrap; gap: .25rem .6rem; padding-block: .8rem .25rem; }
+      .family { order: 3; width: 100%; justify-content: space-between; }
+      .hero { padding-block: 2.2rem; }
+    }
+
+    .hero-what { text-wrap: balance; }
+    .eyebrow, .badge-soon { white-space: nowrap; }
+    :lang(ja) main :is(h1, h2, h3, li, a, button) { word-break: auto-phrase; }
+    :lang(ja) main p { text-wrap: pretty; }
+    .nb { white-space: nowrap; }
+    .skip-link { position: fixed; top: -6rem; padding: .6rem; background: var(--surface); }
+    .skip-link:focus { top: 0; z-index: 5; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 6px; }
+    .lang-picker { position: relative; margin-left: 1rem; }
+    .lang-picker-btn, .theme-toggle { height: 42px; display: flex; gap: .6rem; align-items: center; justify-content: center; padding: 0 .75rem; font-size: .87rem; }
+    .lang-picker-btn svg { width: 12px; }
+    .lang-dropdown { display: none; position: absolute; top: 110%; right: 0; background: var(--surface); z-index: 2; box-shadow: var(--shadow); padding: .5rem; border-radius: .6rem; }
+    .open .lang-dropdown { display: grid; }
+    .lang-option { text-align: left; padding: .45rem 1rem; border: 0; }
+    button:hover { background: var(--line); }
+    .icon-sun, .theme-toggle[aria-pressed="true"] .icon-moon { display: none; }
+    .theme-toggle[aria-pressed="true"] .icon-sun { display: block; }
+    .cta-group, .trailer-switch { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
+    .app-btn, .plan-cta, .trailer-switch button { padding: .8rem 1.2rem; border: 1px solid var(--accent); border-radius: .45rem; text-decoration: none; font-weight: bold; }
+    .app-btn::after { content: "\2060\2192"; position: relative; left: .35em; }
+    .app-btn, .plan-cta, .lang-option.active, .trailer-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+    .app-btn:hover, .plan-cta:hover { background: var(--ink); }
+    .cta-note, .feature-note, .badge-soon { font-size: .92rem; color: var(--ink-soft); }
+    .cta-note { max-width: 27rem; }
+    .hero-video { aspect-ratio: 16 / 9; }
+    .hero-video.cut-kept { aspect-ratio: auto; max-height: 75vh; }
+    .feature-glyph { width: 2.1rem; color: var(--accent); margin-bottom: .9rem; }
+    .feature h2 { font-size: 1.65rem; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem,100%), 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .pricing-card { display: flex; flex-direction: column; align-items: start; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); padding: clamp(1rem, 3vw, 2rem); }
+    .plan-name { font-size: 2rem; }
+    .plan-price { font: italic 2rem Georgia,serif; color: var(--accent); margin-top: 1rem; }
+    .plan-features { padding-left: 1.2rem; color: var(--ink-soft); }
+    .plan-features li { margin-bottom: .5rem; }
+    .plan-cta { margin-top: auto; }
+    .hero h1 { font-size: clamp(2.45rem, 4.7vw, 4rem); }
+    .armarium-lead { max-width: 44rem; }
+    .armarium-cta { display: inline-block; margin-top: .8rem; }
+    @media (max-width: 600px) {
+      .eyebrow { white-space: normal; }
+      h1:not(:lang(ja)) br { display: none; }
+      .hero-video { aspect-ratio: 9 / 16; max-width: 22rem; margin: auto; }
+      .lang-picker { margin-left: 0; }
+      .cta-group a { width: 100%; text-align: center; }
+    }
     </style>
-    <style>
-        .app-btn {
-            display: inline-block;
-            margin-bottom: 1rem;
-            padding: 1.2rem 3rem;
-            font-size: 1.1rem;
-            font-weight: 700;
-            text-decoration: none;
-            color: var(--button-text);
-            background: linear-gradient(135deg, var(--button-gradient-1), var(--button-gradient-2));
-            border-radius: 50px;
-            box-shadow: 0 4px 12px var(--surface-shadow-1);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .app-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px var(--surface-shadow-2);
-        }
-    </style>
-
-    <style>
-        /* ===== REVAMP: warm-minimalism polish ===== */
-
-        /* --- new tokens (light) --- */
-        :root,
-        [data-theme="light"] {
-            --card-surface: rgba(255, 253, 249, 0.66);
-            --card-hover-shadow: rgba(50, 70, 90, 0.14);
-        }
-        /* --- new tokens (dark, forced) --- */
-        [data-theme="dark"] {
-            --card-surface: rgba(28, 39, 50, 0.55);
-            --card-hover-shadow: rgba(0, 0, 0, 0.45);
-        }
-        /* --- new tokens (dark, OS preference) --- */
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --card-surface: rgba(28, 39, 50, 0.55);
-                --card-hover-shadow: rgba(0, 0, 0, 0.45);
-            }
-        }
-
-        /* --- hero eyebrow pill --- */
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 16px;
-            margin-bottom: 1.75rem;
-            background: var(--input-focus-ring);
-            border: 1px solid var(--surface-border);
-            border-radius: 50px;
-            color: var(--accent-text);
-            font-family: 'Lato', 'Noto Sans', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 400;
-            letter-spacing: 0.4px;
-            white-space: nowrap;
-        }
-
-        .eyebrow-spark {
-            font-size: 0.7rem;
-            line-height: 1;
-            animation: twinkle 3.5s ease-in-out infinite;
-        }
-
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.45; transform: scale(0.85); }
-            50% { opacity: 1; transform: scale(1.1); }
-        }
-
-        /* --- CTA reassurance note --- */
-        .cta-note {
-            margin: 0 auto 4.5rem auto;
-            font-size: 0.85rem;
-            font-weight: 300;
-            color: var(--text-tertiary);
-            letter-spacing: 0.3px;
-        }
-
-        /* Two stacked notes (reassurance + comics cross-link): only the
-           last one carries the big bottom margin before the feature grid. */
-        .cta-note:not(:last-child) {
-            margin-bottom: 0.5rem;
-        }
-
-        .cta-note a {
-            color: var(--link-color);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        /* --- main CTA arrow that slides on hover --- */
-        .app-btn {
-            position: relative;
-        }
-
-        /* Inline, not inline-block, and joined to the label by a word joiner
-           (U+2060): an atomic inline is a break opportunity, so the arrow
-           could wrap alone onto a line of its own. Inline boxes take no
-           transform, so the hover slide moves it with left instead. */
-        .app-btn::after {
-            content: "\2060\2192";
-            position: relative;
-            left: 0;
-            margin-left: 0.55em;
-            transition: left 0.25s ease;
-        }
-
-        .app-btn:hover::after {
-            left: 4px;
-        }
-
-        /* --- features become soft frosted cards --- */
-        .features-grid {
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .feature {
-            background: var(--card-surface);
-            border: 1px solid var(--surface-border);
-            border-radius: 16px;
-            padding: 2.25rem 1.75rem;
-            box-shadow: 0 1px 2px var(--surface-shadow-1), 0 8px 22px var(--surface-shadow-1);
-            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-        }
-
-        .feature:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 1px 2px var(--surface-shadow-1), 0 16px 34px var(--card-hover-shadow);
-            border-color: var(--accent-primary);
-        }
-
-        .feature h2 {
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 1.35rem;
-            letter-spacing: 0;
-            text-transform: none;
-            margin-bottom: 0.85rem;
-        }
-
-        .feature p {
-            font-size: 0.97rem;
-            line-height: 1.7;
-        }
-
-        .feature-note {
-            margin-top: 0.9rem;
-            font-size: 0.82rem;
-            line-height: 1.6;
-            color: var(--text-tertiary);
-        }
-
-        .feature-note a {
-            color: var(--link-color);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .badge-soon {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 20px;
-            background: var(--input-focus-ring);
-            color: var(--accent-text);
-            font-size: 0.72rem;
-            font-weight: 400;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-        }
-
-        /* --- organic icon now cradles a friendly line glyph --- */
-        .icon-organic {
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-primary);
-            transition: transform 0.28s ease;
-        }
-
-        .feature:hover .icon-organic {
-            transform: scale(1.08) rotate(-3deg);
-        }
-
-        .feature-glyph {
-            width: 27px;
-            height: 27px;
-        }
-
-        /* --- whimsical sparkles drifting among the particles --- */
-        .sparkle {
-            position: absolute;
-            bottom: -40px;
-            color: var(--particle-color-1);
-            text-shadow: 0 0 10px var(--particle-glow);
-            pointer-events: none;
-            user-select: none;
-            opacity: 0;
-            animation: floatUpSway 20s infinite linear;
-        }
-
-        /* --- hero entrance choreography + scroll reveal --- */
-        @media (prefers-reduced-motion: no-preference) {
-            .hero-entrance {
-                opacity: 0;
-                animation: heroIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-            }
-
-            @keyframes heroIn {
-                from { opacity: 0; transform: translateY(26px); }
-                to { opacity: 1; transform: none; }
-            }
-
-            body.js-reveal .reveal {
-                opacity: 0;
-                transform: translateY(28px);
-                transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-            }
-
-            body.js-reveal .reveal.is-visible {
-                opacity: 1;
-                transform: none;
-            }
-
-            body.js-reveal .features-grid .feature:nth-child(2) { transition-delay: 0.08s; }
-            body.js-reveal .features-grid .feature:nth-child(3) { transition-delay: 0.16s; }
-        }
-
-        /* --- accessible focus rings --- */
-        a:focus-visible,
-        button:focus-visible,
-        .app-btn:focus-visible,
-        .plan-cta:focus-visible,
-        .lang-picker-btn:focus-visible,
-        .lang-option:focus-visible,
-        .theme-toggle:focus-visible {
-            outline: 2px solid var(--accent-text);
-            outline-offset: 3px;
-            border-radius: 8px;
-        }
-
-        /* The dropdown clips to its rounded corners (overflow: hidden), so an
-           outset ring on a full-width option would have both sides — plus the
-           first row's top edge and the last row's bottom edge — shaved off.
-           Draw the option ring inside the row so it stays whole. */
-        .lang-option:focus-visible {
-            outline-offset: -4px;
-        }
-
-        /* --- honor reduced-motion preferences --- */
-        @media (prefers-reduced-motion: reduce) {
-            .particle,
-            .sparkle,
-            .icon-organic,
-            .eyebrow-spark {
-                animation: none !important;
-            }
-            .hero-entrance {
-                opacity: 1 !important;
-                animation: none !important;
-            }
-            html {
-                scroll-behavior: auto !important;
-            }
-        }
-
-        /* --- Japanese line breaks: short labels break between phrases
-           (auto-phrase), and paragraphs avoid a lone kana on the last line
-           (pretty). Browsers without either ignore them and break as
-           before. --- */
-        :lang(ja) main :is(h1, h2, h3, li, a, button) {
-            word-break: auto-phrase;
-        }
-
-        :lang(ja) main p {
-            text-wrap: pretty;
-        }
-
-        /* Browsers without auto-phrase (Safari, Firefox) break Japanese
-           anywhere, so the phrases that would otherwise leave one kana on a
-           line are kept whole in the ja strings. Each is short enough to fit
-           its box at 320px. */
-        .nb {
-            white-space: nowrap;
-        }
-
-        /* --- mobile polish --- */
-        @media (max-width: 600px) {
-            .eyebrow {
-                font-size: 0.76rem;
-                padding: 5px 14px;
-                white-space: normal;
-                text-align: center;
-                line-height: 1.4;
-            }
-            .feature {
-                padding: 2rem 1.5rem;
-            }
-            .feature h2 {
-                font-size: 1.25rem;
-            }
-            /* The headline's <br> splits it in two on wide screens. On a
-               phone the first half no longer fits, so the forced break left a
-               lone word ("find") on a line of its own: drop the break there
-               (each string has a space before it) and let the line wrap.
-               Japanese has no spaces, so it keeps its break. */
-            h1:not(:lang(ja)) br {
-                display: none;
-            }
-            .cta-note:last-child {
-                margin-bottom: 3.5rem;
-            }
-            /* room for the longer translations on one line at 375px */
-            .app-btn {
-                padding: 1.2rem 1.5rem;
-            }
-            /* portrait promo video fills the mobile hero without dominating it */
-            .hero-video {
-                width: auto;
-                max-width: 100%;
-                max-height: 70vh;
-            }
-        }
-    </style>
-
     <!-- Anti-flash: apply stored theme before render -->
     <script>
     (function() {
@@ -1273,25 +263,14 @@
 <body>
     <a href="#main" class="skip-link" data-i18n="skipToContent">Skip to content</a>
 
-    <div class="particles">
-        <div class="particle" style="left: 5%; width: 22px; height: 22px; animation-duration: 16s; animation-delay: 0s;"></div>
-        <div class="particle" style="left: 15%; width: 14px; height: 14px; animation: floatUpDrift 14s infinite linear; animation-delay: 3s;"></div>
-        <div class="particle" style="left: 25%; width: 18px; height: 18px; animation-duration: 18s; animation-delay: 1s;"></div>
-        <div class="particle" style="left: 35%; width: 12px; height: 12px; animation: floatUpSway 20s infinite linear; animation-delay: 5s;"></div>
-        <div class="particle" style="left: 45%; width: 26px; height: 26px; animation-duration: 22s; animation-delay: 2s;"></div>
-        <div class="particle" style="left: 55%; width: 16px; height: 16px; animation: floatUpDrift 17s infinite linear; animation-delay: 4s;"></div>
-        <div class="particle" style="left: 65%; width: 20px; height: 20px; animation-duration: 15s; animation-delay: 0.5s;"></div>
-        <div class="particle" style="left: 75%; width: 10px; height: 10px; animation: floatUpSway 19s infinite linear; animation-delay: 6s;"></div>
-        <div class="particle" style="left: 85%; width: 24px; height: 24px; animation-duration: 21s; animation-delay: 1.5s;"></div>
-        <div class="particle" style="left: 92%; width: 13px; height: 13px; animation: floatUpDrift 13s infinite linear; animation-delay: 3.5s;"></div>
-        <div class="sparkle" style="left: 18%; font-size: 13px; animation-duration: 19s; animation-delay: 2s;" aria-hidden="true">&#10022;</div>
-        <div class="sparkle" style="left: 48%; font-size: 16px; animation-duration: 24s; animation-delay: 7s;" aria-hidden="true">&#10022;</div>
-        <div class="sparkle" style="left: 70%; font-size: 11px; animation-duration: 17s; animation-delay: 4s;" aria-hidden="true">&#10022;</div>
-        <div class="sparkle" style="left: 88%; font-size: 14px; animation-duration: 22s; animation-delay: 9s;" aria-hidden="true">&#10022;</div>
-    </div>
-
     <div class="container">
-        <div class="top-bar">
+        <header class="top">
+            <a class="brand" href="https://skriv.ist/" lang="en">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 10Q12 5 3 6v22q9-1 15 3 6-4 15-3V6q-9-1-15 4v21"/>
+          <path fill="#cc623e" stroke="none" d="M22 5l6-2v16l-3-2-3 3z"/>
+        </svg>Skrivist</a>
+      <nav class="family" lang="en"><a href="https://books.skriv.ist/">Books</a><a href="https://comics.skriv.ist/">Comics</a><a href="https://armarium.skriv.ist/">Armarium</a></nav>
             <div class="lang-picker" id="langPicker">
                 <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="menu" aria-expanded="false" aria-controls="langDropdown">
                     <span id="langLabel">EN</span>
@@ -1326,33 +305,78 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
             </button>
-        </div>
-
-        <header>
-            <div class="logo">skriv<span>.ist</span></div>
         </header>
-
-        <main id="main" style="text-align: center;">
-            <section class="hero-section">
-                <div class="eyebrow hero-entrance">
-                    <span class="eyebrow-spark" aria-hidden="true">&#10022;</span>
-                    <span data-i18n="eyebrow">A quiet place to read</span>
+        <main id="main">
+            <div class="hero">
+              <div>
+                <p class="eyebrow" data-i18n="eyebrow">A quiet place to read</p>
+                <h1 data-i18n="headline">Where stories <br><em>find their breath.</em></h1>
+                <p class="lede hero-what" data-i18n="heroWhat">Calm readers for your own books and comics. No account, no subscription, no tracking.</p>
+                <div class="cta-group">
+                    <a href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
+                    <a href="https://comics.skriv.ist" class="app-btn" data-i18n="ctaComics">Meet Skrivist Comics</a>
                 </div>
-                <h1 class="hero-entrance" style="animation-delay: 0.08s;" data-i18n="headline">Where stories find <br>their breath.</h1>
-                <p class="hero-what hero-entrance" style="animation-delay: 0.12s;" data-i18n="heroWhat">Calm readers for your own books and comics. No account, no subscription, no tracking.</p>
-                <p class="hero-sub hero-entrance" style="animation-delay: 0.16s;" data-i18n="subheadline">
-                    Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.
-                </p>
-
-                <div class="trailer-switch hero-entrance" style="animation-delay: 0.2s;" role="group" data-i18n-aria="ariaTrailerSwitch" aria-label="Choose a trailer">
+                <p class="cta-note" data-i18n="ctaNote">iPhone, iPad, Mac, Android and Windows · US$3 per reader per store · Coming soon</p>
+              </div>
+              <svg class="illustration" viewBox="0 0 560 450" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8fbab8"/><stop offset=".55" stop-color="#f5dfab"/><stop offset="1" stop-color="#f7b278"/></linearGradient>
+          <linearGradient id="fold"><stop stop-color="#776449" stop-opacity="0"/><stop offset=".5" stop-color="#776449" stop-opacity=".28"/><stop offset="1" stop-color="#776449" stop-opacity="0"/></linearGradient>
+          <path id="pine" d="M0 0l-9 27 5-2-11 24 8-3-14 28 12-5-16 27 23-5v12h4V91l23 5-16-27 12 5L7 46l8 3L4 25l5 2z"/>
+          <path id="bird" d="M0 0q9 0 14 7Q20-2 31-3 19 2 14 12 9 4 0 0"/>
+          <g id="print">
+            <path fill="url(#sky)" d="M0 0h560v420H0z"/>
+            <circle cx="346" cy="150" r="62" fill="#fff2cc"/>
+            <path fill="#fff2cc" d="M60 138h166l-57-4-19-8-25 6-38 1zm292-39h146l-49-6-10-6-27 7z"/>
+            <path fill="#cb8160" d="M0 271l127-94 44 22 66-56 58 64 56-39 63 41 95-77 51 55v190H0z"/>
+            <path fill="#fff1cf" d="M186 186l51-43 43 47-34-22 3 11-16-16-21 21 5-13zm257 0 66-54-17 32-3-9z"/>
+            <path fill="#73928a" d="M0 181l100 32 36-5 110 54 73-36 43 4 97-47 101 23v200H0z"/>
+            <path fill="#356566" d="M0 226l66-6 69 25 40-2 102 41 121-38 37 3 125-52v199H0z"/>
+            <path fill="#e9bc83" d="M0 282h560v100H0z"/>
+            <path fill="#fff5ce" d="M240 285h146l-74 5 49 4-110 3 63-5zm-19 24h119l-99 5 76 5H201l64-5z"/>
+            <path fill="#1a4446" d="M0 245l102 14 101 38-112 5 173 32 129-27-55-9 222-57v188H0z"/>
+            <g fill="#112f34">
+              <use href="#pine" transform="translate(78 130) scale(2.3)"/><use href="#pine" transform="translate(112 197) scale(1.65)"/>
+              <use href="#pine" transform="translate(149 260)"/><use href="#pine" transform="translate(452 212) scale(1.55)"/>
+              <use href="#pine" transform="translate(488 137) scale(2.3)"/><use href="#pine" transform="translate(409 268)"/>
+              <use href="#bird" transform="translate(169 92)"/><use href="#bird" transform="translate(215 75) scale(.65)"/><use href="#bird" transform="translate(225 104) scale(.46)"/>
+              <path d="M0 293q269 145 560-10v133H0z"/>
+            </g>
+          </g>
+        </defs>
+        <g transform="rotate(-5 280 225)">
+          <path fill="#183e3b" d="M15 61Q145 25 280 65 415 25 545 61v337Q405 365 296 407h-32Q155 365 15 398z"/>
+          <path fill="#d5bf96" stroke="#f6e6c8" stroke-width="6" d="M28 58q126-32 252 6 126-38 252-6v323q-126-26-252 17-126-43-252-17z"/>
+          <path fill="#fff5dc" d="M33 41q124-31 247 18 123-49 247-18v326q-124-31-247 18-123-49-247-18z"/>
+          <g transform="translate(51 0)">
+            <path fill="#cc603f" d="M35 31h22v56L46 76 35 87z"/>
+            <path fill="#b67b42" d="M105 88l5 10 10 5-10 5-5 10-5-10-10-5 10-5z"/>
+            <path stroke="#274944" stroke-width="7" d="M51 140h110"/>
+            <path fill="#f6cc77" d="M5 222h201v34H5z"/>
+            <path stroke="#577066" stroke-width="4" d="M34 183h164M12 200h186M12 217h135M12 234h186M12 251h169M12 268h186M12 285h76M34 311h164M12 328h186"/>
+          </g>
+          <clipPath id="panels297"><path d="M297 66h212v125H297z M297 199h92v146H297z M397 199h112v146H397z"/></clipPath>
+          <g clip-path="url(#panels297)"><use href="#print"/></g>
+          <path fill="none" stroke="#173535" stroke-width="3" d="M297 66h212v125H297z M297 199h92v146H297z M397 199h112v146H397z"/>
+          <path fill="url(#fold)" d="M249 48l31 11 31-11v326l-31 11-31-11z"/>
+          <path fill="#c75432" d="M280 364l24-8v79l-12-13-12 13z"/>
+        </g>
+      </svg>
+            </div>
+            <section class="trailer">
+              <div>
+                <h2 data-i18n="trailerTitle">See the readers in action</h2>
+                <p class="hero-sub" data-i18n="subheadline">Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.</p>
+                <div class="trailer-switch" role="group" data-i18n-aria="ariaTrailerSwitch" aria-label="Choose a trailer">
                     <button type="button" data-trailer="books" aria-pressed="true">Books</button>
                     <button type="button" data-trailer="comics" aria-pressed="false">Comics</button>
                 </div>
 
+              </div>
                 <video
                     id="heroVideo"
-                    class="hero-video hero-entrance"
-                    style="animation-delay: 0.24s;"
+                    class="hero-video"
+
                     poster="/media/skrivist-books-en.jpg"
                     preload="metadata"
                     controls
@@ -1364,16 +388,11 @@
                     <track id="heroVideoTrack" kind="captions" src="/media/skrivist-books-en.vtt" srclang="en" label="English" default>
                 </video>
 
-                <div class="cta-group hero-entrance" style="animation-delay: 0.32s;">
-                    <a href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
-                </div>
-                <p class="cta-note hero-entrance" style="animation-delay: 0.4s;" data-i18n="ctaNote">Apps for iPhone, iPad, Mac, Android and Windows &middot; $3 once &middot; coming soon</p>
-                <p class="cta-note hero-entrance" style="animation-delay: 0.44s;" data-i18n="ctaComics">Reading comics? <a href="https://comics.skriv.ist">comics.skriv.ist</a></p>
             </section>
 
-            <section class="features-grid">
-                <div class="feature reveal">
-                    <div class="icon-organic">
+            <section class="features">
+                <div class="feature">
+                    <div class="feature-icon">
                         <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"></path>
                             <path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"></path>
@@ -1382,8 +401,8 @@
                     <h2 data-i18n="feature1Title">A Gentle Space</h2>
                     <p data-i18n="feature1Desc">No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.</p>
                 </div>
-                <div class="feature reveal">
-                    <div class="icon-organic" style="animation-delay: -2s;">
+                <div class="feature">
+                    <div class="feature-icon">
                         <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 2v6h-6"></path>
                             <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
@@ -1395,8 +414,8 @@
                     <p data-i18n="feature2Desc">Your books stay on your device and open without a connection. Books and Comics have no account to sign in to, and we keep no copy of your library.</p>
                     <p class="feature-note" data-i18n="feature2Note">Want your place on every device? <a href="#armarium">Armarium</a> syncs it with Comics, and with Books on iPhone, iPad and Android.</p>
                 </div>
-                <div class="feature reveal">
-                    <div class="icon-organic" style="animation-delay: -4s;">
+                <div class="feature">
+                    <div class="feature-icon">
                         <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"></path>
                             <path d="M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"></path>
@@ -1408,11 +427,11 @@
             </section>
 
             <section class="pricing-section" id="readers">
-                <h2 class="reveal" data-i18n="readersTitle">Pick Your Reader</h2>
+                <h2 data-i18n="readersTitle">Pick Your Reader</h2>
 
-                <div class="pricing-grid double-row reveal">
+                <div class="pricing-grid">
                     <!-- Books -->
-                    <div class="pricing-card popular">
+                    <div class="pricing-card">
                         <h3 class="plan-name" lang="en">Books</h3>
                         <div class="plan-price" data-i18n="planBooksPrice">$3</div>
                         <div class="plan-period" data-i18n="planBooksPeriod">once, no subscription</div>
@@ -1441,7 +460,7 @@
                 </div>
             </section>
 
-            <section class="armarium-section reveal" id="armarium">
+            <section class="armarium-section" id="armarium">
                 <h2 data-i18n="armariumTitle">Your Own Library Server</h2>
                 <p class="armarium-lead" data-i18n="armariumLead">Armarium is a small server for the books and comics you already have, in plain folders or Calibre libraries. Run it at home and pair Skrivist with a QR code.</p>
                 <ul class="plan-features armarium-points">
@@ -1471,13 +490,13 @@
         /* ===== TRANSLATIONS ===== */
         var T = {
             en: {
-                headline: 'Where stories find <br>their breath.',
+                headline: 'Where stories <br><em>find their breath.</em>',
                 heroWhat: "Calm readers for your own books and comics. No account, no subscription, no tracking.",
                 subheadline: "Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.",
                 ctaButton: 'Meet Skrivist Books',
                 eyebrow: 'A quiet place to read',
-                ctaNote: "Apps for iPhone, iPad, Mac, Android and Windows · $3 once · coming soon",
-                ctaComics: 'Reading comics? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android and Windows · US$3 per reader per store · Coming soon",
+                ctaComics: 'Meet Skrivist Comics',
                 feature1Title: 'A Gentle Space',
                 feature1Desc: "No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.",
                 feature2Title: "Yours to Keep",
@@ -1485,6 +504,7 @@
                 feature2Note: "Want your place on every device? <a href=\"#armarium\">Armarium</a> syncs it with Comics, and with Books on iPhone, iPad and Android.",
                 feature3Title: "Open Catalogues",
                 feature3Desc: "Bring DRM-free files from your own folders, or browse OPDS catalogues and download straight to your shelf.",
+                trailerTitle: "See the readers in action",
                 readersTitle: "Pick Your Reader",
                 planBooksPrice: '$3',
                 planBooksPeriod: "once, no subscription",
@@ -1525,13 +545,13 @@
                 label: 'EN'
             },
             ja: {
-                headline: '物語が息づく<br>場所。',
+                headline: '物語が息づく<br><em>場所。</em>',
                 heroWhat: "あなたの本とコミックのための、静かなリーダー。アカウントも、サブスクリプションも、トラッキングもありません。",
                 subheadline: "Skrivist Books は EPUB と PDF を、Skrivist Comics はコミックをコマごとに読めます。自宅で動かす無料のライブラリサーバー Armarium が、そのどちらにもあなたの蔵書を届けます。",
                 ctaButton: 'Skrivist Books <span class="nb">を見る</span>',
                 eyebrow: '静かに読書できる場所',
-                ctaNote: "iPhone・iPad・Mac・Android・Windows 版アプリ・買い切り $3・<span class=\"nb\">近日公開</span>",
-                ctaComics: '漫画を読むなら？ <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone・iPad・Mac・Android・Windows 版・各ストアで各アプリ US$3（買い切り）・<span class=\"nb\">近日公開</span>",
+                ctaComics: 'Skrivist Comics <span class="nb">を見る</span>',
                 feature1Title: '穏やかな空間',
                 feature1Desc: "フィードも広告も連続記録もありません。文字の大きさを変え、白から夜まで紙の色を選べます。iPhone・iPad・Android 版の Books では OpenDyslexic を含む書体も選べます。",
                 feature2Title: "手元に残る本棚",
@@ -1539,6 +559,7 @@
                 feature2Note: "どの端末でも続きから読みたいなら、<a href=\"#armarium\">Armarium</a> が Comics と、iPhone・iPad・Android 版の Books で読んでいる位置を同期します。",
                 feature3Title: "開かれた<span class=\"nb\">カタログ</span>",
                 feature3Desc: "手元のフォルダから DRM フリーのファイルを読み込むことも、OPDS カタログを見て本棚へ直接ダウンロードすることもできます。",
+                trailerTitle: "アプリの紹介動画",
                 readersTitle: "リーダーを選ぶ",
                 planBooksPrice: '$3',
                 planBooksPeriod: "買い切り、サブスクリプションなし",
@@ -1579,13 +600,13 @@
                 label: 'JA'
             },
             tr: {
-                headline: 'Hikayelerin nefes <br>bulduğu yer.',
+                headline: 'Hikayelerin nefes <br><em>bulduğu yer.</em>',
                 heroWhat: "Kendi kitapların ve çizgi romanların için sakin okuyucular. Hesap yok, abonelik yok, takip yok.",
                 subheadline: "Skrivist Books EPUB ve PDF okur, Skrivist Comics çizgi romanları kare kare gezdirir. Evde çalıştırdığın ücretsiz kütüphane sunucusu Armarium da koleksiyonunu ikisine birden sunar.",
                 ctaButton: 'Skrivist Books\'u tanı',
                 eyebrow: 'Sakin bir okuma alanı',
-                ctaNote: "iPhone, iPad, Mac, Android ve Windows uygulamaları · tek seferlik $3 · yakında",
-                ctaComics: 'Çizgi roman mı okuyorsun? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android ve Windows · Her mağazada uygulama başına tek seferlik 3 ABD doları · Yakında",
+                ctaComics: 'Skrivist Comics\'i tanı',
                 feature1Title: 'Huzurlu Bir Alan',
                 feature1Desc: "Akış yok, reklam yok, seri sayacı yok. Yazı boyutunu ayarla, beyazdan geceye bir sayfa rengi seç. iPhone, iPad ve Android için Books'ta OpenDyslexic dahil yazı tipleri de var.",
                 feature2Title: "Senin Elinde",
@@ -1593,6 +614,7 @@
                 feature2Note: "Kaldığın yer her cihazda olsun mu? <a href=\"#armarium\">Armarium</a> onu Comics ile ve iPhone, iPad ve Android'deki Books ile eşitler.",
                 feature3Title: "Açık Kataloglar",
                 feature3Desc: "DRM'siz dosyalarını kendi klasörlerinden getir ya da OPDS kataloglarında gezinip doğrudan rafına indir.",
+                trailerTitle: "Okuyucuları keşfet",
                 readersTitle: "Okuyucunu Seç",
                 planBooksPrice: '$3',
                 planBooksPeriod: "tek seferlik, abonelik yok",
@@ -1633,13 +655,13 @@
                 label: 'TR'
             },
             es: {
-                headline: 'Donde las historias <br>encuentran su aliento.',
+                headline: 'Donde las historias <br><em>encuentran su aliento.</em>',
                 heroWhat: "Lectores tranquilos para tus propios libros y cómics. Sin cuenta, sin suscripción, sin rastreo.",
                 subheadline: "Skrivist Books lee EPUB y PDF, Skrivist Comics recorre los cómics viñeta a viñeta, y Armarium, un servidor de biblioteca gratuito que ejecutas en casa, sirve tu colección a ambos.",
                 ctaButton: 'Conoce Skrivist Books',
                 eyebrow: 'Un lugar tranquilo para leer',
-                ctaNote: "Apps para iPhone, iPad, Mac, Android y Windows · $3 en un solo pago · próximamente",
-                ctaComics: '¿Lees cómics? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android y Windows · Pago único de 3 USD por aplicación y tienda · Próximamente",
+                ctaComics: 'Conoce Skrivist Comics',
                 feature1Title: 'Un Espacio Sereno',
                 feature1Desc: "Sin feeds, sin anuncios, sin rachas. Ajusta el tamaño del texto y elige un color de página, del blanco a la noche. Books para iPhone, iPad y Android añade tipografías, entre ellas OpenDyslexic.",
                 feature2Title: "Siempre Tuyo",
@@ -1647,6 +669,7 @@
                 feature2Note: "¿Quieres seguir donde lo dejaste en cada dispositivo? <a href=\"#armarium\">Armarium</a> lo sincroniza con Comics y con Books en iPhone, iPad y Android.",
                 feature3Title: "Catálogos Abiertos",
                 feature3Desc: "Trae archivos sin DRM de tus propias carpetas, o explora catálogos OPDS y descarga directamente a tu estantería.",
+                trailerTitle: "Mira cómo funcionan",
                 readersTitle: "Elige Tu Lector",
                 planBooksPrice: '$3',
                 planBooksPeriod: "en un solo pago, sin suscripción",
@@ -1687,13 +710,13 @@
                 label: 'ES'
             },
             pt: {
-                headline: 'Onde as histórias <br>encontram seu respiro.',
+                headline: 'Onde as histórias <br><em>encontram seu respiro.</em>',
                 heroWhat: "Leitores tranquilos para os seus próprios livros e quadrinhos. Sem conta, sem assinatura, sem rastreamento.",
                 subheadline: "O Skrivist Books lê EPUB e PDF, o Skrivist Comics percorre os quadrinhos quadro a quadro, e o Armarium, um servidor de biblioteca gratuito que você roda em casa, entrega sua coleção aos dois.",
                 ctaButton: 'Conheça o Skrivist Books',
                 eyebrow: 'Um lugar tranquilo para ler',
-                ctaNote: "Apps para iPhone, iPad, Mac, Android e Windows · US$ 3 em pagamento único · em breve",
-                ctaComics: 'Lê quadrinhos? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android e Windows · Pagamento único de US$ 3 por app e por loja · Em breve",
+                ctaComics: 'Conheça o Skrivist Comics',
                 feature1Title: 'Um Espaço Sereno',
                 feature1Desc: "Sem feeds, sem anúncios, sem sequências. Ajuste o tamanho do texto e escolha uma cor de página, do branco à noite. O Books para iPhone, iPad e Android traz fontes, entre elas a OpenDyslexic.",
                 feature2Title: "Sempre Seu",
@@ -1701,6 +724,7 @@
                 feature2Note: "Quer continuar de onde parou em qualquer dispositivo? O <a href=\"#armarium\">Armarium</a> sincroniza isso com o Comics e com o Books no iPhone, iPad e Android.",
                 feature3Title: "Catálogos Abertos",
                 feature3Desc: "Traga arquivos sem DRM das suas próprias pastas, ou navegue por catálogos OPDS e baixe direto para a sua estante.",
+                trailerTitle: "Veja os apps em ação",
                 readersTitle: "Escolha Seu Leitor",
                 planBooksPrice: 'US$ 3',
                 planBooksPeriod: "pagamento único, sem assinatura",
@@ -1741,13 +765,13 @@
                 label: 'PT'
             },
             de: {
-                headline: 'Wo Geschichten <br>ihren Atem finden.',
+                headline: 'Wo Geschichten <br><em>ihren Atem finden.</em>',
                 heroWhat: "Ruhige Reader für deine eigenen Bücher und Comics. Kein Konto, kein Abo, kein Tracking.",
                 subheadline: "Skrivist Books liest EPUB und PDF, Skrivist Comics führt Panel für Panel durch Comics, und Armarium, ein kostenloser Bibliotheksserver für zu Hause, versorgt beide mit deiner Sammlung.",
                 ctaButton: 'Skrivist Books ansehen',
                 eyebrow: 'Ein ruhiger Ort zum Lesen',
-                ctaNote: "Apps für iPhone, iPad, Mac, Android und Windows · einmalig 3 $ · demnächst",
-                ctaComics: 'Comics lesen? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android und Windows · Einmalig 3 US-Dollar pro App und Store · Demnächst",
+                ctaComics: 'Skrivist Comics ansehen',
                 feature1Title: 'Ein Sanfter Raum',
                 feature1Desc: "Keine Feeds, keine Werbung, keine Streaks. Stell die Schriftgröße ein und wähl eine Seitenfarbe, von Weiß bis Nacht. Books für iPhone, iPad und Android bietet zusätzlich Schriftarten, darunter OpenDyslexic.",
                 feature2Title: "Bleibt bei dir",
@@ -1755,6 +779,7 @@
                 feature2Note: "Deine Stelle auf jedem Gerät? <a href=\"#armarium\">Armarium</a> synchronisiert sie mit Comics und mit Books auf iPhone, iPad und Android.",
                 feature3Title: "Offene Kataloge",
                 feature3Desc: "Hol DRM-freie Dateien aus deinen eigenen Ordnern oder stöbere in OPDS-Katalogen und lade direkt ins Regal.",
+                trailerTitle: "Die Apps in Aktion",
                 readersTitle: "Wähl deinen Reader",
                 planBooksPrice: '3 $',
                 planBooksPeriod: "einmalig, kein Abo",
@@ -1795,13 +820,13 @@
                 label: 'DE'
             },
             fr: {
-                headline: 'Là où les histoires <br>trouvent leur souffle.',
+                headline: 'Là où les histoires <br><em>trouvent leur souffle.</em>',
                 heroWhat: "Des lecteurs paisibles pour vos propres livres et BD. Sans compte, sans abonnement, sans pistage.",
                 subheadline: "Skrivist Books lit l'EPUB et le PDF, Skrivist Comics parcourt les BD case par case, et Armarium, un serveur de bibliothèque gratuit que vous faites tourner chez vous, met votre collection à la disposition des deux.",
                 ctaButton: 'Découvrir Skrivist Books',
                 eyebrow: 'Un endroit calme pour lire',
-                ctaNote: "Apps pour iPhone, iPad, Mac, Android et Windows · 3 $ une seule fois · bientôt disponibles",
-                ctaComics: 'Vous lisez des BD ? <a href="https://comics.skriv.ist">comics.skriv.ist</a>',
+                ctaNote: "iPhone, iPad, Mac, Android et Windows · Achat unique de 3 $ US par application et par boutique · Bientôt disponible",
+                ctaComics: 'Découvrir Skrivist Comics',
                 feature1Title: 'Un Espace Doux',
                 feature1Desc: "Pas de fil d'actualité, pas de pub, pas de séries. Réglez la taille du texte et choisissez une couleur de page, du blanc à la nuit. Books pour iPhone, iPad et Android ajoute des polices, dont OpenDyslexic.",
                 feature2Title: "Chez Vous",
@@ -1809,6 +834,7 @@
                 feature2Note: "Retrouver votre page sur chaque appareil ? <a href=\"#armarium\">Armarium</a> la synchronise avec Comics, et avec Books sur iPhone, iPad et Android.",
                 feature3Title: "Catalogues Ouverts",
                 feature3Desc: "Ajoutez des fichiers sans DRM depuis vos propres dossiers, ou parcourez des catalogues OPDS et téléchargez directement dans votre bibliothèque.",
+                trailerTitle: "Les applis en action",
                 readersTitle: "Choisissez Votre Lecteur",
                 planBooksPrice: '3 $',
                 planBooksPeriod: "une seule fois, sans abonnement",
@@ -2138,8 +1164,6 @@
         syncThemePressed();
 
         toggle.addEventListener('click', function() {
-            root.classList.add('theme-transitioning');
-
             var current = root.getAttribute('data-theme') || getSystemTheme();
             var next = current === 'dark' ? 'light' : 'dark';
 
@@ -2147,9 +1171,6 @@
             syncThemePressed();
             try { localStorage.setItem('skrivist-theme', next); } catch(e) {}
 
-            setTimeout(function() {
-                root.classList.remove('theme-transitioning');
-            }, 350);
         });
 
         darkMq.addEventListener('change', function() {
@@ -2158,30 +1179,6 @@
             }
             syncThemePressed();
         });
-    })();
-    </script>
-
-    <!-- Scroll reveal: gentle fade-up as sections enter the viewport -->
-    <script>
-    (function() {
-        if (!('IntersectionObserver' in window)) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        document.body.classList.add('js-reveal');
-
-        var io = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    io.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-        var els = document.querySelectorAll('.reveal');
-        for (var i = 0; i < els.length; i++) {
-            io.observe(els[i]);
-        }
     })();
     </script>
 
