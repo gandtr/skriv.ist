@@ -274,9 +274,20 @@
         if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
         var l = null;
         try { l = localStorage.getItem('skrivist-lang'); } catch(e) {}
-        var supported = ['en', 'ja', 'tr', 'es', 'pt', 'de', 'fr'];
-        if (supported.indexOf(locale) !== -1) l = locale;
-        if (supported.indexOf(l) !== -1) {
+        var supported = ['en', 'ja', 'tr', 'es', 'pt', 'de', 'fr', 'it', 'zh', 'ru', 'fi', 'sv', 'nb'];
+        function normalizeLang(code) {
+            if (!code) return null;
+            var c = String(code).toLowerCase().trim();
+            if (supported.indexOf(c) !== -1) return c;
+            if (c === 'no' || c === 'nn' || c.indexOf('nb-') === 0 || c.indexOf('no-') === 0 || c.indexOf('nn-') === 0) return 'nb';
+            if (c.indexOf('zh-') === 0) return 'zh';
+            var base = c.split('-')[0];
+            return supported.indexOf(base) !== -1 ? base : null;
+        }
+        var normLocale = normalizeLang(locale);
+        if (normLocale) l = normLocale;
+        else l = normalizeLang(l);
+        if (l) {
             document.documentElement.setAttribute('lang', l);
         }
         if (theme || locale) {
@@ -315,6 +326,12 @@
                     <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="pt" lang="pt">Português</button>
                     <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="de" lang="de">Deutsch</button>
                     <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="fr" lang="fr">Français</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="it" lang="it">Italiano</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="zh" lang="zh">简体中文</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="ru" lang="ru">Русский</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="fi" lang="fi">Suomi</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="sv" lang="sv">Svenska</button>
+                    <button class="lang-option" type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-lang="nb" lang="nb">Norsk</button>
                 </div>
             </div>
             <button class="theme-toggle" type="button" data-i18n-aria="ariaTheme" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
@@ -919,6 +936,348 @@
                 footerNavLabel: "Informations légales",
                 skipToContent: 'Aller au contenu',
                 label: 'FR'
+            },
+            it: {
+                headline: 'Dove le storie <br><em>trovano respiro.</em>',
+                heroWhat: "Lettori gratuiti per i tuoi libri e fumetti. Niente pubblicità, tracciamento, account o abbonamenti.",
+                subheadline: "Skrivist Books legge EPUB e PDF, Skrivist Comics scorre i fumetti vignetta per vignetta e Armarium, un server gratuito per la tua libreria da far girare a casa, porta la tua raccolta su entrambi.",
+                ctaButton: 'Scopri Skrivist Books',
+                eyebrow: 'Un posto tranquillo per leggere',
+                ctaNote: "Android e Windows · Presto su iPhone, iPad e Mac",
+                ctaComics: 'Scopri Skrivist Comics',
+                feature1Title: 'Uno Spazio Gentile',
+                feature1Desc: "Niente feed, niente pubblicità, niente serie di giorni. Regola la dimensione del testo e scegli un colore di pagina, dal bianco alla notte. Books per iPhone, iPad e Android offre anche diversi caratteri, tra cui OpenDyslexic.",
+                feature2Title: "Sempre Tuo",
+                feature2Desc: "I tuoi libri restano sul tuo dispositivo e si aprono senza connessione. Books e Comics non hanno un account a cui accedere e noi non conserviamo alcuna copia della tua libreria.",
+                feature2Note: "Vuoi ritrovare il segno su ogni dispositivo? <a href=\"#armarium\">Armarium</a> lo sincronizza con Comics e con Books su iPhone, iPad e Android.",
+                feature3Title: "Cataloghi Aperti",
+                feature3Desc: "Porta file senza DRM dalle tue cartelle oppure sfoglia i cataloghi OPDS e scarica direttamente sul tuo scaffale.",
+                trailerTitle: "Guarda i lettori in azione",
+                readersTitle: "Scegli il Tuo Lettore",
+                bundleNote: "Prevediamo di offrire entrambi gli sblocchi insieme a US$9.99 negli store che lo supportano. Su Windows ogni lettore si sblocca separatamente.",
+                planBooksPrice: "Gratis",
+                planBooksPeriod: "Tutte le funzioni sono gratuite. Paga US$3.99 una sola volta per rimuovere i promemoria.",
+                featBooks1: "EPUB e PDF",
+                featBooks2: "Cataloghi OPDS e librerie Armarium",
+                featBooks3: "Il tuo Dropbox su telefoni e tablet",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: 'Info su Skrivist Books',
+                planComicsPrice: "Gratis",
+                planComicsPeriod: "Tutte le funzioni sono gratuite. Paga US$7.99 una sola volta per rimuovere i promemoria.",
+                featComics1: "Vista guidata: trova le vignette e le scorre una per una",
+                featComics2: 'CBZ, CBR e PDF',
+                featComics3: "Cataloghi OPDS e librerie Armarium",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: 'Info su Skrivist Comics',
+                armariumTitle: "Il Tuo Server per la Libreria",
+                armariumLead: "Armarium è un piccolo server per i libri e i fumetti che hai già, in normali cartelle o librerie Calibre. Avvialo a casa e associa Skrivist con un codice QR.",
+                armarium1: "Gratuito e open source",
+                armarium2: "Niente pubblicità, niente tracciamento",
+                armariumBrowse: "Cerca nel browser o sfoglia il catalogo in un lettore OPDS. I tuoi file originali restano intatti.",
+                armarium3: "I tuoi libri e i progressi di lettura, sincronizzati con Skrivist Books per iPhone, iPad e Android",
+                armarium4: "I tuoi fumetti, i progressi di lettura e le correzioni delle vignette, sincronizzati con Skrivist Comics",
+                armariumCta: "Scopri Armarium",
+                footerCopy: '© 2026 skriv.ist | Fatto con cura',
+                footerBy: 'Di',
+                footerPrivacy: 'Privacy',
+                footerTerms: 'Termini',
+                footerSupport: 'Supporto',
+                footerSitemap: 'Mappa del sito',
+                ariaLanguage: 'Cambia lingua',
+                ariaTheme: 'Attiva o disattiva la modalità scura',
+                ariaVideoBooks: 'Trailer di Skrivist Books',
+                ariaVideoComics: 'Trailer di Skrivist Comics',
+                ariaTrailerSwitch: 'Scegli un trailer',
+                langLabel: 'Lingua',
+                pageTitle: "Skrivist — Lettori calmi per EPUB, PDF e fumetti, senza account",
+                footerNavLabel: "Note legali",
+                skipToContent: 'Vai al contenuto',
+                label: 'IT'
+            },
+            zh: {
+                headline: '让故事在此 <br><em>自在呼吸。</em>',
+                heroWhat: "免费的电子书和漫画阅读器，阅读你自己的文件。无广告、无追踪、无账号、无订阅。",
+                subheadline: "Skrivist Books 用于阅读 EPUB 和 PDF，Skrivist Comics 逐格浏览漫画，而你可以在家中运行的免费书库服务器 Armarium，能将你的藏书同时推送给两款应用。",
+                ctaButton: '了解 Skrivist Books',
+                eyebrow: '安静阅读的一方天地',
+                ctaNote: "Android 和 Windows · iPhone、iPad 和 Mac 即将推出",
+                ctaComics: '了解 Skrivist Comics',
+                feature1Title: '宁静空间',
+                feature1Desc: "没有信息流，没有广告，没有打卡连胜。自由调整字号，在白昼到夜间之间选择页面底色。iPhone、iPad 和 Android 版 Books 还提供多种字体，其中包括 OpenDyslexic。",
+                feature2Title: "真正属于你",
+                feature2Desc: "你的书籍保存在本地设备上，无需联网即可打开。Books 和 Comics 无需登录账号，我们也不会保留你书库的任何副本。",
+                feature2Note: "想在每台设备上接着读？<a href=\"#armarium\">Armarium</a> 可与 Comics 以及 iPhone、iPad 和 Android 上的 Books 同步阅读进度。",
+                feature3Title: "开放目录",
+                feature3Desc: "从你自己的文件夹导入无 DRM 文件，或浏览 OPDS 目录直接下载到书架。",
+                trailerTitle: "观看应用演示",
+                readersTitle: "选择你的阅读器",
+                bundleNote: "我们计划在支持的商店中以 US$9.99 提供两款应用的合购解锁。在 Windows 上，两款阅读器分别解锁。",
+                planBooksPrice: "免费",
+                planBooksPeriod: "所有功能免费使用。一次性支付 US$3.99 即可关闭提醒。",
+                featBooks1: "EPUB 和 PDF",
+                featBooks2: "OPDS 目录与 Armarium 书库",
+                featBooks3: "在手机和平板上连接你自己的 Dropbox",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: '关于 Skrivist Books',
+                planComicsPrice: "免费",
+                planComicsPeriod: "所有功能免费使用。一次性支付 US$7.99 即可关闭提醒。",
+                featComics1: "引导视图：自动识别分格，逐格流畅阅读",
+                featComics2: 'CBZ、CBR 和 PDF',
+                featComics3: "OPDS 目录与 Armarium 书库",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: '关于 Skrivist Comics',
+                armariumTitle: "你自己的书库服务器",
+                armariumLead: "Armarium 是一款轻巧的服务器，用于管理你已有的普通文件夹或 Calibre 书库中的书籍和漫画。在家中运行，扫描二维码即可与 Skrivist 配对。",
+                armarium1: "免费且开源",
+                armarium2: "无广告、无追踪",
+                armariumBrowse: "在浏览器中搜索，或在 OPDS 阅读器中浏览目录。原始文件保持完好无损。",
+                armarium3: "你的书籍和阅读进度，与 iPhone、iPad 和 Android 版 Skrivist Books 同步",
+                armarium4: "你的漫画、阅读进度和分格修正，与 Skrivist Comics 同步",
+                armariumCta: "了解 Armarium",
+                footerCopy: '© 2026 skriv.ist | 用心打造',
+                footerBy: '出品：',
+                footerPrivacy: '隐私政策',
+                footerTerms: '使用条款',
+                footerSupport: '支持',
+                footerSitemap: '网站地图',
+                ariaLanguage: '切换语言',
+                ariaTheme: '切换深色模式',
+                ariaVideoBooks: 'Skrivist Books 宣传片',
+                ariaVideoComics: 'Skrivist Comics 宣传片',
+                ariaTrailerSwitch: '选择宣传片',
+                langLabel: '语言',
+                pageTitle: "Skrivist — 宁静的 EPUB、PDF 与漫画阅读器，无需账号",
+                footerNavLabel: "法律信息",
+                skipToContent: '跳至正文',
+                label: 'ZH'
+            },
+            ru: {
+                headline: 'Там, где истории <br><em>обретают дыхание.</em>',
+                heroWhat: "Бесплатные читалки для ваших книг и комиксов. Без рекламы, слежки, аккаунтов и подписок.",
+                subheadline: "Skrivist Books читает EPUB и PDF, Skrivist Comics ведёт по комиксам кадр за кадром, а Armarium — бесплатный домашний сервер для библиотеки — открывает вашу коллекцию в обоих приложениях.",
+                ctaButton: 'Узнать о Skrivist Books',
+                eyebrow: 'Спокойное место для чтения',
+                ctaNote: "Android и Windows · Скоро на iPhone, iPad и Mac",
+                ctaComics: 'Узнать о Skrivist Comics',
+                feature1Title: 'Спокойное пространство',
+                feature1Desc: "Никаких лент, рекламы и серий дней. Настройте размер текста и выберите цвет страницы — от белого до ночного. В Books для iPhone, iPad и Android также доступны шрифты, включая OpenDyslexic.",
+                feature2Title: "Всегда при вас",
+                feature2Desc: "Ваши книги остаются на вашем устройстве и открываются без сети. В Books и Comics нет аккаунта для входа, и мы не храним копию вашей библиотеки.",
+                feature2Note: "Хотите продолжать с того же места на любом устройстве? <a href=\"#armarium\">Armarium</a> синхронизирует его с Comics и с Books на iPhone, iPad и Android.",
+                feature3Title: "Открытые каталоги",
+                feature3Desc: "Добавляйте файлы без DRM из своих папок или открывайте каталоги OPDS и загружайте книги прямо на полку.",
+                trailerTitle: "Читалки в действии",
+                readersTitle: "Выберите читалку",
+                bundleNote: "Мы планируем предложить обе разблокировки вместе за US$9.99 в магазинах, где это поддерживается. В Windows каждая читалка разблокируется отдельно.",
+                planBooksPrice: "Бесплатно",
+                planBooksPeriod: "Все функции бесплатны. Разовый платёж US$3.99 отключает напоминания.",
+                featBooks1: "EPUB и PDF",
+                featBooks2: "Каталоги OPDS и библиотеки Armarium",
+                featBooks3: "Ваш собственный Dropbox на телефонах и планшетах",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: 'О Skrivist Books',
+                planComicsPrice: "Бесплатно",
+                planComicsPeriod: "Все функции бесплатны. Разовый платёж US$7.99 отключает напоминания.",
+                featComics1: "Пошаговый режим: находит кадры и показывает их один за другим",
+                featComics2: 'CBZ, CBR и PDF',
+                featComics3: "Каталоги OPDS и библиотеки Armarium",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: 'О Skrivist Comics',
+                armariumTitle: "Ваш домашний сервер библиотеки",
+                armariumLead: "Armarium — небольшой сервер для книг и комиксов, которые у вас уже есть, в обычных папках или библиотеках Calibre. Запустите его дома и подключите Skrivist по QR-коду.",
+                armarium1: "Бесплатный и с открытым кодом",
+                armarium2: "Без рекламы и слежки",
+                armariumBrowse: "Ищите в браузере или просматривайте каталог в OPDS-читалке. Исходные файлы остаются нетронутыми.",
+                armarium3: "Ваши книги и прогресс чтения синхронизируются со Skrivist Books для iPhone, iPad и Android",
+                armarium4: "Ваши комиксы, прогресс чтения и правки кадров синхронизируются со Skrivist Comics",
+                armariumCta: "Узнать об Armarium",
+                footerCopy: '© 2026 skriv.ist | Сделано с заботой',
+                footerBy: 'От',
+                footerPrivacy: 'Конфиденциальность',
+                footerTerms: 'Условия',
+                footerSupport: 'Поддержка',
+                footerSitemap: 'Карта сайта',
+                ariaLanguage: 'Сменить язык',
+                ariaTheme: 'Переключить тёмную тему',
+                ariaVideoBooks: 'Трейлер Skrivist Books',
+                ariaVideoComics: 'Трейлер Skrivist Comics',
+                ariaTrailerSwitch: 'Выберите трейлер',
+                langLabel: 'Язык',
+                pageTitle: "Skrivist — Спокойные читалки EPUB, PDF и комиксов без аккаунта",
+                footerNavLabel: "Правовая информация",
+                skipToContent: 'Перейти к содержимому',
+                label: 'RU'
+            },
+            fi: {
+                headline: 'Paikka, jossa tarinat <br><em>saavat hengittää.</em>',
+                heroWhat: "Ilmaiset lukuohjelmat omille kirjoillesi ja sarjakuvillesi. Ei mainoksia, seurantaa, tilejä tai tilauksia.",
+                subheadline: "Skrivist Books lukee EPUB- ja PDF-tiedostoja, Skrivist Comics etenee sarjakuvissa ruutu kerrallaan, ja kotona ajettava ilmainen kirjastopalvelin Armarium jakaa kokoelmasi molemmille.",
+                ctaButton: 'Tutustu: Skrivist Books',
+                eyebrow: 'Rauhallinen paikka lukea',
+                ctaNote: "Android ja Windows · iPhone, iPad ja Mac tulossa pian",
+                ctaComics: 'Tutustu: Skrivist Comics',
+                feature1Title: 'Rauhallinen tila',
+                feature1Desc: "Ei syötteitä, ei mainoksia, ei putkia. Säädä tekstin koko ja valitse sivun väri valkoisesta yöhön. Books iPhone-, iPad- ja Android-laitteille tarjoaa myös fontteja, OpenDyslexic mukaan lukien.",
+                feature2Title: "Sinun hallussasi",
+                feature2Desc: "Kirjasi pysyvät laitteellasi ja avautuvat ilman verkkoyhteyttä. Books ja Comics eivät vaadi kirjautumista tilille, emmekä me säilytä kopiota kirjastostasi.",
+                feature2Note: "Haluatko jatkaa samasta kohdasta kaikilla laitteilla? <a href=\"#armarium\">Armarium</a> synkronoi sen Comicsin sekä Booksin kanssa iPhone-, iPad- ja Android-laitteilla.",
+                feature3Title: "Avoimet luettelot",
+                feature3Desc: "Tuo DRM-vapaat tiedostot omista kansioistasi tai selaa OPDS-luetteloita ja lataa suoraan hyllyysi.",
+                trailerTitle: "Katso lukijat käytössä",
+                readersTitle: "Valitse lukijasi",
+                bundleNote: "Suunnittelemme tarjoavamme molemmat avaukset yhdessä hintaan US$9.99 niitä tukevissa kaupoissa. Windowsissa kumpikin lukija avataan erikseen.",
+                planBooksPrice: "Ilmainen",
+                planBooksPeriod: "Kaikki ominaisuudet toimivat ilmaiseksi. Maksa US$3.99 kerran poistaaksesi muistutukset.",
+                featBooks1: "EPUB ja PDF",
+                featBooks2: "OPDS-luettelot ja Armarium-kirjastot",
+                featBooks3: "Oma Dropbox puhelimissa ja tableteissa",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: 'Tietoa: Skrivist Books',
+                planComicsPrice: "Ilmainen",
+                planComicsPeriod: "Kaikki ominaisuudet toimivat ilmaiseksi. Maksa US$7.99 kerran poistaaksesi muistutukset.",
+                featComics1: "Ohjattu näkymä: tunnistaa ruudut ja etenee niissä yksi kerrallaan",
+                featComics2: 'CBZ, CBR ja PDF',
+                featComics3: "OPDS-luettelot ja Armarium-kirjastot",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: 'Tietoa: Skrivist Comics',
+                armariumTitle: "Oma kirjasto&shy;palvelimesi",
+                armariumLead: "Armarium on pieni palvelin jo omistamillesi kirjoille ja sarjakuville, tavallisissa kansioissa tai Calibre-kirjastoissa. Aja sitä kotona ja yhdistä Skrivist QR-koodilla.",
+                armarium1: "Ilmainen ja avoin lähdekoodi",
+                armarium2: "Ei mainoksia, ei seurantaa",
+                armariumBrowse: "Hae selaimessa tai selaa luetteloa OPDS-lukijassa. Alkuperäiset tiedostosi pysyvät koskemattomina.",
+                armarium3: "Kirjasi ja lukemisen edistyminen synkronoituna Skrivist Books -sovellukseen iPhone-, iPad- ja Android-laitteilla",
+                armarium4: "Sarjakuvasi, lukemisen edistyminen ja ruutukorjaukset synkronoituna Skrivist Comics -sovellukseen",
+                armariumCta: "Tutustu: Armarium",
+                footerCopy: '© 2026 skriv.ist | Huolella tehty',
+                footerBy: 'Tekijä:',
+                footerPrivacy: 'Tietosuoja',
+                footerTerms: 'Ehdot',
+                footerSupport: 'Tuki',
+                footerSitemap: 'Sivukartta',
+                ariaLanguage: 'Vaihda kieli',
+                ariaTheme: 'Vaihda tumma tila',
+                ariaVideoBooks: 'Skrivist Books -esittelyvideo',
+                ariaVideoComics: 'Skrivist Comics -esittelyvideo',
+                ariaTrailerSwitch: 'Valitse esittelyvideo',
+                langLabel: 'Kieli',
+                pageTitle: "Skrivist — Rauhalliset EPUB-, PDF- ja sarjakuvalukijat ilman tiliä",
+                footerNavLabel: "Lakiasiat",
+                skipToContent: 'Siirry sisältöön',
+                label: 'FI'
+            },
+            sv: {
+                headline: 'Där berättelser <br><em>får andas.</em>',
+                heroWhat: "Gratis läsare för dina egna böcker och serier. Utan reklam, spårning, konton eller prenumerationer.",
+                subheadline: "Skrivist Books läser EPUB och PDF, Skrivist Comics tar dig genom serier ruta för ruta, och Armarium – en gratis biblioteksserver du kör hemma – ger båda tillgång till din samling.",
+                ctaButton: 'Upptäck Skrivist Books',
+                eyebrow: 'En lugn plats att läsa',
+                ctaNote: "Android och Windows · iPhone, iPad och Mac kommer snart",
+                ctaComics: 'Upptäck Skrivist Comics',
+                feature1Title: 'Ett lugnt rum',
+                feature1Desc: "Inga flöden, ingen reklam, inga sviter. Ställ in textstorleken och välj sidfärg, från vitt till natt. Books för iPhone, iPad och Android erbjuder även typsnitt, bland annat OpenDyslexic.",
+                feature2Title: "Helt i dina händer",
+                feature2Desc: "Dina böcker stannar på din enhet och öppnas utan uppkoppling. Books och Comics har inget konto att logga in på, och vi sparar ingen kopia av ditt bibliotek.",
+                feature2Note: "Vill du fortsätta på samma ställe på varje enhet? <a href=\"#armarium\">Armarium</a> synkar med Comics och med Books på iPhone, iPad och Android.",
+                feature3Title: "Öppna kataloger",
+                feature3Desc: "Hämta DRM-fria filer från dina egna mappar, eller bläddra i OPDS-kataloger och ladda ner direkt till din hylla.",
+                trailerTitle: "Se läsarna i aktion",
+                readersTitle: "Välj din läsare",
+                bundleNote: "Vi planerar att erbjuda båda upplåsningarna tillsammans för US$9.99 där butikerna stöder det. På Windows låses varje läsare upp separat.",
+                planBooksPrice: "Gratis",
+                planBooksPeriod: "Alla funktioner är gratis. Betala US$3.99 en gång för att slippa påminnelser.",
+                featBooks1: "EPUB och PDF",
+                featBooks2: "OPDS-kataloger och Armarium-bibliotek",
+                featBooks3: "Din egen Dropbox på mobil och surfplatta",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: 'Om Skrivist Books',
+                planComicsPrice: "Gratis",
+                planComicsPeriod: "Alla funktioner är gratis. Betala US$7.99 en gång för att slippa påminnelser.",
+                featComics1: "Guidad vy: hittar rutorna och går igenom dem en i taget",
+                featComics2: 'CBZ, CBR och PDF',
+                featComics3: "OPDS-kataloger och Armarium-bibliotek",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: 'Om Skrivist Comics',
+                armariumTitle: "Din egen biblioteks&shy;server",
+                armariumLead: "Armarium är en liten server för böckerna och serierna du redan har, i vanliga mappar eller Calibre-bibliotek. Kör den hemma och koppla ihop Skrivist med en QR-kod.",
+                armarium1: "Gratis och öppen källkod",
+                armarium2: "Ingen reklam, ingen spårning",
+                armariumBrowse: "Sök i webbläsaren eller bläddra i katalogen i en OPDS-läsare. Dina originalfiler förblir orörda.",
+                armarium3: "Dina böcker och läsframsteg, synkade med Skrivist Books för iPhone, iPad och Android",
+                armarium4: "Dina serier, läsframsteg och rutjusteringar, synkade med Skrivist Comics",
+                armariumCta: "Upptäck Armarium",
+                footerCopy: '© 2026 skriv.ist | Gjort med omtanke',
+                footerBy: 'Av',
+                footerPrivacy: 'Integritet',
+                footerTerms: 'Villkor',
+                footerSupport: 'Support',
+                footerSitemap: 'Webbplatskarta',
+                ariaLanguage: 'Byt språk',
+                ariaTheme: 'Växla mörkt läge',
+                ariaVideoBooks: 'Trailer för Skrivist Books',
+                ariaVideoComics: 'Trailer för Skrivist Comics',
+                ariaTrailerSwitch: 'Välj en trailer',
+                langLabel: 'Språk',
+                pageTitle: "Skrivist — Lugna läsare för EPUB, PDF och serier, utan konto",
+                footerNavLabel: "Juridiskt",
+                skipToContent: 'Hoppa till innehållet',
+                label: 'SV'
+            },
+            nb: {
+                headline: 'Der historier <br><em>får puste.</em>',
+                heroWhat: "Gratis lesere for dine egne bøker og tegneserier. Uten reklame, sporing, kontoer eller abonnementer.",
+                subheadline: "Skrivist Books leser EPUB og PDF, Skrivist Comics tar deg gjennom tegneserier rute for rute, og Armarium – en gratis biblioteksserver du kjører hjemme – gjør samlingen din tilgjengelig for begge.",
+                ctaButton: 'Møt Skrivist Books',
+                eyebrow: 'Et rolig sted å lese',
+                ctaNote: "Android og Windows · iPhone, iPad og Mac kommer snart",
+                ctaComics: 'Møt Skrivist Comics',
+                feature1Title: 'Et rolig rom',
+                feature1Desc: "Ingen strømmer, ingen reklame, ingen rekker å holde ved like. Juster tekststørrelsen og velg en sidefarge, fra hvitt til natt. Books for iPhone, iPad og Android har også skrifttyper, blant annet OpenDyslexic.",
+                feature2Title: "Helt ditt eget",
+                feature2Desc: "Bøkene dine blir på enheten din og åpnes uten nett. Books og Comics har ingen konto å logge inn på, og vi lagrer ingen kopi av biblioteket ditt.",
+                feature2Note: "Vil du fortsette der du slapp på alle enheter? <a href=\"#armarium\">Armarium</a> synkroniserer med Comics, og med Books på iPhone, iPad og Android.",
+                feature3Title: "Åpne kataloger",
+                feature3Desc: "Hent DRM-frie filer fra dine egne mapper, eller bla i OPDS-kataloger og last ned rett til hyllen din.",
+                trailerTitle: "Se leserne i aksjon",
+                readersTitle: "Velg din leser",
+                bundleNote: "Vi planlegger å tilby begge opplåsingene samlet for US$9.99 der butikkene støtter det. På Windows låses hver leser opp hver for seg.",
+                planBooksPrice: "Gratis",
+                planBooksPeriod: "Alle funksjoner er gratis. Betal US$3.99 én gang for å fjerne påminnelser.",
+                featBooks1: "EPUB og PDF",
+                featBooks2: "OPDS-kataloger og Armarium-biblioteker",
+                featBooks3: "Din egen Dropbox på mobil og nettbrett",
+                featBooks4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.books\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9n3p08vpkz6s\">Microsoft Store</a>",
+                ctaBooksCard: 'Om Skrivist Books',
+                planComicsPrice: "Gratis",
+                planComicsPeriod: "Alle funksjoner er gratis. Betal US$7.99 én gang for å fjerne påminnelser.",
+                featComics1: "Veiledet visning: finner rutene og går gjennom dem én etter én",
+                featComics2: 'CBZ, CBR og PDF',
+                featComics3: "OPDS-kataloger og Armarium-biblioteker",
+                featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
+                ctaComicsCard: 'Om Skrivist Comics',
+                armariumTitle: "Din egen biblioteks&shy;server",
+                armariumLead: "Armarium er en liten server for bøkene og tegneseriene du allerede har, i vanlige mapper eller Calibre-biblioteker. Kjør den hjemme og koble til Skrivist med en QR-kode.",
+                armarium1: "Gratis og åpen kildekode",
+                armarium2: "Ingen reklame, ingen sporing",
+                armariumBrowse: "Søk i nettleseren eller bla i katalogen i en OPDS-leser. Originalfilene dine forblir urørt.",
+                armarium3: "Bøkene dine og lesefremdriften, synkronisert med Skrivist Books for iPhone, iPad og Android",
+                armarium4: "Tegneseriene dine, lesefremdriften og rutejusteringer, synkronisert med Skrivist Comics",
+                armariumCta: "Møt Armarium",
+                footerCopy: '© 2026 skriv.ist | Laget med omtanke',
+                footerBy: 'Av',
+                footerPrivacy: 'Personvern',
+                footerTerms: 'Vilkår',
+                footerSupport: 'Støtte',
+                footerSitemap: 'Nettstedskart',
+                ariaLanguage: 'Bytt språk',
+                ariaTheme: 'Slå av eller på mørk modus',
+                ariaVideoBooks: 'Trailer for Skrivist Books',
+                ariaVideoComics: 'Trailer for Skrivist Comics',
+                ariaTrailerSwitch: 'Velg en trailer',
+                langLabel: 'Språk',
+                pageTitle: "Skrivist — Rolige lesere for EPUB, PDF og tegneserier, uten konto",
+                footerNavLabel: "Juridisk",
+                skipToContent: 'Hopp til innhold',
+                label: 'NO'
             }
         };
 
@@ -935,6 +1294,9 @@
            media/skrivist-{books|comics}-{lang}[-vertical].{mp4,jpg,vtt}. */
         var heroPortraitMq = window.matchMedia('(max-width: 600px)');
 
+        /* Rendered trailers exist for these 7 locales; others fall back to English. */
+        var VIDEO_LANGS = { en: 'en', ja: 'ja', tr: 'tr', es: 'es', pt: 'pt', de: 'de', fr: 'fr' };
+
         function updateHeroVideo() {
             var videoEl = document.getElementById('heroVideo');
             var sourceEl = document.getElementById('heroVideoSource');
@@ -942,8 +1304,9 @@
             var ariaKey = currentTrailer === 'comics' ? 'ariaVideoComics' : 'ariaVideoBooks';
             videoEl.setAttribute('data-i18n-aria', ariaKey);
             if (T[currentLang] && T[currentLang][ariaKey]) videoEl.setAttribute('aria-label', T[currentLang][ariaKey]);
+            var videoLang = VIDEO_LANGS[currentLang] || 'en';
             var suffix = heroPortraitMq.matches ? '-vertical' : '';
-            var base = '/media/skrivist-' + currentTrailer + '-' + currentLang + suffix;
+            var base = '/media/skrivist-' + currentTrailer + '-' + videoLang + suffix;
             var newSrc = base + '.mp4';
             if (sourceEl.getAttribute('src') === newSrc) return;
             videoEl.classList.remove('cut-kept');
@@ -967,8 +1330,8 @@
                     newTrack.setAttribute('id', 'heroVideoTrack');
                     newTrack.setAttribute('kind', 'captions');
                     newTrack.setAttribute('src', base + '.vtt');
-                    newTrack.setAttribute('srclang', currentLang);
-                    var opt = picker.querySelector('.lang-option[data-lang="' + currentLang + '"]');
+                    newTrack.setAttribute('srclang', videoLang);
+                    var opt = picker.querySelector('.lang-option[data-lang="' + videoLang + '"]');
                     if (opt) newTrack.setAttribute('label', opt.textContent);
                     newTrack.default = prevMode === 'showing';
                     trackEl.parentNode.replaceChild(newTrack, trackEl);
@@ -1076,7 +1439,7 @@
 
         /* Focus model: the options are held out of the tab order
            (tabindex="-1" in the markup), so Tab enters the picker at the
-           toggle and leaves it in one press instead of walking all seven
+           toggle and leaves it in one press instead of walking all thirteen
            languages. Real DOM focus roves between the options here, which is
            what exposes the active one — and its position within the menu —
            to assistive tech. Wraps; when focus isn't on an option yet (e.g.
