@@ -261,13 +261,28 @@
     <!-- Anti-flash: apply stored theme before render -->
     <script>
     (function() {
+        // Reader sites have separate storage. Accept only known preferences.
+        var url = new URL(location.href);
+        var theme = url.searchParams.get('theme');
+        var locale = url.searchParams.get('lang');
         var t = null;
         try { t = localStorage.getItem('skrivist-theme'); } catch(e) {}
-        if (t) document.documentElement.setAttribute('data-theme', t);
+        if (theme === 'light' || theme === 'dark' || theme === 'auto') {
+            t = theme === 'auto' ? '' : theme;
+            try { localStorage.setItem('skrivist-theme', t); } catch(e) {}
+        }
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
         var l = null;
         try { l = localStorage.getItem('skrivist-lang'); } catch(e) {}
-        if (l && ['en', 'ja', 'tr', 'es', 'pt', 'de', 'fr'].indexOf(l) !== -1) {
+        var supported = ['en', 'ja', 'tr', 'es', 'pt', 'de', 'fr'];
+        if (supported.indexOf(locale) !== -1) l = locale;
+        if (supported.indexOf(l) !== -1) {
             document.documentElement.setAttribute('lang', l);
+        }
+        if (theme || locale) {
+            url.searchParams.delete('theme');
+            url.searchParams.delete('lang');
+            history.replaceState(null, '', url);
         }
     })();
     </script>
@@ -283,7 +298,7 @@
           <path d="M18 10Q12 5 3 6v22q9-1 15 3 6-4 15-3V6q-9-1-15 4v21"/>
           <path fill="#cc623e" stroke="none" d="M22 5l6-2v16l-3-2-3 3z"/>
         </svg>Skrivist</a>
-      <nav class="family" lang="en"><a href="https://books.skriv.ist/">Books</a><a href="https://comics.skriv.ist/">Comics</a><a href="https://armarium.skriv.ist/">Armarium</a></nav>
+      <nav class="family" lang="en"><a data-reader href="https://books.skriv.ist/">Books</a><a data-reader href="https://comics.skriv.ist/">Comics</a><a href="https://armarium.skriv.ist/">Armarium</a></nav>
             <div class="lang-picker" id="langPicker">
                 <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="menu" aria-expanded="false" aria-controls="langDropdown">
                     <span id="langLabel">EN</span>
@@ -326,8 +341,8 @@
                 <h1 data-i18n="headline">Where stories <br><em>find their breath.</em></h1>
                 <p class="lede hero-what" data-i18n="heroWhat">Free readers for your own books and comics. No ads, tracking, accounts or subscriptions.</p>
                 <div class="cta-group">
-                    <a href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
-                    <a href="https://comics.skriv.ist" class="app-btn" data-i18n="ctaComics">Meet Skrivist Comics</a>
+                    <a data-reader href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
+                    <a data-reader href="https://comics.skriv.ist" class="app-btn" data-i18n="ctaComics">Meet Skrivist Comics</a>
                 </div>
                 <p class="cta-note" data-i18n="ctaNote">Android &amp; Windows · iPhone, iPad &amp; Mac coming soon</p>
               </div>
@@ -455,7 +470,7 @@
                             <li data-i18n="featBooks3">Your own Dropbox on phones and tablets</li>
                             <li data-i18n="featBooks4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.books">Google Play</a> · <a href="https://apps.microsoft.com/detail/9n3p08vpkz6s">Microsoft Store</a></li>
                         </ul>
-                        <a href="https://books.skriv.ist" class="plan-cta primary" data-i18n="ctaBooksCard">About Skrivist Books</a>
+                        <a data-reader href="https://books.skriv.ist" class="plan-cta primary" data-i18n="ctaBooksCard">About Skrivist Books</a>
                     </div>
 
                     <!-- Comics -->
@@ -469,7 +484,7 @@
                             <li data-i18n="featComics3">OPDS catalogues and Armarium libraries</li>
                             <li data-i18n="featComics4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.comics">Google Play</a> · <a href="https://apps.microsoft.com/detail/9nt60z7fgcx6">Microsoft Store</a></li>
                         </ul>
-                        <a href="https://comics.skriv.ist" class="plan-cta secondary" data-i18n="ctaComicsCard">About Skrivist Comics</a>
+                        <a data-reader href="https://comics.skriv.ist" class="plan-cta secondary" data-i18n="ctaComicsCard">About Skrivist Comics</a>
                     </div>
                 </div>
             </section>
@@ -968,6 +983,17 @@
             videoEl.load();
         }
 
+        function syncReaderLinks() {
+            document.querySelectorAll('a[data-reader]').forEach(function(link) {
+                var url = new URL(link.href);
+                url.pathname = currentLang === 'en' ? '/' : '/' + currentLang + '/';
+                if (currentLang === 'en') url.searchParams.set('lang', 'en');
+                else url.searchParams.delete('lang');
+                url.searchParams.set('theme', document.documentElement.dataset.theme || 'auto');
+                link.href = url;
+            });
+        }
+
         function applyLang(lang) {
             if (!T[lang]) return;
             currentLang = lang;
@@ -1022,6 +1048,7 @@
                 }
             }
 
+            syncReaderLinks();
             try { localStorage.setItem('skrivist-lang', lang); } catch(e) {}
         }
 
@@ -1121,11 +1148,7 @@
             setPickerOpen(false);
         });
 
-        /* Restore stored language, or apply English so integration
-           links and aria-labels land even on a first visit. */
-        var storedLang = null;
-        try { storedLang = localStorage.getItem('skrivist-lang'); } catch(e) {}
-        applyLang((storedLang && T[storedLang]) ? storedLang : 'en');
+        applyLang(document.documentElement.lang);
 
         /* Keep the hero video orientation in sync with the viewport, but not
            under someone watching: load() would send a trailer that is playing,
@@ -1199,6 +1222,7 @@
             var next = current === 'dark' ? 'light' : 'dark';
 
             root.setAttribute('data-theme', next);
+            syncReaderLinks();
             syncThemePressed();
             try { localStorage.setItem('skrivist-theme', next); } catch(e) {}
 

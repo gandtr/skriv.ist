@@ -45,7 +45,7 @@
 
 ## Design System
 
-The three homepages share a paper background, dark green ink, Georgia headings, a family navigation bar and an inline illustrated book. Keep the illustrations decorative. Books and Comics use system colour preferences. The main page also has a manual toggle.
+The three homepages share a paper background, dark green ink, Georgia headings, a family navigation bar and an inline illustrated book. Keep the illustrations decorative. All three pages follow the system colour preference until the user toggles the theme. Reader links pass the language by path and the theme by query string. The homepage accepts lang and theme parameters on return.
 
 **Theme System:** Light and dark themes via CSS custom properties on `:root`. Three-state logic:
 - No `data-theme` attribute: follows OS preference via `prefers-color-scheme`
