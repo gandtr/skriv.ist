@@ -309,7 +309,7 @@
           <path d="M18 10Q12 5 3 6v22q9-1 15 3 6-4 15-3V6q-9-1-15 4v21"/>
           <path fill="#cc623e" stroke="none" d="M22 5l6-2v16l-3-2-3 3z"/>
         </svg>Skrivist</a>
-      <nav class="family" lang="en"><a data-reader href="https://books.skriv.ist/">Books</a><a data-reader href="https://comics.skriv.ist/">Comics</a><a href="https://armarium.skriv.ist/">Armarium</a></nav>
+      <nav class="family" lang="en"><a data-reader href="https://books.skriv.ist/">Books</a><a data-reader href="https://comics.skriv.ist/">Comics</a><a data-site href="https://armarium.skriv.ist/">Armarium</a></nav>
             <div class="lang-picker" id="langPicker">
                 <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="menu" aria-expanded="false" aria-controls="langDropdown">
                     <span id="langLabel">EN</span>
@@ -511,7 +511,7 @@
                     <p class="eyebrow" lang="en">Armarium</p>
                     <h2 data-i18n="armariumTitle">Your Own Library Server</h2>
                     <p data-i18n="armariumLead">Armarium is a small server for the books and comics you already have, in plain folders or Calibre libraries. Run it at home and pair Skrivist with a QR code.</p>
-                    <a href="https://armarium.skriv.ist/" class="armarium-cta" data-i18n="armariumCta">Meet Armarium</a>
+                    <a data-site href="https://armarium.skriv.ist/" class="armarium-cta" data-i18n="armariumCta">Meet Armarium</a>
                 </div>
                 <ul>
                     <li><span data-i18n="armarium1">Free and open source</span> · <span data-i18n="armarium2">No ads, no tracking</span></li>
@@ -1347,12 +1347,19 @@
         }
 
         function syncReaderLinks() {
+            var theme = document.documentElement.dataset.theme || 'auto';
             document.querySelectorAll('a[data-reader]').forEach(function(link) {
                 var url = new URL(link.href);
                 url.pathname = currentLang === 'en' ? '/' : '/' + currentLang + '/';
                 if (currentLang === 'en') url.searchParams.set('lang', 'en');
                 else url.searchParams.delete('lang');
-                url.searchParams.set('theme', document.documentElement.dataset.theme || 'auto');
+                url.searchParams.set('theme', theme);
+                link.href = url;
+            });
+            document.querySelectorAll('a[data-site]').forEach(function(link) {
+                var url = new URL(link.href);
+                url.searchParams.set('lang', currentLang);
+                url.searchParams.set('theme', theme);
                 link.href = url;
             });
         }
