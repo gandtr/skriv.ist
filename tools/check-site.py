@@ -3,7 +3,7 @@
 
 No dependencies beyond Python 3. Exits non-zero and lists every problem it finds:
 - every page parses with balanced tags, and every internal link points at a file;
-- i18n: the 7 locales of `T` in index.html have the same keys, every data-i18n /
+- i18n: the 13 locales of `T` in index.html have the same keys, every data-i18n /
   data-i18n-aria key exists, the HTML fallback text equals the English string, and the
   English pageTitle equals <title>;
 - colours: no CSS rule hard-codes a colour (only custom properties do), and the text,
@@ -41,7 +41,8 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["index.html", "privacy.html", "terms.html", "support.html", "404.html", "sitemap/index.html"]
-LOCALES = ["en", "ja", "tr", "es", "pt", "de", "fr"]
+LOCALES = ["en", "ja", "tr", "es", "pt", "de", "fr", "it", "zh", "ru", "fi", "sv", "nb"]
+MEDIA_LOCALES = ["en", "ja", "tr", "es", "pt", "de", "fr"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SITE = "https://skriv.ist/"
 # Served at the root besides the pages: crawlers, icons, manifest and the Pages headers.
@@ -151,7 +152,7 @@ def tree_problems(base):
             if internal_target(link, base) is False:
                 out.append(f"{rel}: {link} points at no file")
     for video in ("books", "comics"):
-        for loc in LOCALES:
+        for loc in MEDIA_LOCALES:
             for suffix in ("", "-vertical"):
                 for ext in ("mp4", "jpg", "vtt"):
                     rel = f"media/skrivist-{video}-{loc}{suffix}.{ext}"
@@ -676,7 +677,7 @@ for m in re.finditer(r"(?=<(\w+)\b([^>]*)>(.*?)</\1>)", index, re.S):
 # build other than the T strings), anything loaded from outside index.html, the markup and
 # text themselves, fonts and typography (font, letter- and word-spacing, text-transform),
 # browser defaults, box geometry (line-clamp included), and the rendered result. Only a
-# rendered check (Chromium at 320-1440px, all 7 locales, ja also without auto-phrase) covers
+# rendered check (Chromium at 320-1440px, all 13 locales, ja also without auto-phrase) covers
 # those; it is left to the owner.
 #
 # To change anything listed here: re-measure in Chromium as above, then update the list.
