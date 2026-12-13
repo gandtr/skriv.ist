@@ -5,7 +5,9 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
 - every page parses with balanced tags, and every internal link points at a file;
 - i18n: the 13 locales of `T` in index.html have the same keys, every data-i18n /
   data-i18n-aria key exists, the HTML fallback text equals the English string, and the
-  English pageTitle equals <title>;
+  English pageTitle equals <title>; the head's supported list and the picker hold the 13 locales,
+  VIDEO_LANGS the 7 trailer locales; no translation is empty, left in English, or differs from
+  the English in markup or prices;
 - colours: no CSS rule hard-codes a colour (only custom properties do), and the text,
   link and accent-text tokens reach 4.5:1 on their surfaces in light and dark;
 - Books' typeface and position-sync claims name iPhone, iPad and Android in every locale;
@@ -204,6 +206,36 @@ for i, loc in enumerate(LOCALES):
 for loc in LOCALES[1:]:
     for k in sorted(locale_keys["en"] ^ locale_keys[loc]):
         fail(f"index.html: key {k} is in {'en' if k in locale_keys['en'] else loc} but not {loc if k in locale_keys['en'] else 'en'}")
+# i18n audit 2026-12-13: the language set is the same everywhere it is declared, and every
+# translation keeps the English string's markup (links with their targets, <br>, <em>) and
+# prices, is not empty, and is not left in English unless the English is a name or a word the
+# language uses as it is (SAME_AS_EN). <span> wrappers (.nb phrases, lang="en" brands) and
+# entities such as &shy; may differ.
+_head_langs = re.search(r"var supported = \[([^\]]*)\]", index)
+if not _head_langs or re.findall(r"'(\w+)'", _head_langs.group(1)) != LOCALES:
+    fail("index.html: the supported list in <head> is not the 13 locales in order")
+if re.findall(r'class="lang-option[^"]*"[^>]*data-lang="(\w+)"', index) != LOCALES:
+    fail("index.html: the language picker does not offer the 13 locales in order")
+_video = re.search(r"var VIDEO_LANGS = \{([^}]*)\}", index)
+if not _video or re.findall(r"(\w+): '(\w+)'", _video.group(1)) != [(m, m) for m in MEDIA_LOCALES]:
+    fail("index.html: VIDEO_LANGS is not the 7 trailer locales")
+SAME_AS_EN = {"featBooks4": set(LOCALES), "featComics4": set(LOCALES), "footerNavLabel": {"es", "pt"},
+              "footerSupport": {"de", "fr", "sv"}, "footerSitemap": {"de"}, "footerPrivacy": {"it"}}
+_MARKUP = re.compile(r"<(?!/?span\b)[^>]+>")
+_PRICE = re.compile(r"US\$\d+\.\d\d")
+for loc in LOCALES[1:]:
+    for k, v in locale_strings[loc].items():
+        en = locale_strings["en"].get(k)
+        if en is None:
+            continue
+        if not v.strip():
+            fail(f"index.html: {loc}.{k} is empty")
+        if v == en and loc not in SAME_AS_EN.get(k, ()):
+            fail(f"index.html: {loc}.{k} is still the English string")
+        if sorted(_MARKUP.findall(v)) != sorted(_MARKUP.findall(en)):
+            fail(f"index.html: {loc}.{k} has other markup than T.en.{k}")
+        if sorted(_PRICE.findall(v)) != sorted(_PRICE.findall(en)):
+            fail(f"index.html: {loc}.{k} states other prices than T.en.{k}")
 for attr in ("data-i18n", "data-i18n-aria"):
     for k in set(re.findall(attr + r'="(\w+)"', index)):
         if k not in locale_keys["en"]:
@@ -1434,10 +1466,10 @@ for edits, should_fail in GUARD_CASES if not layout_problems(index) else []:
         fail(f"check-site.py self-test (case {GUARD_CASES.index((edits, should_fail)) + 1}) "
              f"{'passes' if should_fail else 'fails'} the layout guards" + (f": {found[0]}" if found else ""))
 
-# SITE3-5: every locale but ja needs a space before <br> so the words do not run together
-# when the phone rule hides it.
+# SITE3-5: every locale but ja and zh needs a space before <br> so the words do not run together
+# when the phone rule hides it. Chinese, like Japanese, has no spaces between words.
 for loc in LOCALES:
-    if loc != "ja" and re.search(r"\S<br>", locale_strings[loc].get("headline", "")):
+    if loc not in ("ja", "zh") and re.search(r"\S<br>", locale_strings[loc].get("headline", "")):
         fail(f"index.html: {loc}.headline needs a space before <br>, or two words join when it is hidden on phones")
 # SITE3-4: the phrases that ended up alone on a line where auto-phrase is missing are kept
 # whole in .nb.
