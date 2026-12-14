@@ -48,7 +48,8 @@ MEDIA_LOCALES = ["en", "ja", "tr", "es", "pt", "de", "fr"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SITE = "https://skriv.ist/"
 # Served at the root besides the pages: crawlers, icons, manifest and the Pages headers.
-ROOT_FILES = ["robots.txt", "sitemap.xml", "llms.txt", "favicon.ico", "apple-touch-icon.png", "site.webmanifest", "_headers"]
+ROOT_FILES = ["robots.txt", "sitemap.xml", "llms.txt", "favicon.ico", "apple-touch-icon.png", "site.webmanifest", "_headers",
+              "fonts/fonts.css", "fonts/OFL-PlayfairDisplay.txt", "fonts/OFL-Lato.txt"]
 problems = []
 
 
@@ -153,6 +154,14 @@ def tree_problems(base):
             link = link[0] or link[1]
             if internal_target(link, base) is False:
                 out.append(f"{rel}: {link} points at no file")
+    # Self-hosted fonts: every url(/fonts/...) in a page's styles or in fonts/fonts.css.
+    for rel in PAGES + ["fonts/fonts.css"]:
+        if not os.path.isfile(os.path.join(base, rel)):
+            continue
+        with open(os.path.join(base, rel), encoding="utf-8") as f:
+            for font in re.findall(r"url\((/fonts/[^)\s]+)\)", f.read()):
+                if not os.path.isfile(os.path.join(base, font.lstrip("/"))):
+                    out.append(f"{rel}: font {font} points at no file")
     for video in ("books", "comics"):
         for loc in MEDIA_LOCALES:
             for suffix in ("", "-vertical"):
