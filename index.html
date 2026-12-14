@@ -101,161 +101,362 @@
 }
     </script>
 
+    <link rel="preload" href="/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
     <style>
+    /* Scriptorium (2026-12): paper, ink and three bookmark ribbons. Every colour is a
+       token here; rules only use var(). Light, forced dark and OS dark blocks must match. */
     :root, [data-theme="light"] {
-      --bg: #faf7ee;
-      --ink: #173934;
-      --accent: #246450;
-      --surface: #fffcf5;
-      --line: #d3d8c9;
-      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
-      --shadow: 0 12px 32px rgba(16,36,31,.13);
-      --ink-soft: #455b53;
-      --bg-gradient-1: #faf7ee;
-      --bg-gradient-2: #faf7ee;
-      --bg-gradient-3: #faf7ee;
-      --surface-primary: #fffcf5;
-      --text-secondary: #455b53;
-      --text-tertiary: #455b53;
-      --link-color: #246450;
-      --accent-text: #246450;
+      --paper: #F3EEE3;
+      --band: #EAE3D4;
+      --card: #FBF7EE;
+      --ink: #1E2723;
+      --ink-2: #4A524D;
+      --muted: #5E635C;
+      --rule: #D6CCB8;
+      --rule-strong: #C9BEA8;
+      --books: #2E5B47;
+      --books-text: #2E5B47;
+      --comics: #C2452D;
+      --comics-text: #A83A25;
+      --brass: #B4842A;
+      --brass-light: #D9AE57;
+      --brass-deep: #8C6A2A;
+      --slate: #3F4A45;
+      --night: #1B1D1C;
+      --night-ink: #F3EEE3;
+      --night-ink-2: #B9B4A8;
+      --night-muted: #8F8A7E;
+      --night-rule: #4A473F;
+      --on-night-brass: #D9AE57;
+      --on-books: #F3EEE3;
+      --on-books-2: #CFE0D3;
+      --on-books-rule: #4E7A65;
+      --on-comics: #FFF6EE;
+      --sheet: #F6F0E2;
+      --sheet-line: #CFC6B4;
+      --phone: #141A17;
+      --phone-shadow: rgba(14, 26, 20, .33);
+      --panel-paper: #FFF6EE;
+      --panel-a: #E9B3A3;
+      --panel-b: #F0C7BA;
+      --panel-ink: #1E2723;
+      --menu-shadow: rgba(30, 39, 35, .16);
     }
     [data-theme="dark"] {
-      --bg: #192320;
-      --ink: #f7f1df;
-      --accent: #a4d5bc;
-      --surface: #22312c;
-      --line: #41524a;
-      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
-      --shadow: 0 12px 32px rgba(16,36,31,.13);
-      --ink-soft: #c1ccc4;
-      --bg-gradient-1: #192320;
-      --bg-gradient-2: #192320;
-      --bg-gradient-3: #192320;
-      --surface-primary: #22312c;
-      --text-secondary: #c1ccc4;
-      --text-tertiary: #c1ccc4;
-      --link-color: #a4d5bc;
-      --accent-text: #a4d5bc;
+      --paper: #17191A;
+      --band: #1F2221;
+      --card: #262927;
+      --ink: #EDE6D8;
+      --ink-2: #B9B4A8;
+      --muted: #9C978B;
+      --rule: #33312C;
+      --rule-strong: #4A473F;
+      --books: #2E5B47;
+      --books-text: #7FB08F;
+      --comics: #C2452D;
+      --comics-text: #E2664B;
+      --brass: #B4842A;
+      --brass-light: #D9AE57;
+      --brass-deep: #8C6A2A;
+      --slate: #3F4A45;
+      --night: #0E100F;
+      --night-ink: #EDE6D8;
+      --night-ink-2: #B9B4A8;
+      --night-muted: #8F8A7E;
+      --night-rule: #4A473F;
+      --on-night-brass: #D9AE57;
+      --on-books: #F3EEE3;
+      --on-books-2: #CFE0D3;
+      --on-books-rule: #4E7A65;
+      --on-comics: #FFF6EE;
+      --sheet: #1C2420;
+      --sheet-line: #3E4842;
+      --phone: #2B302D;
+      --phone-shadow: rgba(0, 0, 0, .45);
+      --panel-paper: #FFF6EE;
+      --panel-a: #E9B3A3;
+      --panel-b: #F0C7BA;
+      --panel-ink: #1E2723;
+      --menu-shadow: rgba(0, 0, 0, .5);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-      --bg: #192320;
-      --ink: #f7f1df;
-      --accent: #a4d5bc;
-      --surface: #22312c;
-      --line: #41524a;
-      --print-shadow: 0 18px 14px rgba(36,45,40,.14);
-      --shadow: 0 12px 32px rgba(16,36,31,.13);
-      --ink-soft: #c1ccc4;
-      --bg-gradient-1: #192320;
-      --bg-gradient-2: #192320;
-      --bg-gradient-3: #192320;
-      --surface-primary: #22312c;
-      --text-secondary: #c1ccc4;
-      --text-tertiary: #c1ccc4;
-      --link-color: #a4d5bc;
-      --accent-text: #a4d5bc;
+      --paper: #17191A;
+      --band: #1F2221;
+      --card: #262927;
+      --ink: #EDE6D8;
+      --ink-2: #B9B4A8;
+      --muted: #9C978B;
+      --rule: #33312C;
+      --rule-strong: #4A473F;
+      --books: #2E5B47;
+      --books-text: #7FB08F;
+      --comics: #C2452D;
+      --comics-text: #E2664B;
+      --brass: #B4842A;
+      --brass-light: #D9AE57;
+      --brass-deep: #8C6A2A;
+      --slate: #3F4A45;
+      --night: #0E100F;
+      --night-ink: #EDE6D8;
+      --night-ink-2: #B9B4A8;
+      --night-muted: #8F8A7E;
+      --night-rule: #4A473F;
+      --on-night-brass: #D9AE57;
+      --on-books: #F3EEE3;
+      --on-books-2: #CFE0D3;
+      --on-books-rule: #4E7A65;
+      --on-comics: #FFF6EE;
+      --sheet: #1C2420;
+      --sheet-line: #3E4842;
+      --phone: #2B302D;
+      --phone-shadow: rgba(0, 0, 0, .45);
+      --panel-paper: #FFF6EE;
+      --panel-a: #E9B3A3;
+      --panel-b: #F0C7BA;
+      --panel-ink: #1E2723;
+      --menu-shadow: rgba(0, 0, 0, .5);
     }
     }
-
+    :root {
+      color-scheme: light dark;
+      --serif: 'Playfair Display', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', Georgia, serif;
+      --sans: 'Lato', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans CJK JP', system-ui, sans-serif;
+      --gutter: clamp(1.25rem, 5.5vw, 5rem);
+      --ribbon-w: clamp(.85rem, 2.1vw, 1.875rem);
+      --ribbon-gap: clamp(.4rem, 1.1vw, 1rem);
+      --ribbon-right: clamp(0rem, 4.4vw, 3.9rem);
+      --ribbon-zone: clamp(4.5rem, 14vw, 13rem);
+      --section-pad: clamp(3.5rem, 7vw, 6.5rem);
+    }
+    :lang(zh) {
+      --serif: 'Playfair Display', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', Georgia, serif;
+      --sans: 'Lato', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif;
+    }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-latin-400-italic.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-latin-ext-400-italic.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/playfair-display-cyrillic-400-italic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/playfair-display-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/playfair-display-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/playfair-display-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+    @font-face { font-family: 'Lato'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/lato-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Lato'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/lato-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Lato'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/lato-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Lato'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/lato-latin-ext-700-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; }
-    a { color: var(--accent); text-underline-offset: .22em; }
-    :focus-visible, .hero-video:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    .wrap, .container { width: min(72rem, 90%); margin-inline: auto; }
-    .top { display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; border-bottom: 1px solid var(--line); }
-    .brand, .family a { color: var(--ink); text-decoration: none; }
-    .brand { display: inline-flex; align-items: center; gap: .55rem; font: bold 1.7rem Georgia, serif; letter-spacing: -.045em; margin-right: auto; }
-    .family { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.4rem); font-size: .97rem; }
-    .family a { padding: .6rem 0; }
-    .family a:hover, .family a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: .55rem; }
-    .hero { display: grid; grid-template-columns: 1.11fr 1fr; gap: 4%; align-items: center; padding-block: clamp(3rem, 6vw, 6rem); }
-    .hero > *, .trailer > * { min-width: 0; }
-    h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; line-height: 1.08; margin: 0; }
-    h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); letter-spacing: -.048em; overflow-wrap: break-word; }
-    h2 { font-size: clamp(1.9rem, 3.8vw, 2.8rem); max-width: 40rem; letter-spacing: -.035em; overflow-wrap: break-word; }
-    h3 { font-size: 1.45rem; overflow-wrap: break-word; }
-    em { font-weight: 400; color: var(--accent); }
-    .lede { font-size: clamp(1.1rem, 1.5vw, 1.25rem); color: var(--ink-soft); max-width: 31rem; margin: 1.35rem 0 0; }
-    .eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; font-weight: bold; color: var(--accent); margin: 0 0 1rem; }
-    .illustration { display: block; width: 100%; max-width: 36rem; margin: auto; filter: drop-shadow(var(--print-shadow)); }
-    section, footer { border-top: 1px solid var(--line); padding-block: clamp(2.75rem, 6vw, 5rem); }
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 2rem; }
-    .feature p, footer { color: var(--ink-soft); }
-    .feature p { margin: .8rem 0 0; }
-    .trailer { display: grid; grid-template-columns: .8fr 1.2fr; gap: 5%; align-items: center; }
-    video { display: block; width: 100%; height: auto; border-radius: .65rem; box-shadow: var(--shadow); background: var(--ink); }
-    footer { font-size: .94rem; padding-block: 2rem; }
-    footer nav { display: flex; flex-wrap: wrap; gap: .75rem 1.4rem; }
-    @media (max-width: 52rem) {
-      .hero, .trailer { grid-template-columns: 1fr; gap: 2rem; }
-      .illustration { max-width: 26rem; }
-      .lede { max-width: 38rem; }
-    }
-    @media (max-width: 38rem) {
-      .top { flex-wrap: wrap; gap: .25rem .6rem; padding-block: .8rem .25rem; }
-      .family { order: 3; width: 100%; justify-content: space-between; }
-      .hero { padding-block: 2.2rem; }
-    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: var(--books-text); text-underline-offset: .22em; }
+    :focus-visible, .hero-video:focus-visible { outline: 3px solid var(--books-text); outline-offset: 4px; }
+    :is(.card, .see-it, .closing, .site-footer) :focus-visible { outline-color: currentColor; }
+    .wrap { width: min(80rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; margin: 0; }
+    h1 { font-size: clamp(3rem, 8.4vw, 7.5rem); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; overflow-wrap: break-word; }
+    h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); letter-spacing: -.01em; overflow-wrap: break-word; }
+    h3 { font-size: clamp(1.75rem, 3vw, 2.375rem); overflow-wrap: break-word; }
+    em { font-style: italic; font-weight: 400; color: var(--books-text); }
+    :is(:lang(ja), :lang(zh)) :is(em, .price, .leave-row h3) { font-style: normal; }
+    p { margin: 0; }
+
+    .skip-link { position: fixed; top: -6rem; left: 1rem; padding: .6rem 1rem; background: var(--ink); color: var(--paper); z-index: 5; }
+    .skip-link:focus { top: 0; }
+
+    /* Navigation: wordmark left; family links, language and theme right, over a hairline. */
+    .top { border-bottom: 1px solid var(--rule); position: relative; z-index: 3; }
+    .top-row { display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; }
+    .brand { font: 700 1.75rem/1 var(--serif); color: var(--ink); text-decoration: none; margin-right: auto; }
+    .family { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); }
+    .family a { color: var(--ink); text-decoration: none; padding: .6rem 0; }
+    .family a:hover { color: var(--books-text); text-decoration: underline; text-underline-offset: .5rem; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--rule-strong); background: transparent; border-radius: 4px; }
+    button:hover { background: var(--band); }
+    .lang-picker { position: relative; margin-left: 1rem; }
+    .lang-picker-btn, .theme-toggle { height: 2.5rem; display: flex; gap: .6rem; align-items: center; justify-content: center; padding: 0 .75rem; font-size: .875rem; }
+    .lang-picker-btn svg { width: 12px; }
+    .lang-dropdown { display: none; position: absolute; top: 110%; right: 0; background: var(--card); border: 1px solid var(--rule); z-index: 4; box-shadow: 0 12px 32px var(--menu-shadow); padding: .5rem; border-radius: 6px; }
+    .open .lang-dropdown { display: grid; }
+    .lang-option { text-align: left; padding: .45rem 1rem; border: 0; }
+    .lang-option.active { background: var(--books); color: var(--on-books); }
+    .icon-sun, .theme-toggle[aria-pressed="true"] .icon-moon { display: none; }
+    .theme-toggle[aria-pressed="true"] .icon-sun { display: block; }
+
+    /* Hero: overline, the headline in two voices, two equal doors, and the ribbons. */
+    .hero-inner { position: relative; padding-block: clamp(3rem, 6vw, 5.25rem) clamp(4rem, 8vw, 8rem); }
+    .ribbons { position: absolute; top: 0; right: var(--ribbon-right); display: flex; align-items: flex-start; gap: var(--ribbon-gap); }
+    .ribbon { display: block; width: var(--ribbon-w); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
+    .ribbon-books { height: clamp(4.5rem, 20.8vw, 18.75rem); background: var(--books); }
+    .ribbon-comics { height: clamp(3.5rem, 16vw, 14.375rem); background: var(--comics); }
+    .ribbon-armarium { height: clamp(4rem, 18.3vw, 16.5rem); background: var(--brass); }
+    .eyebrow { font: 700 .875rem/1.4 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--books-text); margin: 0 0 1.4rem; }
+    .hero h1 { max-width: calc(100% - var(--ribbon-zone)); }
+    .lede { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.5; color: var(--ink-2); max-width: 37.5rem; margin-top: clamp(1.5rem, 3vw, 2.6rem); }
+    .cta-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+    .app-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.75rem; min-width: 15.5rem; padding: .7rem 2rem; border: 1.5px solid var(--books); border-radius: 4px; background: var(--books); color: var(--on-books); font-weight: 700; text-decoration: none; text-align: center; }
+    .app-btn::after { content: "\2060\2192"; position: relative; left: .35em; }
+    .app-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .app-btn.outline { background: transparent; border-color: var(--ink); color: var(--ink); }
+    .app-btn.outline:hover { background: var(--ink); color: var(--paper); }
+    .cta-note { font-size: .875rem; color: var(--muted); margin-top: 1.4rem; max-width: 34rem; }
+
+    /* Sections: a roman index, a Playfair title, hairlines between. */
+    .section { padding-block: var(--section-pad); }
+    .shelf > .wrap { border-top: 1px solid var(--rule); padding-top: clamp(3rem, 6vw, 5.5rem); }
+    .shelf { padding-top: 0; }
+    .section-index { font: 700 .8125rem/1.4 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.1rem; }
+    .section-lede { font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); line-height: 1.55; color: var(--ink-2); max-width: 42rem; margin-top: 1.5rem; }
+
+    /* I. The shelf: a bento of the three products. */
+    .bento { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); gap: 2rem; margin-top: clamp(2.5rem, 4.5vw, 3.75rem); }
+    .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head art" "body art"; grid-template-rows: auto 1fr; gap: 1.5rem 2rem; border-radius: 6px; padding: clamp(1.5rem, 3.3vw, 3rem); }
+    .card-head { grid-area: head; }
+    .card-body { grid-area: body; align-self: end; }
+    .card-art { grid-area: art; }
+    .card-books { grid-row: span 2; background: var(--books); color: var(--on-books); }
+    .card-books .card-art { align-self: center; }
+    .card-comics { background: var(--comics); color: var(--on-comics); }
+    .card-comics, .card-armarium { grid-template-areas: "head art" "body body"; grid-template-rows: auto auto; }
+    .card-armarium { background: var(--night); color: var(--night-ink); }
+    .card-armarium .card-art { align-self: end; }
+    .card-comics h3, .card-armarium h3 { font-size: clamp(1.75rem, 2.4vw, 2.375rem); }
+    .card-comics, .card-armarium { column-gap: 1.25rem; }
+    .overline { font: 700 .8125rem/1.4 var(--sans); letter-spacing: .22em; text-transform: uppercase; margin-bottom: .9rem; }
+    .card-books .overline { color: var(--on-books-2); }
+    .card-armarium .overline { color: var(--on-night-brass); }
+    .card h3 em { color: inherit; }
+    .card-books h3 { font-size: clamp(2.25rem, 3.8vw, 3.25rem); }
+    .card-armarium h3 em, .card-armarium .card-link { color: var(--on-night-brass); }
+    .card-text { font-size: 1rem; line-height: 1.55; }
+    .card-books .card-text, .card-books .card-list { color: var(--on-books-2); }
+    .card-armarium .card-text, .card-armarium .card-list { color: var(--night-ink-2); }
+    .card-list { list-style: none; padding: 0; margin: 1rem 0 0; font-size: .9375rem; line-height: 1.5; }
+    .card-list li { padding: .6rem 0; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+    .card-list a { color: inherit; }
+    .card-link { display: inline-block; margin-top: 1.5rem; color: inherit; font-weight: 700; text-decoration: none; }
+    .card-link::after { content: "\00a0\2192"; }
+    .card-link:hover { text-decoration: underline; }
+
+    /* The phone in the Books card: a page of type, drawn in CSS. */
+    .phone { width: clamp(11rem, 21vw, 18.75rem); aspect-ratio: 300 / 620; padding: 4%; border-radius: 13% / 6.3%; background: var(--phone); box-shadow: 0 30px 60px var(--phone-shadow); }
+    .sheet { display: flex; flex-direction: column; gap: 3.2%; height: 100%; padding: 16% 10% 8%; border-radius: 11% / 5.2%; background: var(--sheet); }
+    .ln { display: block; height: 1%; min-height: 3px; border-radius: 3px; background: var(--sheet-line); }
+    .ln-kicker { width: 34%; margin: 0 auto 2%; }
+    .ln-title { width: 62%; height: 2.2%; margin: 0 auto 8%; background: var(--books); }
+    .ln-short { width: 72%; }
+    .ln-mid { width: 88%; }
+    .ln-gap { margin-top: 5%; }
+    .ln-folio { width: 22%; margin: auto auto 0; }
+
+    /* The comic page in the Comics card, with guided view framing one panel. */
+    .comic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.15fr 1fr; gap: 6%; width: 7.5rem; aspect-ratio: 172 / 324; padding: 6%; border-radius: 3px; background: var(--panel-paper); }
+    .panel { display: block; background: var(--panel-a); }
+    .panel-wide { grid-column: span 2; }
+    .panel-b { background: var(--panel-b); }
+    .panel-focus { outline: 3px solid var(--panel-ink); outline-offset: 3px; }
+
+    /* Brass-lit spines in the Armarium card. */
+    .spines { display: flex; align-items: flex-end; gap: 2px; height: 9rem; }
+    .spine { display: block; width: 1rem; border-radius: 2px; background: var(--books); }
+    .spine-1 { height: 76%; background: var(--brass); }
+    .spine-2 { height: 92%; }
+    .spine-3 { height: 66%; background: var(--comics); }
+    .spine-4 { height: 100%; background: var(--brass-light); }
+    .spine-5 { height: 82%; background: var(--slate); }
+    .spine-6 { height: 71%; background: var(--brass-deep); }
+    .spine-7 { height: 95%; }
+
+    /* II. What we leave out: a ledger on the band. */
+    .leave { background: var(--band); }
+    .leave-rows { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+    .leave-row { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 1rem 4rem; align-items: baseline; padding-block: clamp(1.5rem, 2.6vw, 2.25rem); }
+    .leave-row + .leave-row { border-top: 1px solid var(--rule-strong); }
+    .leave-row h3 { font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1.05; }
+    .leave-row:nth-child(2) h3 { font-style: italic; color: var(--books-text); }
+    .leave-note { color: var(--ink-2); line-height: 1.55; }
+    .feature-note { margin-top: .8rem; color: var(--muted); font-size: .9375rem; }
+
+    /* III. See it: the trailer in a night band. */
+    .see-it { background: var(--night); color: var(--night-ink); }
+    .see-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+    .see-it .section-index { color: var(--night-muted); }
+    .see-it h2 { font-size: clamp(2.25rem, 3.8vw, 3.25rem); line-height: 1.1; }
+    .trailer-switch { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 2rem; }
+    .trailer-switch button { min-height: 2.75rem; padding: 0 1.4rem; border-radius: 999px; border-color: var(--night-rule); color: var(--night-ink-2); }
+    .trailer-switch button:hover { background: transparent; border-color: var(--night-ink-2); }
+    .trailer-switch button[aria-pressed="true"] { background: var(--night-ink); border-color: var(--night-ink); color: var(--night); font-weight: 700; }
+    video { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--night); }
+    .hero-video { aspect-ratio: 16 / 9; }
+    .hero-video.cut-kept { aspect-ratio: auto; max-height: 75vh; }
+
+    /* IV. What it costs: a receipt. */
+    .costs-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem clamp(2.5rem, 5vw, 5rem); align-items: start; }
+    .costs h2 { font-size: clamp(2.25rem, 4.2vw, 3.75rem); }
+    .bundle-note { color: var(--ink-2); max-width: 29rem; margin-top: 1.5rem; line-height: 1.55; }
+    .receipt { list-style: none; margin: 0; padding: 0; border-block: 1.5px solid var(--ink); }
+    .receipt li { display: grid; grid-template-columns: .875rem minmax(0, 1fr) auto; gap: .3rem 1.25rem; align-items: baseline; padding-block: 1.5rem; }
+    .receipt li + li { border-top: 1px solid var(--rule); }
+    .swatch { width: .875rem; height: .875rem; border-radius: 2px; align-self: start; margin-top: .3rem; background: var(--books); }
+    .swatch-comics { background: var(--comics); }
+    .swatch-armarium { background: var(--brass); }
+    .receipt-name { font-weight: 700; font-size: 1.125rem; }
+    .receipt-detail { grid-column: 2 / -1; font-size: .9375rem; color: var(--muted); }
+    .price { font: italic 400 clamp(1.5rem, 2.2vw, 1.875rem)/1.2 var(--serif); text-align: right; }
+
+    /* Closing band and footer, on Books green. */
+    .closing { position: relative; background: var(--books); color: var(--on-books); padding-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+    .closing .wrap { position: relative; }
+    .closing-ribbon { position: absolute; top: calc(-1 * var(--section-pad)); right: calc(var(--ribbon-right) + var(--ribbon-w) + var(--ribbon-gap)); height: clamp(4rem, 11.8vw, 10.6rem); }
+    .closing h2 { font-size: clamp(2.75rem, 6.4vw, 5.75rem); line-height: 1.04; max-width: calc(100% - var(--ribbon-zone)); }
+    .closing h2 em { display: block; color: var(--on-books-2); }
+    .closing .app-btn { background: var(--on-books); border-color: var(--on-books); color: var(--books); }
+    .closing .app-btn.outline { background: transparent; border-color: var(--on-books-2); color: var(--on-books); }
+    .closing .app-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .closing .cta-note { color: var(--on-books-2); }
+    .site-footer { background: var(--books); color: var(--on-books-2); font-size: .875rem; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; border-top: 1px solid var(--on-books-rule); padding-block: 1.5rem 2rem; }
+    .site-footer a { color: var(--on-books); }
+    .site-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
 
     .hero-what { text-wrap: balance; }
-    .eyebrow, .badge-soon { white-space: nowrap; }
+    .eyebrow { white-space: nowrap; }
     :lang(ja) main :is(h1, h2, h3, li, a, button) { word-break: auto-phrase; }
     :lang(ja) main p { text-wrap: pretty; }
     .nb { white-space: nowrap; }
-    .skip-link { position: fixed; top: -6rem; padding: .6rem; background: var(--surface); }
-    .skip-link:focus { top: 0; z-index: 5; }
-    button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 6px; }
-    .lang-picker { position: relative; margin-left: 1rem; }
-    .lang-picker-btn, .theme-toggle { height: 42px; display: flex; gap: .6rem; align-items: center; justify-content: center; padding: 0 .75rem; font-size: .87rem; }
-    .lang-picker-btn svg { width: 12px; }
-    .lang-dropdown { display: none; position: absolute; top: 110%; right: 0; background: var(--surface); z-index: 2; box-shadow: var(--shadow); padding: .5rem; border-radius: .6rem; }
-    .open .lang-dropdown { display: grid; }
-    .lang-option { text-align: left; padding: .45rem 1rem; border: 0; }
-    button:hover { background: var(--line); }
-    .icon-sun, .theme-toggle[aria-pressed="true"] .icon-moon { display: none; }
-    .theme-toggle[aria-pressed="true"] .icon-sun { display: block; }
-    .cta-group, .trailer-switch { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
-    .app-btn, .plan-cta, .trailer-switch button { padding: .8rem 1.2rem; border: 1px solid var(--accent); border-radius: .45rem; text-decoration: none; font-weight: bold; }
-    .app-btn::after { content: "\2060\2192"; position: relative; left: .35em; }
-    .app-btn, .plan-cta, .lang-option.active, .trailer-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-    .app-btn:hover, .plan-cta:hover { background: var(--ink); }
-    .cta-note, .feature-note, .badge-soon { font-size: .92rem; color: var(--ink-soft); }
-    .cta-note { max-width: 27rem; }
-    .hero-video { aspect-ratio: 16 / 9; }
-    .hero-video.cut-kept { aspect-ratio: auto; max-height: 75vh; }
-    .feature-glyph { width: 2.1rem; color: var(--accent); margin-bottom: .9rem; }
-    .feature h2 { font-size: 1.65rem; }
-    .bundle-note { color: var(--ink-soft); max-width: 46rem; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem,100%), 1fr)); gap: 1.5rem; margin-top: 2rem; }
-    .pricing-card { display: flex; flex-direction: column; align-items: start; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); padding: clamp(1rem, 3vw, 2rem); }
-    .plan-name { font-size: 2rem; }
-    .plan-price { font: italic 2rem Georgia,serif; color: var(--accent); margin-top: 1rem; }
-    .plan-features { padding-left: 1.2rem; color: var(--ink-soft); }
-    .plan-features li { margin-bottom: .5rem; }
-    .plan-cta { margin-top: auto; }
-    .hero h1 { font-size: clamp(2.45rem, 4.7vw, 4rem); }
 
-    .armarium-section {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
-      align-items: center; gap: clamp(1.5rem, 4vw, 4rem);
-      background: var(--ink); color: var(--bg); border-radius: .85rem;
-      padding: clamp(1.35rem, 4vw, 3.5rem); margin-bottom: 3rem;
+    @media (max-width: 70rem) {
+      .bento { grid-template-columns: minmax(0, 1fr); }
+      .card-books { grid-row: auto; }
     }
-    .armarium-section .eyebrow, .armarium-section li { color: inherit; }
-    .armarium-section ul { padding: 0; margin: 0; list-style: none; color: inherit; }
-    .armarium-section li { padding: .8rem 0; margin: 0; }
-    .armarium-section li + li { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
-    .armarium-section .armarium-cta { display: inline-block; padding: .7rem 1rem; border-radius: .45rem; background: var(--bg); color: var(--ink); text-decoration: none; font-weight: bold; }
-    .armarium-section .armarium-cta:hover { text-decoration: underline; }
-    .armarium-section a:focus-visible { outline-color: var(--bg); }
+    @media (max-width: 56rem) {
+      .see-grid, .costs-grid { grid-template-columns: minmax(0, 1fr); }
+      .leave-row { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 600px) {
-      .eyebrow { white-space: normal; }
-      h1:not(:lang(ja)) br { display: none; }
-      .hero-video { aspect-ratio: 9 / 16; max-width: 22rem; margin: auto; }
+      .top-row { flex-wrap: wrap; gap: .25rem .6rem; min-height: 0; padding-block: .8rem .3rem; }
+      .family { order: 3; width: 100%; justify-content: space-between; }
       .lang-picker { margin-left: 0; }
-      .cta-group a { width: 100%; text-align: center; }
+      .eyebrow { white-space: normal; padding-right: var(--ribbon-zone); }
+      .ribbon-books { height: 4.5rem; }
+      .ribbon-comics { height: 3.5rem; }
+      .ribbon-armarium { height: 4rem; }
+      h1:not(:lang(ja)) br { display: none; }
+      .hero h1 { max-width: none; }
+      .cta-group a { width: 100%; }
+      .card { grid-template-areas: "head art" "body body"; grid-template-rows: auto auto; gap: 1.25rem 1rem; }
+      .phone { width: 5.75rem; border-radius: 1rem; box-shadow: 0 12px 24px var(--phone-shadow); }
+      .sheet { border-radius: .7rem; gap: 4%; }
+      .ln { min-height: 2px; }
+      .comic { width: 5.25rem; }
+      .spines { height: 6.5rem; }
+      .spine { width: .55rem; }
+      .card-comics h3, .card-armarium h3 { font-size: 1.5rem; }
+      .card-books .card-art, .card-armarium .card-art { align-self: start; }
+      .receipt li { grid-template-columns: .75rem minmax(0, 1fr) auto; gap: .2rem .9rem; }
+      .price { font-size: 1.375rem; }
+      .hero-video { aspect-ratio: 9 / 16; max-width: 22rem; margin: auto; }
+      .closing h2 { max-width: none; padding-top: 2.5rem; }
     }
     </style>
     <!-- Anti-flash: apply stored theme before render -->
@@ -302,14 +503,10 @@
 <body>
     <a href="#main" class="skip-link" data-i18n="skipToContent">Skip to content</a>
 
-    <div class="container">
-        <header class="top">
-            <a class="brand" href="https://skriv.ist/" lang="en">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 10Q12 5 3 6v22q9-1 15 3 6-4 15-3V6q-9-1-15 4v21"/>
-          <path fill="#cc623e" stroke="none" d="M22 5l6-2v16l-3-2-3 3z"/>
-        </svg>Skrivist</a>
-      <nav class="family" lang="en"><a data-reader href="https://books.skriv.ist/">Books</a><a data-reader href="https://comics.skriv.ist/">Comics</a><a data-site href="https://armarium.skriv.ist/">Armarium</a></nav>
+    <header class="top">
+        <div class="wrap top-row">
+            <a class="brand" href="https://skriv.ist/" lang="en">Skrivist</a>
+            <nav class="family" lang="en"><a data-reader href="https://books.skriv.ist/">Books</a><a data-reader href="https://comics.skriv.ist/">Comics</a><a data-site href="https://armarium.skriv.ist/">Armarium</a></nav>
             <div class="lang-picker" id="langPicker">
                 <button class="lang-picker-btn" type="button" data-i18n-aria="ariaLanguage" aria-label="Change language" title="Change language" aria-haspopup="menu" aria-expanded="false" aria-controls="langDropdown">
                     <span id="langLabel">EN</span>
@@ -350,78 +547,122 @@
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
             </button>
-        </header>
-        <main id="main">
-            <div class="hero">
-              <div>
+        </div>
+    </header>
+
+    <main id="main">
+        <div class="hero">
+            <div class="wrap hero-inner">
+                <div class="ribbons" aria-hidden="true"><span class="ribbon ribbon-books"></span><span class="ribbon ribbon-comics"></span><span class="ribbon ribbon-armarium"></span></div>
                 <p class="eyebrow" data-i18n="eyebrow">A quiet place to read</p>
                 <h1 data-i18n="headline">Where stories <br><em>find their breath.</em></h1>
                 <p class="lede hero-what" data-i18n="heroWhat">Free readers for your own books and comics. No ads, tracking, accounts or subscriptions.</p>
                 <div class="cta-group">
                     <a data-reader href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
-                    <a data-reader href="https://comics.skriv.ist" class="app-btn" data-i18n="ctaComics">Meet Skrivist Comics</a>
+                    <a data-reader href="https://comics.skriv.ist" class="app-btn outline" data-i18n="ctaComics">Meet Skrivist Comics</a>
                 </div>
                 <p class="cta-note" data-i18n="ctaNote">Android &amp; Windows · iPhone, iPad &amp; Mac coming soon</p>
-              </div>
-              <svg class="illustration" viewBox="0 0 560 450" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8fbab8"/><stop offset=".55" stop-color="#f5dfab"/><stop offset="1" stop-color="#f7b278"/></linearGradient>
-          <linearGradient id="fold"><stop stop-color="#776449" stop-opacity="0"/><stop offset=".5" stop-color="#776449" stop-opacity=".28"/><stop offset="1" stop-color="#776449" stop-opacity="0"/></linearGradient>
-          <path id="pine" d="M0 0l-9 27 5-2-11 24 8-3-14 28 12-5-16 27 23-5v12h4V91l23 5-16-27 12 5L7 46l8 3L4 25l5 2z"/>
-          <path id="bird" d="M0 0q9 0 14 7Q20-2 31-3 19 2 14 12 9 4 0 0"/>
-          <g id="print">
-            <path fill="url(#sky)" d="M0 0h560v420H0z"/>
-            <circle cx="346" cy="150" r="62" fill="#fff2cc"/>
-            <path fill="#fff2cc" d="M60 138h166l-57-4-19-8-25 6-38 1zm292-39h146l-49-6-10-6-27 7z"/>
-            <path fill="#cb8160" d="M0 271l127-94 44 22 66-56 58 64 56-39 63 41 95-77 51 55v190H0z"/>
-            <path fill="#fff1cf" d="M186 186l51-43 43 47-34-22 3 11-16-16-21 21 5-13zm257 0 66-54-17 32-3-9z"/>
-            <path fill="#73928a" d="M0 181l100 32 36-5 110 54 73-36 43 4 97-47 101 23v200H0z"/>
-            <path fill="#356566" d="M0 226l66-6 69 25 40-2 102 41 121-38 37 3 125-52v199H0z"/>
-            <path fill="#e9bc83" d="M0 282h560v100H0z"/>
-            <path fill="#fff5ce" d="M240 285h146l-74 5 49 4-110 3 63-5zm-19 24h119l-99 5 76 5H201l64-5z"/>
-            <path fill="#1a4446" d="M0 245l102 14 101 38-112 5 173 32 129-27-55-9 222-57v188H0z"/>
-            <g fill="#112f34">
-              <use href="#pine" transform="translate(78 130) scale(2.3)"/><use href="#pine" transform="translate(112 197) scale(1.65)"/>
-              <use href="#pine" transform="translate(149 260)"/><use href="#pine" transform="translate(452 212) scale(1.55)"/>
-              <use href="#pine" transform="translate(488 137) scale(2.3)"/><use href="#pine" transform="translate(409 268)"/>
-              <use href="#bird" transform="translate(169 92)"/><use href="#bird" transform="translate(215 75) scale(.65)"/><use href="#bird" transform="translate(225 104) scale(.46)"/>
-              <path d="M0 293q269 145 560-10v133H0z"/>
-            </g>
-          </g>
-        </defs>
-        <g transform="rotate(-5 280 225)">
-          <path fill="#183e3b" d="M15 61Q145 25 280 65 415 25 545 61v337Q405 365 296 407h-32Q155 365 15 398z"/>
-          <path fill="#d5bf96" stroke="#f6e6c8" stroke-width="6" d="M28 58q126-32 252 6 126-38 252-6v323q-126-26-252 17-126-43-252-17z"/>
-          <path fill="#fff5dc" d="M33 41q124-31 247 18 123-49 247-18v326q-124-31-247 18-123-49-247-18z"/>
-          <g transform="translate(51 0)">
-            <path fill="#cc603f" d="M35 31h22v56L46 76 35 87z"/>
-            <path fill="#b67b42" d="M105 88l5 10 10 5-10 5-5 10-5-10-10-5 10-5z"/>
-            <path stroke="#274944" stroke-width="7" d="M51 140h110"/>
-            <path fill="#f6cc77" d="M5 222h201v34H5z"/>
-            <path stroke="#577066" stroke-width="4" d="M34 183h164M12 200h186M12 217h135M12 234h186M12 251h169M12 268h186M12 285h76M34 311h164M12 328h186"/>
-          </g>
-          <clipPath id="panels297"><path d="M297 66h212v125H297z M297 199h92v146H297z M397 199h112v146H397z"/></clipPath>
-          <g clip-path="url(#panels297)"><use href="#print"/></g>
-          <path fill="none" stroke="#173535" stroke-width="3" d="M297 66h212v125H297z M297 199h92v146H297z M397 199h112v146H397z"/>
-          <path fill="url(#fold)" d="M249 48l31 11 31-11v326l-31 11-31-11z"/>
-          <path fill="#c75432" d="M280 364l24-8v79l-12-13-12 13z"/>
-        </g>
-      </svg>
             </div>
-            <section class="trailer">
-              <div>
-                <h2 data-i18n="trailerTitle">See the readers in action</h2>
-                <p class="hero-sub" data-i18n="subheadline">Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.</p>
-                <div class="trailer-switch" role="group" data-i18n-aria="ariaTrailerSwitch" aria-label="Choose a trailer">
-                    <button type="button" data-trailer="books" aria-pressed="true">Books</button>
-                    <button type="button" data-trailer="comics" aria-pressed="false">Comics</button>
-                </div>
+        </div>
 
-              </div>
+        <section class="section shelf" aria-labelledby="shelf-title">
+            <div class="wrap">
+                <p class="section-index"><span aria-hidden="true">I — </span><span data-i18n="secShelf">The shelf</span></p>
+                <h2 id="shelf-title" data-i18n="shelfTitle">Two readers and a cupboard.</h2>
+                <p class="section-lede" data-i18n="subheadline">Skrivist Books reads EPUB and PDF, Skrivist Comics steps through comics panel by panel, and Armarium, a free library server you run at home, serves your collection to both.</p>
+                <div class="bento">
+                    <article class="card card-books">
+                        <div class="card-head">
+                            <p class="overline" data-i18n="featBooks1">EPUB and PDF</p>
+                            <h3 lang="en">Skrivist <em>Books</em></h3>
+                        </div>
+                        <div class="card-body">
+                            <ul class="card-list">
+                                <li data-i18n="featBooks2">OPDS catalogues and Armarium libraries</li>
+                                <li data-i18n="featBooks3">Your own Dropbox on phones and tablets</li>
+                                <li data-i18n="featBooks4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.books">Google Play</a> · <a href="https://apps.microsoft.com/detail/9n3p08vpkz6s">Microsoft Store</a></li>
+                            </ul>
+                            <a data-reader href="https://books.skriv.ist" class="card-link" data-i18n="ctaBooksCard">About Skrivist Books</a>
+                        </div>
+                        <div class="card-art phone" aria-hidden="true">
+                            <div class="sheet"><span class="ln ln-kicker"></span><span class="ln ln-title"></span><span class="ln"></span><span class="ln ln-mid"></span><span class="ln"></span><span class="ln ln-short"></span><span class="ln ln-gap"></span><span class="ln"></span><span class="ln ln-mid"></span><span class="ln"></span><span class="ln ln-short"></span><span class="ln ln-gap"></span><span class="ln"></span><span class="ln ln-mid"></span><span class="ln ln-folio"></span></div>
+                        </div>
+                    </article>
+                    <article class="card card-comics">
+                        <div class="card-head">
+                            <p class="overline" data-i18n="featComics2">CBZ, CBR and PDF</p>
+                            <h3 lang="en">Skrivist <em>Comics</em></h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text" data-i18n="featComics1">Guided view: finds the panels and steps through them one by one</p>
+                            <ul class="card-list">
+                                <li data-i18n="featComics3">OPDS catalogues and Armarium libraries</li>
+                                <li data-i18n="featComics4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.comics">Google Play</a> · <a href="https://apps.microsoft.com/detail/9nt60z7fgcx6">Microsoft Store</a></li>
+                            </ul>
+                            <a data-reader href="https://comics.skriv.ist" class="card-link" data-i18n="ctaComicsCard">About Skrivist Comics</a>
+                        </div>
+                        <div class="card-art comic" aria-hidden="true"><span class="panel panel-wide"></span><span class="panel panel-b"></span><span class="panel panel-focus"></span><span class="panel panel-b panel-wide"></span></div>
+                    </article>
+                    <article class="card card-armarium" id="armarium">
+                        <div class="card-head">
+                            <p class="overline" lang="en">Armarium</p>
+                            <h3 data-i18n="armariumTitle">Your Own Library Server</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text" data-i18n="armariumLead">Armarium is a small server for the books and comics you already have, in plain folders or Calibre libraries. Run it at home and pair Skrivist with a QR code.</p>
+                            <ul class="card-list">
+                                <li data-i18n="armariumBrowse">Search in your browser or browse the catalogue in an OPDS reader. Your original files stay untouched.</li>
+                                <li data-i18n="armarium3">Your books and reading progress, synced with Skrivist Books for iPhone, iPad and Android</li>
+                                <li data-i18n="armarium4">Your comics, reading progress and panel fixes, synced with Skrivist Comics</li>
+                            </ul>
+                            <a data-site href="https://armarium.skriv.ist/" class="card-link" data-i18n="armariumCta">Meet Armarium</a>
+                        </div>
+                        <div class="card-art spines" aria-hidden="true"><span class="spine spine-1"></span><span class="spine spine-2"></span><span class="spine spine-3"></span><span class="spine spine-4"></span><span class="spine spine-5"></span><span class="spine spine-6"></span><span class="spine spine-7"></span></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section leave" aria-labelledby="leave-title">
+            <div class="wrap">
+                <h2 class="section-index" id="leave-title"><span aria-hidden="true">II — </span><span data-i18n="secLeaveOut">What we leave out</span></h2>
+                <div class="leave-rows">
+                    <div class="leave-row">
+                        <h3 data-i18n="feature1Title">A Gentle Space</h3>
+                        <div class="leave-note">
+                            <p data-i18n="feature1Desc">No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.</p>
+                        </div>
+                    </div>
+                    <div class="leave-row">
+                        <h3 data-i18n="feature2Title">Yours to Keep</h3>
+                        <div class="leave-note">
+                            <p data-i18n="feature2Desc">Your books stay on your device and open without a connection. Books and Comics have no account to sign in to, and we keep no copy of your library.</p>
+                            <p class="feature-note" data-i18n="feature2Note">Want your place on every device? <a href="#armarium">Armarium</a> syncs it with Comics, and with Books on iPhone, iPad and Android.</p>
+                        </div>
+                    </div>
+                    <div class="leave-row">
+                        <h3 data-i18n="feature3Title">Open Catalogues</h3>
+                        <div class="leave-note">
+                            <p data-i18n="feature3Desc">Bring DRM-free files from your own folders, or browse OPDS catalogues and download straight to your shelf.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section see-it trailer" aria-labelledby="see-title">
+            <div class="wrap see-grid">
+                <div>
+                    <p class="section-index"><span aria-hidden="true">III — </span><span data-i18n="secSeeIt">See it</span></p>
+                    <h2 id="see-title" data-i18n="trailerTitle">See the readers in action</h2>
+                    <div class="trailer-switch" role="group" data-i18n-aria="ariaTrailerSwitch" aria-label="Choose a trailer">
+                        <button type="button" data-trailer="books" aria-pressed="true">Books</button>
+                        <button type="button" data-trailer="comics" aria-pressed="false">Comics</button>
+                    </div>
+                </div>
                 <video
                     id="heroVideo"
                     class="hero-video"
-
                     poster="/media/skrivist-books-en.jpg"
                     preload="metadata"
                     controls
@@ -432,106 +673,63 @@
                     <source id="heroVideoSource" src="/media/skrivist-books-en.mp4" type="video/mp4">
                     <track id="heroVideoTrack" kind="captions" src="/media/skrivist-books-en.vtt" srclang="en" label="English" default>
                 </video>
+            </div>
+        </section>
 
-            </section>
-
-            <section class="features">
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"></path>
-                            <path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"></path>
-                        </svg>
-                    </div>
-                    <h2 data-i18n="feature1Title">A Gentle Space</h2>
-                    <p data-i18n="feature1Desc">No feeds, no ads, no streaks. Set the text size and pick a page colour, from white to night. Books for iPhone, iPad and Android also offers typefaces, OpenDyslexic among them.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 2v6h-6"></path>
-                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
-                            <path d="M3 22v-6h6"></path>
-                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
-                        </svg>
-                    </div>
-                    <h2 data-i18n="feature2Title">Yours to Keep</h2>
-                    <p data-i18n="feature2Desc">Your books stay on your device and open without a connection. Books and Comics have no account to sign in to, and we keep no copy of your library.</p>
-                    <p class="feature-note" data-i18n="feature2Note">Want your place on every device? <a href="#armarium">Armarium</a> syncs it with Comics, and with Books on iPhone, iPad and Android.</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg class="feature-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"></path>
-                            <path d="M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"></path>
-                        </svg>
-                    </div>
-                    <h2 data-i18n="feature3Title">Open Catalogues</h2>
-                    <p data-i18n="feature3Desc">Bring DRM-free files from your own folders, or browse OPDS catalogues and download straight to your shelf.</p>
-                </div>
-            </section>
-
-            <section class="pricing-section" id="readers">
-                <h2 data-i18n="readersTitle">Pick Your Reader</h2>
-
-                <p class="bundle-note" data-i18n="bundleNote">We plan to offer both unlocks together for US$9.99 where stores support it. On Windows, each reader unlocks separately.</p>
-                <div class="pricing-grid">
-                    <!-- Books -->
-                    <div class="pricing-card">
-                        <h3 class="plan-name" lang="en">Books</h3>
-                        <div class="plan-price" data-i18n="planBooksPrice">Free</div>
-                        <div class="plan-period" data-i18n="planBooksPeriod">Pay US$3.99 once to stop reminders. All features work for free.</div>
-                        <ul class="plan-features">
-                            <li data-i18n="featBooks1">EPUB and PDF</li>
-                            <li data-i18n="featBooks2">OPDS catalogues and Armarium libraries</li>
-                            <li data-i18n="featBooks3">Your own Dropbox on phones and tablets</li>
-                            <li data-i18n="featBooks4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.books">Google Play</a> · <a href="https://apps.microsoft.com/detail/9n3p08vpkz6s">Microsoft Store</a></li>
-                        </ul>
-                        <a data-reader href="https://books.skriv.ist" class="plan-cta primary" data-i18n="ctaBooksCard">About Skrivist Books</a>
-                    </div>
-
-                    <!-- Comics -->
-                    <div class="pricing-card">
-                        <h3 class="plan-name" lang="en">Comics</h3>
-                        <div class="plan-price" data-i18n="planComicsPrice">Free</div>
-                        <div class="plan-period" data-i18n="planComicsPeriod">Pay US$7.99 once to stop reminders. All features work for free.</div>
-                        <ul class="plan-features">
-                            <li data-i18n="featComics1">Guided view: finds the panels and steps through them one by one</li>
-                            <li data-i18n="featComics2">CBZ, CBR and PDF</li>
-                            <li data-i18n="featComics3">OPDS catalogues and Armarium libraries</li>
-                            <li data-i18n="featComics4"><a href="https://play.google.com/store/apps/details?id=ist.skriv.comics">Google Play</a> · <a href="https://apps.microsoft.com/detail/9nt60z7fgcx6">Microsoft Store</a></li>
-                        </ul>
-                        <a data-reader href="https://comics.skriv.ist" class="plan-cta secondary" data-i18n="ctaComicsCard">About Skrivist Comics</a>
-                    </div>
-                </div>
-            </section>
-
-            <section class="armarium-section" id="armarium">
+        <section class="section costs" id="readers" aria-labelledby="costs-title">
+            <div class="wrap costs-grid">
                 <div>
-                    <p class="eyebrow" lang="en">Armarium</p>
-                    <h2 data-i18n="armariumTitle">Your Own Library Server</h2>
-                    <p data-i18n="armariumLead">Armarium is a small server for the books and comics you already have, in plain folders or Calibre libraries. Run it at home and pair Skrivist with a QR code.</p>
-                    <a data-site href="https://armarium.skriv.ist/" class="armarium-cta" data-i18n="armariumCta">Meet Armarium</a>
+                    <p class="section-index"><span aria-hidden="true">IV — </span><span data-i18n="secCosts">What it costs</span></p>
+                    <h2 id="costs-title" data-i18n="readersTitle">Pick Your Reader</h2>
+                    <p class="bundle-note" data-i18n="bundleNote">We plan to offer both unlocks together for US$9.99 where stores support it. On Windows, each reader unlocks separately.</p>
                 </div>
-                <ul>
-                    <li><span data-i18n="armarium1">Free and open source</span> · <span data-i18n="armarium2">No ads, no tracking</span></li>
-                    <li data-i18n="armariumBrowse">Search in your browser or browse the catalogue in an OPDS reader. Your original files stay untouched.</li>
-                    <li data-i18n="armarium3">Your books and reading progress, synced with Skrivist Books for iPhone, iPad and Android</li>
-                    <li data-i18n="armarium4">Your comics, reading progress and panel fixes, synced with Skrivist Comics</li>
+                <ul class="receipt">
+                    <li>
+                        <span class="swatch" aria-hidden="true"></span>
+                        <span class="receipt-name" lang="en">Skrivist Books</span>
+                        <span class="price" data-i18n="planBooksPrice">Free</span>
+                        <span class="receipt-detail" data-i18n="planBooksPeriod">Pay US$3.99 once to stop reminders. All features work for free.</span>
+                    </li>
+                    <li>
+                        <span class="swatch swatch-comics" aria-hidden="true"></span>
+                        <span class="receipt-name" lang="en">Skrivist Comics</span>
+                        <span class="price" data-i18n="planComicsPrice">Free</span>
+                        <span class="receipt-detail" data-i18n="planComicsPeriod">Pay US$7.99 once to stop reminders. All features work for free.</span>
+                    </li>
+                    <li>
+                        <span class="swatch swatch-armarium" aria-hidden="true"></span>
+                        <span class="receipt-name" lang="en">Armarium</span>
+                        <span class="price" data-i18n="planBooksPrice">Free</span>
+                        <span class="receipt-detail"><span data-i18n="armarium1">Free and open source</span> · <span data-i18n="armarium2">No ads, no tracking</span></span>
+                    </li>
                 </ul>
-            </section>
-        </main>
+            </div>
+        </section>
 
-        <footer>
+        <section class="section closing" aria-labelledby="closing-title">
+            <div class="wrap">
+                <span class="ribbon ribbon-comics closing-ribbon" aria-hidden="true"></span>
+                <h2 id="closing-title" data-i18n="closingLine">Open a book. <em>Take your time.</em></h2>
+                <div class="cta-group">
+                    <a data-reader href="https://books.skriv.ist" class="app-btn" data-i18n="ctaButton">Meet Skrivist Books</a>
+                    <a data-reader href="https://comics.skriv.ist" class="app-btn outline" data-i18n="ctaComics">Meet Skrivist Comics</a>
+                </div>
+                <p class="cta-note" data-i18n="ctaNote">Android &amp; Windows · iPhone, iPad &amp; Mac coming soon</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-row">
+            <p><span data-i18n="footerCopy">&copy; 2026 skriv.ist | Crafted with care</span> | <span data-i18n="footerBy">By</span> <a href="https://gand.tr">gand.tr</a></p>
             <nav class="footer-legal" data-i18n-aria="footerNavLabel" aria-label="Legal">
                 <a href="/privacy" data-i18n="footerPrivacy">Privacy</a>
                 <a href="/terms" data-i18n="footerTerms">Terms</a>
                 <a href="/support" data-i18n="footerSupport">Support</a>
                 <a href="/sitemap/" data-i18n="footerSitemap">Sitemap</a>
             </nav>
-            <p><span data-i18n="footerCopy">&copy; 2026 skriv.ist | Crafted with care</span> | <span data-i18n="footerBy">By</span> <a href="https://gand.tr">gand.tr</a></p>
-        </footer>
-    </div>
+        </div>
+    </footer>
 
     <!-- Theme toggle + Language switcher + hero trailers -->
     <script>
@@ -593,6 +791,12 @@
                 pageTitle: "Skrivist — Calm EPUB, PDF & Comic Readers, No Account",
                 footerNavLabel: "Legal",
                 skipToContent: 'Skip to content',
+                secShelf: "The shelf",
+                shelfTitle: "Two readers and a cupboard.",
+                secLeaveOut: "What we leave out",
+                secSeeIt: "See it",
+                secCosts: "What it costs",
+                closingLine: "Open a book. <em>Take your time.</em>",
                 label: 'EN'
             },
             ja: {
@@ -610,7 +814,7 @@
                 feature2Note: "どの端末でも続きから読みたいなら、<a href=\"#armarium\">Armarium</a> が Comics と、iPhone・iPad・Android 版の Books で読んでいる位置を同期します。",
                 feature3Title: "開かれた<span class=\"nb\">カタログ</span>",
                 feature3Desc: "手元のフォルダーから DRM フリーのファイルを読み込むことも、OPDS カタログを見て本棚へ直接ダウンロードすることもできます。",
-                trailerTitle: "アプリの紹介動画",
+                trailerTitle: "アプリの<span class=\"nb\">紹介動画</span>",
                 readersTitle: "リーダーを選ぶ",
                 bundleNote: "対応ストアでは、両アプリのロック解除をまとめて US$9.99 で提供する予定です。Windows では、ロック解除はアプリごとになります。",
                 planBooksPrice: "無料",
@@ -631,7 +835,7 @@
                 armariumLead: "Armarium は、手元のフォルダーや Calibre ライブラリにある本とコミックを配信する小さなサーバーです。自宅で動かし、QR コードで Skrivist とペアリングできます。",
                 armarium1: "無料・オープンソース",
                 armarium2: "広告なし、トラッキングなし",
-                armariumBrowse: "ブラウザーで検索したり、OPDS 対応リーダーで蔵書を閲覧したりできます。元のファイルは変更されません。",
+                armariumBrowse: "ブラウザーで検索したり、OPDS 対応リーダーで蔵書を閲覧したりできます。元のファイルは変更され<span class=\"nb\">ません。</span>",
                 armarium3: "本と読書の進み具合を iPhone・iPad・Android 版 Skrivist Books <span class=\"nb\">と同期</span>",
                 armarium4: "コミック、読書の進み具合、コマの修正を Skrivist Comics <span class=\"nb\">と同期</span>",
                 armariumCta: "Armarium について",
@@ -650,6 +854,12 @@
                 pageTitle: "Skrivist — 静かな EPUB・PDF・コミックリーダー、アカウント不要",
                 footerNavLabel: "法的情報",
                 skipToContent: '本文へスキップ',
+                secShelf: "本棚",
+                shelfTitle: "ふたつのリーダーと、ひとつの<span class=\"nb\">書庫。</span>",
+                secLeaveOut: "あえて省いたもの",
+                secSeeIt: "動画で見る",
+                secCosts: "料金",
+                closingLine: "本を開いて。<em>ゆっくり<span class=\"nb\">どうぞ。</span></em>",
                 label: 'JA'
             },
             tr: {
@@ -707,6 +917,12 @@
                 pageTitle: "Skrivist — EPUB, PDF ve Çizgi Roman için Sakin Okuyucular, Hesap Yok",
                 footerNavLabel: "Yasal",
                 skipToContent: 'İçeriğe atla',
+                secShelf: "Raf",
+                shelfTitle: "İki okuyucu ve bir dolap.",
+                secLeaveOut: "Dışarıda kalanlar",
+                secSeeIt: "İzle",
+                secCosts: "Fiyatlar",
+                closingLine: "Bir kitap aç. <em>Acele etme.</em>",
                 label: 'TR'
             },
             es: {
@@ -764,6 +980,12 @@
                 pageTitle: "Skrivist — Lectores tranquilos de EPUB, PDF y cómics, sin cuenta",
                 footerNavLabel: "Legal",
                 skipToContent: 'Ir al contenido',
+                secShelf: "La estantería",
+                shelfTitle: "Dos lectores y un armario.",
+                secLeaveOut: "Lo que dejamos fuera",
+                secSeeIt: "Míralo",
+                secCosts: "Lo que cuesta",
+                closingLine: "Abre un libro. <em>Sin prisa.</em>",
                 label: 'ES'
             },
             pt: {
@@ -821,6 +1043,12 @@
                 pageTitle: "Skrivist — Leitores tranquilos de EPUB, PDF e quadrinhos, sem conta",
                 footerNavLabel: "Legal",
                 skipToContent: 'Ir para o conteúdo',
+                secShelf: "A estante",
+                shelfTitle: "Dois leitores e um armário.",
+                secLeaveOut: "O que deixamos de fora",
+                secSeeIt: "Veja",
+                secCosts: "Quanto custa",
+                closingLine: "Abra um livro. <em>Sem pressa.</em>",
                 label: 'PT'
             },
             de: {
@@ -878,6 +1106,12 @@
                 pageTitle: "Skrivist — Ruhige Reader für EPUB, PDF und Comics, ohne Konto",
                 footerNavLabel: "Rechtliches",
                 skipToContent: 'Zum Inhalt springen',
+                secShelf: "Das Regal",
+                shelfTitle: "Zwei Reader und ein Schrank.",
+                secLeaveOut: "Was wir weglassen",
+                secSeeIt: "Ansehen",
+                secCosts: "Was es kostet",
+                closingLine: "Schlag ein Buch auf. <em>Nimm dir Zeit.</em>",
                 label: 'DE'
             },
             fr: {
@@ -935,6 +1169,12 @@
                 pageTitle: "Skrivist — Des lecteurs paisibles pour EPUB, PDF et BD, sans compte",
                 footerNavLabel: "Informations légales",
                 skipToContent: 'Aller au contenu',
+                secShelf: "L’étagère",
+                shelfTitle: "Deux lecteurs et une armoire.",
+                secLeaveOut: "Ce que nous laissons de côté",
+                secSeeIt: "En images",
+                secCosts: "Ce que ça coûte",
+                closingLine: "Ouvrez un livre. <em>Prenez votre temps.</em>",
                 label: 'FR'
             },
             it: {
@@ -992,15 +1232,21 @@
                 pageTitle: "Skrivist — Lettori calmi per EPUB, PDF e fumetti, senza account",
                 footerNavLabel: "Note legali",
                 skipToContent: 'Vai al contenuto',
+                secShelf: "Lo scaffale",
+                shelfTitle: "Due lettori e un armadio.",
+                secLeaveOut: "Cosa lasciamo fuori",
+                secSeeIt: "Guardali",
+                secCosts: "Quanto costa",
+                closingLine: "Apri un libro. <em>Prenditi il tuo tempo.</em>",
                 label: 'IT'
             },
             zh: {
-                headline: '让故事在此<br><em>自在呼吸。</em>',
+                headline: '让故事在此<br><em>自在<span class="nb">呼吸。</span></em>',
                 heroWhat: "免费的电子书和漫画阅读器，阅读你自己的文件。无广告、无追踪、无账号、无订阅。",
                 subheadline: "Skrivist Books 用于阅读 EPUB 和 PDF，Skrivist Comics 逐格浏览漫画，而你可以在家中运行的免费书库服务器 Armarium，能将你的藏书同时推送给两款应用。",
                 ctaButton: '了解 Skrivist Books',
                 eyebrow: '安静阅读的一方天地',
-                ctaNote: "Android 和 Windows · iPhone、iPad 和 Mac 即将推出",
+                ctaNote: "Android 和 Windows · iPhone、iPad 和 Mac <span class=\"nb\">即将推出</span>",
                 ctaComics: '了解 Skrivist Comics',
                 feature1Title: '宁静空间',
                 feature1Desc: "没有信息流，没有广告，没有打卡连胜。自由调整字号，从纯白到夜间选择纸张颜色。iPhone、iPad 和 Android 版 Books 还提供多种字体，其中包括 OpenDyslexic。",
@@ -1026,13 +1272,13 @@
                 featComics3: "OPDS 书目与 Armarium 书库",
                 featComics4: "<a href=\"https://play.google.com/store/apps/details?id=ist.skriv.comics\">Google Play</a> · <a href=\"https://apps.microsoft.com/detail/9nt60z7fgcx6\">Microsoft Store</a>",
                 ctaComicsCard: '关于 Skrivist Comics',
-                armariumTitle: "你自己的书库服务器",
+                armariumTitle: "你自己的书库<span class=\"nb\">服务器</span>",
                 armariumLead: "Armarium 是一款轻巧的服务器，用于管理你已有的普通文件夹或 Calibre 书库中的书籍和漫画。在家中运行，扫描二维码即可与 Skrivist 配对。",
                 armarium1: "免费且开源",
                 armarium2: "无广告、无追踪",
-                armariumBrowse: "在浏览器中搜索，或在 OPDS 阅读器中浏览书目。原始文件保持完好无损。",
+                armariumBrowse: "在浏览器中搜索，或在 OPDS 阅读器中浏览书目。原始文件保持<span class=\"nb\">完好无损。</span>",
                 armarium3: "你的书籍和阅读进度，与 iPhone、iPad 和 Android 版 Skrivist Books 同步",
-                armarium4: "你的漫画、阅读进度和画格修正，与 Skrivist Comics 同步",
+                armarium4: "你的漫画、阅读进度和画格修正，与 Skrivist Comics <span class=\"nb\">同步</span>",
                 armariumCta: "了解 Armarium",
                 footerCopy: '© 2026 skriv.ist | 用心打造',
                 footerBy: '出品：',
@@ -1049,6 +1295,12 @@
                 pageTitle: "Skrivist — 宁静的 EPUB、PDF 与漫画阅读器，无需账号",
                 footerNavLabel: "法律信息",
                 skipToContent: '跳至正文',
+                secShelf: "书架",
+                shelfTitle: "两款阅读器，一个<span class=\"nb\">书柜。</span>",
+                secLeaveOut: "我们舍弃的",
+                secSeeIt: "看一看",
+                secCosts: "价格",
+                closingLine: "翻开一本书。<em>慢慢读。</em>",
                 label: 'ZH'
             },
             ru: {
@@ -1106,6 +1358,12 @@
                 pageTitle: "Skrivist — Спокойные читалки EPUB, PDF и комиксов без аккаунта",
                 footerNavLabel: "Правовая информация",
                 skipToContent: 'Перейти к содержимому',
+                secShelf: "Полка",
+                shelfTitle: "Две читалки и книжный шкаф.",
+                secLeaveOut: "Чего здесь нет",
+                secSeeIt: "Посмотрите",
+                secCosts: "Сколько стоит",
+                closingLine: "Откройте книгу. <em>Не спешите.</em>",
                 label: 'RU'
             },
             fi: {
@@ -1163,6 +1421,12 @@
                 pageTitle: "Skrivist — Rauhalliset EPUB-, PDF- ja sarjakuvalukijat ilman tiliä",
                 footerNavLabel: "Lakiasiat",
                 skipToContent: 'Siirry sisältöön',
+                secShelf: "Hylly",
+                shelfTitle: "Kaksi lukijaa ja kaappi.",
+                secLeaveOut: "Mitä jätimme pois",
+                secSeeIt: "Katso",
+                secCosts: "Mitä se maksaa",
+                closingLine: "Avaa kirja. <em>Lue rauhassa.</em>",
                 label: 'FI'
             },
             sv: {
@@ -1220,6 +1484,12 @@
                 pageTitle: "Skrivist — Lugna läsare för EPUB, PDF och serier, utan konto",
                 footerNavLabel: "Juridiskt",
                 skipToContent: 'Hoppa till innehållet',
+                secShelf: "Hyllan",
+                shelfTitle: "Två läsare och ett skåp.",
+                secLeaveOut: "Det vi har valt bort",
+                secSeeIt: "Se dem",
+                secCosts: "Vad det kostar",
+                closingLine: "Öppna en bok. <em>Ta god tid på dig.</em>",
                 label: 'SV'
             },
             nb: {
@@ -1277,6 +1547,12 @@
                 pageTitle: "Skrivist — Rolige lesere for EPUB, PDF og tegneserier, uten konto",
                 footerNavLabel: "Juridisk",
                 skipToContent: 'Hopp til innhold',
+                secShelf: "Hylla",
+                shelfTitle: "To lesere og et skap.",
+                secLeaveOut: "Det vi har latt være",
+                secSeeIt: "Se dem",
+                secCosts: "Hva det koster",
+                closingLine: "Åpne en bok. <em>Ta deg god tid.</em>",
                 label: 'NO'
             }
         };

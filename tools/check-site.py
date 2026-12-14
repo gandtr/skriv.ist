@@ -8,16 +8,17 @@ No dependencies beyond Python 3. Exits non-zero and lists every problem it finds
   English pageTitle equals <title>; the head's supported list and the picker hold the 13 locales,
   VIDEO_LANGS the 7 trailer locales; no translation is empty, left in English, or differs from
   the English in markup or prices;
-- colours: no CSS rule hard-codes a colour (only custom properties do), and the text,
-  link and accent-text tokens reach 4.5:1 on their surfaces in light and dark;
+- colours: no CSS rule hard-codes a colour (only custom properties do), and the text
+  tokens reach 4.5:1 on their surfaces in light and dark (index.html: every pair in
+  INDEX_CONTRAST; the other pages: text, link and accent-text on their surfaces);
 - Books' typeface and position-sync claims name iPhone, iPad and Android in every locale;
 - no manual analytics beacon (Cloudflare injects it), every mailto link sits inside
-  email_off comments, the hero video keeps its focus outline, Lato 700 is requested;
+  email_off comments, the hero video keeps its focus outline;
 - deploy: every file the "Assemble site bundle" step copies exists, _headers is one of
   them, its CSP allows every external host the pages load from, and the workflow refuses
   anything but a tag on main;
 - the bundle: the "Assemble site bundle" step is run into a scratch folder, which must hold
-  every page, root file, linked file and hero trailer file; deploy.yml checks its real dist
+  every page, root file, linked file, self-hosted font (url(/fonts/...)) and hero trailer file; deploy.yml checks its real dist
   with `--dist dist` before the upload.
 
 - layout (SITE4-5): a tripwire for edits to the styles of index.html. Every declaration of an
@@ -732,7 +733,6 @@ INHERITED_LISTED = [
     (("h3", ()), [("overflow-wrap", "break-word", False)]),
     ((".hero-what", ()), [("text-wrap", "balance", False)]),
     ((".eyebrow", ()), [("white-space", "nowrap", False)]),
-    ((".badge-soon", ()), [("white-space", "nowrap", False)]),
     ((":lang(ja) main :is(h1, h2, h3, li, a, button)", ()), [("word-break", "auto-phrase", False)]),  # SITE3-4
     ((":lang(ja) main p", ()), [("text-wrap", "pretty", False)]),
     ((".nb", ()), [("white-space", "nowrap", False)]),
@@ -756,30 +756,13 @@ NOT_INHERITED_LISTED = [
     ((".app-btn::after", ()), [("content", '"\\2060\\2192"', False), ("position", "relative", False)]),
     (("h1:not(:lang(ja)) br", ("@media (max-width: 600px)",)), [("display", "none", False)]),
 ]
-# External stylesheets (fonts only) and inline style attributes as they are today:
-# (tag, style with whitespace collapsed) and how many elements carry it.
-LISTED_STYLESHEETS = ["https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Sans:wght@300;400&display=swap"]
-LISTED_INLINE = {("main", "text-align: center;"): 1, ("h1", "animation-delay: 0.08s;"): 1,
-                 ("p", "animation-delay: 0.12s;"): 1, ("p", "animation-delay: 0.16s;"): 1,
-                 ("div", "animation-delay: 0.2s;"): 1, ("video", "animation-delay: 0.24s;"): 1,
-                 ("div", "animation-delay: 0.32s;"): 1, ("p", "animation-delay: 0.4s;"): 1,
-                 ("p", "animation-delay: 0.44s;"): 1, ("div", "animation-delay: -2s;"): 1,
-                 ("div", "animation-delay: -4s;"): 1}
-for _left, _rest in (("5%", "width: 22px; height: 22px; animation-duration: 16s; animation-delay: 0s;"),
-                     ("15%", "width: 14px; height: 14px; animation: floatUpDrift 14s infinite linear; animation-delay: 3s;"),
-                     ("25%", "width: 18px; height: 18px; animation-duration: 18s; animation-delay: 1s;"),
-                     ("35%", "width: 12px; height: 12px; animation: floatUpSway 20s infinite linear; animation-delay: 5s;"),
-                     ("45%", "width: 26px; height: 26px; animation-duration: 22s; animation-delay: 2s;"),
-                     ("55%", "width: 16px; height: 16px; animation: floatUpDrift 17s infinite linear; animation-delay: 4s;"),
-                     ("65%", "width: 20px; height: 20px; animation-duration: 15s; animation-delay: 0.5s;"),
-                     ("75%", "width: 10px; height: 10px; animation: floatUpSway 19s infinite linear; animation-delay: 6s;"),
-                     ("85%", "width: 24px; height: 24px; animation-duration: 21s; animation-delay: 1.5s;"),
-                     ("92%", "width: 13px; height: 13px; animation: floatUpDrift 13s infinite linear; animation-delay: 3.5s;"),
-                     ("18%", "font-size: 13px; animation-duration: 19s; animation-delay: 2s;"),
-                     ("48%", "font-size: 16px; animation-duration: 24s; animation-delay: 7s;"),
-                     ("70%", "font-size: 11px; animation-duration: 17s; animation-delay: 4s;"),
-                     ("88%", "font-size: 14px; animation-duration: 22s; animation-delay: 9s;")):
-    LISTED_INLINE[("div", f"left: {_left}; {_rest}")] = 1  # the floating particles
+# Links that load or preload into the page (since the 2026-12 Scriptorium redesign only the
+# self-hosted hero heading font, whose @font-face rules are inline) and inline style
+# attributes: (tag, style with whitespace collapsed) and how many elements carry it. The
+# page has none; the fonts' @font-face rules sit in its <style> and declare no line-breaking
+# property.
+LISTED_STYLESHEETS = ["/fonts/playfair-display-latin-700-normal.woff2"]
+LISTED_INLINE = {}
 
 
 # Elements whose contents this reader and a browser may read differently: raw text, escapable
@@ -1485,7 +1468,9 @@ for loc in LOCALES:
 JA_NB = {"ctaButton": ["を見る"], "ctaNote": ["近日公開"], "feature3Title": ["カタログ"], "featBooks2": ["ライブラリ"],
          "featBooks3": ["から"], "ctaBooksCard": ["について"], "featComics1": ["表示"], "featComics2": ["に対応"],
          "featComics3": ["ライブラリ"], "ctaComicsCard": ["について"], "armariumTitle": ["ライブラリ", "サーバー"],
-         "armarium3": ["と同期"], "armarium4": ["と同期"]}
+         "armarium3": ["と同期"], "armarium4": ["と同期"],
+         # Scriptorium re-measure 2026-12-15 (320-2560px, all 13 locales, ja also without auto-phrase)
+         "trailerTitle": ["紹介動画"], "shelfTitle": ["書庫。"], "armariumBrowse": ["ません。"]}
 for key, phrases in JA_NB.items():
     text = locale_strings["ja"].get(key, "")
     tail = "".join(f'<span class="nb">{p}</span>' for p in phrases)
@@ -1566,6 +1551,20 @@ def token_blocks(src):
     return blocks
 
 
+# index.html: (text token, the surface tokens it is set on). Fills, rules and the art are
+# not text and are left out.
+_PAGE = ["--paper", "--band", "--card"]
+INDEX_CONTRAST = [
+    ("--ink", _PAGE), ("--ink-2", _PAGE), ("--muted", _PAGE),
+    ("--books-text", _PAGE), ("--comics-text", ["--paper"]),
+    ("--paper", ["--ink"]),                                  # skip link, button hover
+    ("--on-books", ["--books"]), ("--on-books-2", ["--books"]),  # Books card, closing band, footer
+    ("--books", ["--on-books"]),                             # the filled button on the green band
+    ("--on-comics", ["--comics"]),                           # Comics card
+    ("--night-ink", ["--night"]), ("--night-ink-2", ["--night"]), ("--night-muted", ["--night"]),
+    ("--on-night-brass", ["--night"]),                       # Armarium card, trailer band
+    ("--night", ["--night-ink"]),                            # the chosen trailer
+]
 for page in PAGES:
     src = read(page)
     for style in re.findall(r"<style>(.*?)</style>", src, re.S):
@@ -1586,6 +1585,18 @@ for page in PAGES:
     for theme in ("light", "dark", "os-dark"):
         if theme not in blocks:
             fail(f"{page}: no {theme} token block")
+    if page == "index.html":
+        # Scriptorium tokens (2026-12): every text token on every surface it is set on.
+        for theme, tok in blocks.items():
+            for fg, grounds in INDEX_CONTRAST:
+                for bg in grounds:
+                    if fg not in tok or bg not in tok:
+                        fail(f"{page}: {theme} has no {fg if fg not in tok else bg} token")
+                        continue
+                    r = ratio(hexrgb(tok[fg]), hexrgb(tok[bg]))
+                    if r < 4.5:
+                        fail(f"{page}: {theme} {fg} {tok[fg]} is {r:.2f}:1 on {bg} {tok[bg]} (needs 4.5)")
+        continue
     for theme, tok in blocks.items():
         surf = parse_colour(tok["--surface-primary"])
         stops = [hexrgb(tok[f"--bg-gradient-{i}"]) for i in (1, 2, 3)]
