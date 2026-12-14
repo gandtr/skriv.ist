@@ -13,9 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://skriv.ist/sitemap/">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Sans:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/fonts/fonts.css">
 
     <script>
     /* Anti-flash: apply the theme stored by index.html before first paint, so a
@@ -31,55 +29,55 @@
     <style>
         :root,
         [data-theme="light"] {
-            --bg-gradient-1: #dae8f3;
-            --bg-gradient-2: #f5f7f5;
-            --bg-gradient-3: #d5ecd0;
-            --surface-primary: rgba(255, 255, 255, 0.9);
-            --surface-border: rgba(0, 0, 0, 0.06);
-            --surface-shadow-1: rgba(0, 0, 0, 0.04);
-            --surface-shadow-2: rgba(0, 0, 0, 0.06);
-            --text-primary: #1a2b3c;
-            --text-secondary: #5a6e7a;
-            --text-tertiary: #5f7280;
-            --accent-primary: #6a9fc0;
-            --accent-secondary: #7db88a;
-            --link-color: #2f6a8a;
-            --divider: rgba(0, 0, 0, 0.06);
+            --bg-gradient-1: #f3eee3;
+            --bg-gradient-2: #eae3d4;
+            --bg-gradient-3: #f3eee3;
+            --surface-primary: #fbf7ee;
+            --surface-border: #d6ccb8;
+            --surface-shadow-1: rgba(30, 39, 35, 0.04);
+            --surface-shadow-2: rgba(30, 39, 35, 0.07);
+            --text-primary: #1e2723;
+            --text-secondary: #4a524d;
+            --text-tertiary: #5e635c;
+            --accent-primary: #2e5b47;
+            --accent-secondary: #c2452d;
+            --link-color: #2e5b47;
+            --divider: #d6ccb8;
         }
 
         [data-theme="dark"] {
-            --bg-gradient-1: #0f1923;
-            --bg-gradient-2: #141e28;
-            --bg-gradient-3: #111d1a;
-            --surface-primary: rgba(20, 30, 40, 0.85);
-            --surface-border: rgba(255, 255, 255, 0.08);
+            --bg-gradient-1: #17191a;
+            --bg-gradient-2: #1f2221;
+            --bg-gradient-3: #17191a;
+            --surface-primary: #262927;
+            --surface-border: #33312c;
             --surface-shadow-1: rgba(0, 0, 0, 0.2);
             --surface-shadow-2: rgba(0, 0, 0, 0.3);
-            --text-primary: #e2e8f0;
-            --text-secondary: #94a3b8;
-            --text-tertiary: #8a99ad;
-            --accent-primary: #7cb5d6;
-            --accent-secondary: #8ec99a;
-            --link-color: #7cb5d6;
-            --divider: rgba(255, 255, 255, 0.08);
+            --text-primary: #ede6d8;
+            --text-secondary: #b9b4a8;
+            --text-tertiary: #9c978b;
+            --accent-primary: #7fb08f;
+            --accent-secondary: #e2664b;
+            --link-color: #7fb08f;
+            --divider: #33312c;
         }
 
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --bg-gradient-1: #0f1923;
-                --bg-gradient-2: #141e28;
-                --bg-gradient-3: #111d1a;
-                --surface-primary: rgba(20, 30, 40, 0.85);
-                --surface-border: rgba(255, 255, 255, 0.08);
+                --bg-gradient-1: #17191a;
+                --bg-gradient-2: #1f2221;
+                --bg-gradient-3: #17191a;
+                --surface-primary: #262927;
+                --surface-border: #33312c;
                 --surface-shadow-1: rgba(0, 0, 0, 0.2);
                 --surface-shadow-2: rgba(0, 0, 0, 0.3);
-                --text-primary: #e2e8f0;
-                --text-secondary: #94a3b8;
-                --text-tertiary: #8a99ad;
-                --accent-primary: #7cb5d6;
-                --accent-secondary: #8ec99a;
-                --link-color: #7cb5d6;
-                --divider: rgba(255, 255, 255, 0.08);
+                --text-primary: #ede6d8;
+                --text-secondary: #b9b4a8;
+                --text-tertiary: #9c978b;
+                --accent-primary: #7fb08f;
+                --accent-secondary: #e2664b;
+                --link-color: #7fb08f;
+                --divider: #33312c;
             }
         }
 
@@ -88,7 +86,7 @@
         body {
             background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 50%, var(--bg-gradient-3) 100%);
             color: var(--text-primary);
-            font-family: 'Lato', 'Noto Sans', sans-serif;
+            font-family: 'Lato', system-ui, sans-serif;
             font-synthesis: none;
             line-height: 1.75;
             min-height: 100vh;

@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page not found — skriv.ist</title>
     <meta name="robots" content="noindex">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/fonts/fonts.css">
     <script>
     /* Anti-flash: apply the theme stored by index.html before first paint, so a
        visitor who forced Light does not get a dark 404 on a dark-mode OS. Same
@@ -21,23 +19,23 @@
     <style>
         /* Colors go through custom properties so both themes work — see CLAUDE.md. */
         :root {
-            --bg-gradient-1: #dae8f3;
-            --bg-gradient-2: #f5f7f5;
-            --bg-gradient-3: #d5ecd0;
-            --text-primary: #2c3e50;
+            --bg-gradient-1: #f3eee3;
+            --bg-gradient-2: #eae3d4;
+            --bg-gradient-3: #f3eee3;
+            --text-primary: #1e2723;
         }
         [data-theme="dark"] {
-            --bg-gradient-1: #0f1923;
-            --bg-gradient-2: #141e28;
-            --bg-gradient-3: #111d1a;
-            --text-primary: #e2e8f0;
+            --bg-gradient-1: #17191a;
+            --bg-gradient-2: #1f2221;
+            --bg-gradient-3: #17191a;
+            --text-primary: #ede6d8;
         }
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme="light"]) {
-                --bg-gradient-1: #0f1923;
-                --bg-gradient-2: #141e28;
-                --bg-gradient-3: #111d1a;
-                --text-primary: #e2e8f0;
+                --bg-gradient-1: #17191a;
+                --bg-gradient-2: #1f2221;
+                --bg-gradient-3: #17191a;
+                --text-primary: #ede6d8;
             }
         }
         body {
@@ -58,7 +56,7 @@
             font-weight: 400;
             margin: 0 0 0.5rem;
         }
-        p { font-weight: 300; margin: 0 0 2rem; }
+        p { margin: 0 0 2rem; }
         a {
             color: var(--text-primary);
             border-bottom: 1px solid currentColor;
