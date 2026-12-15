@@ -1,6 +1,6 @@
 # Skrivist
 
-> Skrivist (skriv.ist) is a family of calm, distraction-free readers for your own books and comics: Skrivist Books and Skrivist Comics, apps for iPhone, iPad, Mac, Android and Windows with all features free and optional one-time unlocks to stop reminders (Books US$3.99, Comics US$7.99), and Armarium, a free, open-source library server you run yourself. There is no Skrivist account, subscription or tracking. The web readers at books.skriv.ist and comics.skriv.ist closed on November 23, 2026; those addresses are the apps' pages now. Made by Gand (https://gand.tr).
+> Skrivist (skriv.ist) is a family of calm, distraction-free readers for your own books and comics: Skrivist Books and Skrivist Comics, apps for iPhone, iPad, Mac, Android and Windows with all features free and optional one-time unlocks to stop reminders (Books US$4.99, Comics US$7.99), and Armarium, a free, open-source library server you run yourself. There is no Skrivist account, subscription or tracking. The web readers at books.skriv.ist and comics.skriv.ist closed on November 23, 2026; those addresses are the apps' pages now. Made by Gand (https://gand.tr).
 
 ## Products
 
